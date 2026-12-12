@@ -1,0 +1,92 @@
+{
+  "authority_effect": "none",
+  "case_expectations": [
+    {
+      "case": "exact source bytes versus equal decoded JSON",
+      "expected": [
+        "Original bytes and exact-file digest remain bound.",
+        "Reject the substituted original even though its decoded JSON is equal."
+      ],
+      "review_case_sha256": "3564b8c678ac2eff78c8de2b8607507d4b684c1140d040b57691ec4cfe2051c2"
+    },
+    {
+      "case": "inner digest versus exact artifact digest",
+      "expected": [
+        "Reject substitution on original-byte identity.",
+        "An upstream input digest does not stand in for the exact compiled artifact digest."
+      ],
+      "review_case_sha256": "7c8b7328bff8eba367e3441cbe1cadb69046f562c43cfa945ee21f26a4d108d0"
+    },
+    {
+      "case": "producer and writer version remain distinct",
+      "expected": [
+        "Exact historical replay cell exists with explicit null migration identity.",
+        "The substituted writer key returns SCHEMA_COMPATIBILITY_CELL_ABSENT before migration selection."
+      ],
+      "review_case_sha256": "8e43d0b84682f0c8289086c3ef8a9f2ca8240dd2d40f4b5d7443eb46d95545a6"
+    },
+    {
+      "case": "derived artifact binds the selected migration and target",
+      "expected": [
+        "A lawful derivation binds the exact selected identity/version, original, target, defaults and losses.",
+        "Refuse any substituted binding as evidence of that derivation."
+      ],
+      "review_case_sha256": "c91e499f619cee23cd900685fb4ee60d7209a7b8e45acd422ead6c7eec7b79e4"
+    },
+    {
+      "case": "applied defaults remain explicit and representation-only",
+      "expected": [
+        "Record the one actual applied default in the valid derivation.",
+        "Refuse omitted, extra or substituted defaults.",
+        "Preserve original bytes and the source authority ceiling."
+      ],
+      "review_case_sha256": "303682c995b032a43eeb8c3e9c98ad553fdff951c6f9cde70beab9edf6f4a872"
+    },
+    {
+      "case": "legacy privacy facts cannot be backfilled",
+      "expected": [
+        "Refuse to present a current detector profile as a historical fact.",
+        "A separately made current evaluation can bind its own evaluation-time profile while historical source stays unbound."
+      ],
+      "review_case_sha256": "d8995b3dfb654fd70b9fea2107bb604927453b0a4512790fb160d2c14f1e55fb"
+    },
+    {
+      "case": "transport ordinal and absence of additional facts",
+      "expected": [
+        "Preserve ordinal 17 and its raw-source digest.",
+        "An inspection outcome remains shape_and_integrity_only and cannot authorize.",
+        "The SCHEMA-002 invented-semantics attempt is rejected with MIGRATION_INVENTED_SEMANTICS_REJECTED."
+      ],
+      "review_case_sha256": "d8f7eef3e2bc728d42dd36761baddfecc70d65e58711d0f30fd6fa3b64630d51"
+    },
+    {
+      "case": "historical pass cannot promote a derived assertion",
+      "expected": [
+        "Treat retained old fields as exact historical data under their applicable disposition.",
+        "Refuse newly asserted support, v1 applicability, action consumption, closure or deployment authority."
+      ],
+      "review_case_sha256": "0f87f8a81c4cc3f4aa1f5e3cbca0e84d87f855424f0b8a2a57fc53c0e61ca07d"
+    },
+    {
+      "case": "inspection-only loss inventory and unchanged source",
+      "expected": [
+        "Describe the actual loss and preserve original bytes.",
+        "Permit inspection with its nonauthorizing disposition under the adopted policy.",
+        "Refuse completeness or authority claims based on altered loss/signature data."
+      ],
+      "review_case_sha256": "79e1e86d837d8949e176bcdfd38708b95d0ec35854f0b669a636018ed1bc5320"
+    },
+    {
+      "case": "lossy authorization-bearing downgrade",
+      "expected": [
+        "Derive source classification from the original and applicable policy.",
+        "Reject the authorization-bearing lossy downgrade.",
+        "Do not produce an authorization-capable target or carry a signature over changed semantics."
+      ],
+      "review_case_sha256": "7968c8ddde6c17fd5b3eefda90c4ebc82402da81290c18d9f853869f782aa573"
+    }
+  ],
+  "format": "wave2-historical-migration-acceptance-cases/v1",
+  "reviewed_seed_manifest_sha256": "sha256:b2aff2f6bcb7c033507e453b6cd22a740cbdeec3b9e3a461d5f14fcfcd94c709",
+  "schema_002_seed_sha256": "sha256:31c505b6ffc8ec1922a7afb777f4f216d8f00babe3088a87ee260b63b1698415"
+}

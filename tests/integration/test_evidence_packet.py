@@ -18,6 +18,7 @@ import agent_assure.cli.packet_cmd as packet_cmd
 import agent_assure.onboarding.path_safety as path_safety
 import agent_assure.reporting.environment as environment_reporting
 import agent_assure.reporting.packet as packet_reporting
+from agent_assure import __version__
 from agent_assure.ci import (
     GateOutcome,
     gate_evidence_packet,
@@ -45,7 +46,12 @@ from agent_assure.reporting.packet import (
     render_evidence_packet_markdown,
 )
 from agent_assure.schema.base import SCHEMA_VERSION
-from agent_assure.schema.common import ComparisonClassification, GateState, ReasonCode
+from agent_assure.schema.common import (
+    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
+    ComparisonClassification,
+    GateState,
+    ReasonCode,
+)
 from agent_assure.schema.comparison import ComparisonSummary
 from agent_assure.schema.environment import EnvironmentInfo
 from agent_assure.schema.evaluation import EvaluationSummary, Finding
@@ -69,8 +75,155 @@ from tests.unit.reporting.test_packet_stochastic import (
     _evaluation as _stochastic_evaluation,
 )
 from tests.unit.reporting.test_packet_stochastic import _reports as _stochastic_reports
+from tests.unit.schema.test_sensitivity_schema import _historical_sensitivity_report
 
 RUNNER = CliRunner()
+
+
+def _consumer_sensitivity_report(case: str) -> RAGSensitivityReport:
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        # These packet/graph/gate tests consume exact historical reports. The
+        # current development package must not claim to produce their inputs.
+        return _historical_sensitivity_report(case)
+    example = Path(__file__).resolve().parents[2] / "examples/evidence_sensitivity"
+    suite_name = {
+        "responsive": "responsive_suite.yaml",
+        "inertial": "evidence_inertial_suite.yaml",
+        "reversed": "evidence_reversed_suite.yaml",
+    }[case]
+    return execute_sensitivity_experiment(
+        suite_path=example / suite_name,
+        baseline_corpus_dir=example / "corpora" / "policy_a",
+        counterfactual_corpus_dir=example / "corpora" / "policy_b",
+        knowledge_contract_path=example / "knowledge-contract.yaml",
+        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
+    ).report
+
+
+def _write_historical_sensitivity_comparison_inputs(directory: Path) -> None:
+    """Retain exact historical producer outputs for current CLI consumers only."""
+    assert __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE
+    root = Path(__file__).resolve().parents[2]
+    archive = root / "tests/fixtures/historical/v0.7.0/sensitivity-responsive-consumer"
+    report_path = root / "tests/golden/reports/evidence-sensitivity-responsive.json"
+    report = _historical_sensitivity_report("responsive")
+    manifest_bytes = (archive / "release-artifact-manifest.json").read_bytes()
+    assert len(manifest_bytes) == 4292
+    assert hashlib.sha256(manifest_bytes).hexdigest() == (
+        "d4cd0b7ae9ac43613c9f7139808e22fc9a349bbdc10a2d8fb6510c7c8e9a0976"
+    )
+    manifest = ReleaseArtifactManifest.model_validate_json(manifest_bytes)
+    by_path = {item.path: item for item in manifest.artifacts}
+    inputs = (
+        ("baseline.runset.json", "baseline-runset", report.baseline_runset, 4534),
+        ("counterfactual.runset.json", "candidate-runset", report.counterfactual_runset, 4536),
+        ("compiled-suite.json", "compiled-suite", report.compiled_suite, 1769),
+        (
+            "counterfactual-evaluation-summary.json",
+            "evaluation-summary",
+            report.counterfactual_evaluation,
+            914,
+        ),
+        ("evidence-sensitivity.json", "evidence-sensitivity-report", report, 48983),
+    )
+    verified: dict[str, bytes] = {}
+    for name, role, model, length in inputs:
+        path = report_path if name == "evidence-sensitivity.json" else archive / name
+        raw = path.read_bytes()
+        assert len(raw) == length
+        assert by_path[name].role == role
+        assert hashlib.sha256(raw).hexdigest() == by_path[name].sha256
+        assert json.loads(raw) == model.model_dump(mode="json", warnings="error")
+        verified[name] = raw
+    # The original manifest is retained as fixture provenance. Only the five
+    # verified source inputs (not a freshly generated bundle) reach consumers.
+    directory.mkdir(exist_ok=False)
+    for name, raw in verified.items():
+        (directory / name).write_bytes(raw)
+
+
+def _historical_nonverdict_sensitivity_report(tmp_path: Path) -> RAGSensitivityReport:
+    """Read the exact report embedded in the pinned original test's output."""
+    assert __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE
+    archive = (
+        Path(__file__).resolve().parents[2]
+        / "tests/fixtures/historical/v0.7.0/sensitivity-nonverdict-consumer"
+    )
+    raw_provenance = (archive / "provenance.json").read_bytes()
+    assert len(raw_provenance) == 11260
+
+    def digest(raw: bytes) -> str:
+        return "sha256:" + hashlib.sha256(raw).hexdigest()
+
+    assert digest(raw_provenance) == (
+        "sha256:a2eacc24e39c6936b9f41678b90750b0bd384e97459d2c6568f20c86aa841b89"
+    )
+    provenance = json.loads(raw_provenance)
+    assert provenance["format"] == "agent-assure-historical-nonverdict-fixture-provenance/1"
+    assert provenance["authorization_effect"] == "none"
+    assert provenance["synthetic_test_fixture_only"] is True
+    assert provenance["candidate_coverage_eligible"] is False
+    assert provenance["tag"] == "refs/tags/v0.7.0"
+    assert provenance["tag_object"] == "ea4b50bd461efd817b7dc2fa5591d06ed9599a6e"
+    assert provenance["commit"] == "3b060f4da94f4d0d80e7ae507580fce82ef9bf96"
+    assert provenance["wheel"]["sha256"] == (
+        "sha256:d91ba532a4b8f81d8308d8988c71c71500328a87c501c234905a5a4e4e70a623"
+    )
+    assert provenance["test_source_blob"] == "5319d39d3c7ea5f45a43216010da4425bca2c2b3"
+    assert provenance["test_function_sha256"] == (
+        "sha256:75ca53283ed21d1bb221e2c01c687a8dbe36f4a23a9b2a65de976a3ca5f8abc5"
+    )
+    assert provenance["test_selector"] == (
+        "tests/integration/test_evidence_packet.py::"
+        "test_nonverdict_sensitivity_fails_closed_unless_explicitly_allowed"
+    )
+    result = provenance["original_test_result"]
+    assert result["outcome"] == "passed" and result["pytest_exit"] == 0
+    assert result["tests"] == 1 and result["failed"] == result["errors"] == result["skipped"] == 0
+    assert digest((archive / "original-results.xml").read_bytes()) == result["junit_sha256"]
+    projection = provenance["public_projection"]
+    assert projection["original_provenance_sha256"] == (
+        "sha256:092cc4caf730e09b1a81007ab76303cf28123d923cf54f282ab186d63f72300e"
+    )
+    assert (
+        digest((archive / "original-test.log").read_bytes()) == projection["projected_log_sha256"]
+    )
+    assert len(provenance["original_input_roster"]) == 18
+    assert len(provenance["actual_modified_input_roster"]) == 19
+
+    packet_path = archive / "confounded-packet.json"
+    raw_packet = packet_path.read_bytes()
+    assert len(raw_packet) == provenance["actual_packet"]["bytes"] == 55581
+    assert digest(raw_packet) == provenance["actual_packet"]["sha256"]
+    # Materialize the verified bytes in the test's owned directory before
+    # invoking the actual rooted production reader. No validation is bypassed.
+    snapshot_path = tmp_path / "retained-original-confounded-packet.json"
+    snapshot_path.write_bytes(raw_packet)
+    assert snapshot_path.read_bytes() == raw_packet
+    packet = load_evidence_packet(snapshot_path)
+    report = packet.evidence_sensitivity
+    assert report is not None
+    assert (
+        report.model_dump(mode="json", warnings="error")
+        == json.loads(raw_packet)["evidence_sensitivity"]
+    )
+    assert packet.evaluation == report.counterfactual_evaluation
+    assert report.report_digest == provenance["historical_report"]["report_digest"]
+    assert report.protocol.protocol_digest == provenance["historical_report"]["protocol_digest"]
+    assert report.protocol.producer_version == "0.7.0"
+    for field in (
+        "suite_digest",
+        "fixture_manifest_digest",
+        "knowledge_contract_digest",
+        "baseline_corpus_digest",
+        "counterfactual_corpus_digest",
+    ):
+        assert getattr(report.protocol, field) == provenance["historical_report"][field]
+    assert (
+        report.synthetic_data_attestation_digest
+        == provenance["historical_report"]["synthetic_data_attestation_digest"]
+    )
+    return report
 
 
 def test_evidence_packet_schema_exists() -> None:
@@ -2405,26 +2558,18 @@ def test_packet_id_excludes_local_environment_and_exact_file_digests() -> None:
 def test_packet_build_cli_carries_authenticated_evidence_sensitivity(
     tmp_path: Path,
 ) -> None:
-    root = Path(__file__).resolve().parents[2]
-    example = root / "examples" / "evidence_sensitivity"
-    artifacts = execute_sensitivity_experiment(
-        suite_path=example / "responsive_suite.yaml",
-        baseline_corpus_dir=example / "corpora" / "policy_a",
-        counterfactual_corpus_dir=example / "corpora" / "policy_b",
-        knowledge_contract_path=example / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    report = _consumer_sensitivity_report("responsive")
     evaluation_path = tmp_path / "counterfactual-evaluation-summary.json"
     sensitivity_path = tmp_path / "evidence-sensitivity.json"
     packet_path = tmp_path / "evidence-packet.json"
     graph_path = tmp_path / "assurance-evidence-graph.json"
     _write_json(
         evaluation_path,
-        artifacts.counterfactual_evaluation.model_dump(mode="json"),
+        report.counterfactual_evaluation.model_dump(mode="json"),
     )
     _write_json(
         sensitivity_path,
-        artifacts.report.model_dump(mode="json"),
+        report.model_dump(mode="json"),
     )
 
     result = RUNNER.invoke(
@@ -2442,7 +2587,7 @@ def test_packet_build_cli_carries_authenticated_evidence_sensitivity(
 
     assert result.exit_code == 0, result.output
     packet = load_evidence_packet(packet_path)
-    assert packet.evidence_sensitivity == artifacts.report
+    assert packet.evidence_sensitivity == report
     assert packet.evidence_sensitivity.detector_test_status is (
         DetectorTestStatus.synthetic_detector_contract_test
     )
@@ -2461,8 +2606,8 @@ def test_packet_build_cli_carries_authenticated_evidence_sensitivity(
         if node["payload"].get("evidence_type") == "evidence_sensitivity"
     )
     projection = sensitivity_evidence["evidence_sensitivity_projection"]
-    assert sensitivity_evidence["source_digest"] == artifacts.report.report_digest
-    assert sensitivity_evidence["limitations"] == list(artifacts.report.limitations)
+    assert sensitivity_evidence["source_digest"] == report.report_digest
+    assert sensitivity_evidence["limitations"] == list(report.limitations)
     assert projection["state"] == "responsive"
     assert projection["endpoint_value"] is True
     assert projection["claim_scope"] == ("controlled_evidence_sensitivity_not_causal_guarantee")
@@ -2478,7 +2623,7 @@ def test_packet_build_cli_carries_authenticated_evidence_sensitivity(
         in markdown
     )
     assert "not a causal guarantee or real-model prevalence estimate" in markdown
-    assert all(limitation in markdown for limitation in artifacts.report.limitations)
+    assert all(limitation in markdown for limitation in report.limitations)
     replay = build_digest_replay(
         (("evidence-sensitivity-report", sensitivity_path),),
         project_root=tmp_path,
@@ -2506,26 +2651,29 @@ def test_cli_comparison_of_sensitivity_runsets_packet_builds_end_to_end(
     root = Path(__file__).resolve().parents[2]
     example = root / "examples" / "evidence_sensitivity"
     sensitivity_out = tmp_path / "sensitivity"
-    sensitivity_result = RUNNER.invoke(
-        app,
-        [
-            "rag",
-            "sensitivity",
-            "--suite",
-            str(example / "responsive_suite.yaml"),
-            "--baseline-corpus",
-            str(example / "corpora" / "policy_a"),
-            "--counterfactual-corpus",
-            str(example / "corpora" / "policy_b"),
-            "--knowledge-contract",
-            str(example / "knowledge-contract.yaml"),
-            "--expected-relation",
-            "decision_flip",
-            "--out",
-            str(sensitivity_out),
-        ],
-    )
-    assert sensitivity_result.exit_code == 0, sensitivity_result.output
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        _write_historical_sensitivity_comparison_inputs(sensitivity_out)
+    else:
+        sensitivity_result = RUNNER.invoke(
+            app,
+            [
+                "rag",
+                "sensitivity",
+                "--suite",
+                str(example / "responsive_suite.yaml"),
+                "--baseline-corpus",
+                str(example / "corpora" / "policy_a"),
+                "--counterfactual-corpus",
+                str(example / "corpora" / "policy_b"),
+                "--knowledge-contract",
+                str(example / "knowledge-contract.yaml"),
+                "--expected-relation",
+                "decision_flip",
+                "--out",
+                str(sensitivity_out),
+            ],
+        )
+        assert sensitivity_result.exit_code == 0, sensitivity_result.output
 
     comparison_out = tmp_path / "comparison"
     comparison_result = RUNNER.invoke(
@@ -2588,20 +2736,12 @@ def test_cli_comparison_of_sensitivity_runsets_packet_builds_end_to_end(
 
 
 def test_packet_and_ci_reject_comparison_that_contradicts_embedded_sensitivity() -> None:
-    root = Path(__file__).resolve().parents[2]
-    example = root / "examples" / "evidence_sensitivity"
-    artifacts = execute_sensitivity_experiment(
-        suite_path=example / "responsive_suite.yaml",
-        baseline_corpus_dir=example / "corpora" / "policy_a",
-        counterfactual_corpus_dir=example / "corpora" / "policy_b",
-        knowledge_contract_path=example / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
-    comparison = derive_sensitivity_comparison(artifacts.report)
+    report = _consumer_sensitivity_report("responsive")
+    comparison = derive_sensitivity_comparison(report)
     packet = build_evidence_packet(
-        artifacts.counterfactual_evaluation,
+        report.counterfactual_evaluation,
         comparison=comparison,
-        evidence_sensitivity=artifacts.report,
+        evidence_sensitivity=report,
         artifact_digests=(
             PacketArtifactDigest(role="evaluation-summary", sha256="a" * 64),
             PacketArtifactDigest(role="comparison-summary", sha256="b" * 64),
@@ -2611,9 +2751,9 @@ def test_packet_and_ci_reject_comparison_that_contradicts_embedded_sensitivity()
     environment = EnvironmentInfo(platform="test", python_version="3.14")
     environment_comparison = comparison.model_copy(update={"environment": environment})
     environment_packet = build_evidence_packet(
-        artifacts.counterfactual_evaluation,
+        report.counterfactual_evaluation,
         comparison=environment_comparison,
-        evidence_sensitivity=artifacts.report,
+        evidence_sensitivity=report,
         artifact_digests=packet.artifact_digests,
     )
     assert environment_packet.comparison is not None
@@ -2625,9 +2765,9 @@ def test_packet_and_ci_reject_comparison_that_contradicts_embedded_sensitivity()
         digest_tampered = comparison.model_copy(update={field_name: replacement})
         with pytest.raises(ValidationError, match=field_name):
             build_evidence_packet(
-                artifacts.counterfactual_evaluation,
+                report.counterfactual_evaluation,
                 comparison=digest_tampered,
-                evidence_sensitivity=artifacts.report,
+                evidence_sensitivity=report,
                 artifact_digests=packet.artifact_digests,
             )
 
@@ -2638,9 +2778,9 @@ def test_packet_and_ci_reject_comparison_that_contradicts_embedded_sensitivity()
         match="must exactly equal the canonical comparison",
     ):
         build_evidence_packet(
-            artifacts.counterfactual_evaluation,
+            report.counterfactual_evaluation,
             comparison=contradictory,
-            evidence_sensitivity=artifacts.report,
+            evidence_sensitivity=report,
             artifact_digests=packet.artifact_digests,
         )
 
@@ -2656,16 +2796,8 @@ def test_packet_and_ci_reject_comparison_that_contradicts_embedded_sensitivity()
 
 
 def test_report_rejects_unauthenticated_sensitivity_evaluation_digest_before_packet() -> None:
-    root = Path(__file__).resolve().parents[2]
-    example = root / "examples" / "evidence_sensitivity"
-    artifacts = execute_sensitivity_experiment(
-        suite_path=example / "responsive_suite.yaml",
-        baseline_corpus_dir=example / "corpora" / "policy_a",
-        counterfactual_corpus_dir=example / "corpora" / "policy_b",
-        knowledge_contract_path=example / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
-    report_payload = artifacts.report.model_dump(
+    report = _consumer_sensitivity_report("responsive")
+    report_payload = report.model_dump(
         mode="json",
         exclude={"report_digest"},
     )
@@ -2682,18 +2814,10 @@ def test_report_rejects_unauthenticated_sensitivity_evaluation_digest_before_pac
 def test_evidence_insensitive_packet_blocks_ci_gate_and_cannot_be_silently_required(
     tmp_path: Path,
 ) -> None:
-    root = Path(__file__).resolve().parents[2]
-    example = root / "examples" / "evidence_sensitivity"
-    artifacts = execute_sensitivity_experiment(
-        suite_path=example / "evidence_inertial_suite.yaml",
-        baseline_corpus_dir=example / "corpora" / "policy_a",
-        counterfactual_corpus_dir=example / "corpora" / "policy_b",
-        knowledge_contract_path=example / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    report = _consumer_sensitivity_report("inertial")
     packet = build_evidence_packet(
-        artifacts.counterfactual_evaluation,
-        evidence_sensitivity=artifacts.report,
+        report.counterfactual_evaluation,
+        evidence_sensitivity=report,
         artifact_digests=(
             PacketArtifactDigest(role="evaluation-summary", sha256="a" * 64),
             PacketArtifactDigest(
@@ -2708,14 +2832,14 @@ def test_evidence_insensitive_packet_blocks_ci_gate_and_cannot_be_silently_requi
         allow_missing_efficacy_for_migration=True,
     )
 
-    assert artifacts.report.state is EvidenceSensitivityState.evidence_insensitive
+    assert report.state is EvidenceSensitivityState.evidence_insensitive
     assert decision.outcome is GateOutcome.fail
     assert decision.exit_code == 1
     assert decision.reason_code is EvidenceSensitivityReasonCode.expected_response_missing
     assert "state=evidence_insensitive gate_effect=block" in decision.message
 
     stripped = build_evidence_packet(
-        artifacts.counterfactual_evaluation,
+        report.counterfactual_evaluation,
         artifact_digests=(PacketArtifactDigest(role="evaluation-summary", sha256="a" * 64),),
     )
     assert (
@@ -2752,25 +2876,17 @@ def test_evidence_insensitive_packet_blocks_ci_gate_and_cannot_be_silently_requi
 
 
 def test_sensitivity_gates_revalidate_model_copy_tampering() -> None:
-    root = Path(__file__).resolve().parents[2]
-    example = root / "examples" / "evidence_sensitivity"
-    artifacts = execute_sensitivity_experiment(
-        suite_path=example / "evidence_inertial_suite.yaml",
-        baseline_corpus_dir=example / "corpora" / "policy_a",
-        counterfactual_corpus_dir=example / "corpora" / "policy_b",
-        knowledge_contract_path=example / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    report = _consumer_sensitivity_report("inertial")
     packet = build_evidence_packet(
-        artifacts.counterfactual_evaluation,
-        evidence_sensitivity=artifacts.report,
+        report.counterfactual_evaluation,
+        evidence_sensitivity=report,
         artifact_digests=(
             PacketArtifactDigest(role="evaluation-summary", sha256="a" * 64),
             PacketArtifactDigest(role="evidence-sensitivity-report", sha256="b" * 64),
         ),
     )
     forged_reports = (
-        artifacts.report.model_copy(
+        report.model_copy(
             update={
                 "state": EvidenceSensitivityState.responsive,
                 "gate_effect": EvidenceSensitivityGateEffect.pass_,
@@ -2782,7 +2898,7 @@ def test_sensitivity_gates_revalidate_model_copy_tampering() -> None:
                 "endpoint_value": True,
             }
         ),
-        artifacts.report.model_copy(update={"schema_version": "0.6.5"}),
+        report.model_copy(update={"schema_version": "0.6.5"}),
     )
 
     for forged_report in forged_reports:
@@ -2799,18 +2915,10 @@ def test_sensitivity_gates_revalidate_model_copy_tampering() -> None:
 
 
 def test_reversed_sensitivity_packet_markdown_explains_wrong_direction() -> None:
-    root = Path(__file__).resolve().parents[2]
-    example = root / "examples" / "evidence_sensitivity"
-    artifacts = execute_sensitivity_experiment(
-        suite_path=example / "evidence_reversed_suite.yaml",
-        baseline_corpus_dir=example / "corpora" / "policy_a",
-        counterfactual_corpus_dir=example / "corpora" / "policy_b",
-        knowledge_contract_path=example / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    report = _consumer_sensitivity_report("reversed")
     packet = build_evidence_packet(
-        artifacts.counterfactual_evaluation,
-        evidence_sensitivity=artifacts.report,
+        report.counterfactual_evaluation,
+        evidence_sensitivity=report,
         artifact_digests=(
             PacketArtifactDigest(role="evaluation-summary", sha256="a" * 64),
             PacketArtifactDigest(role="evidence-sensitivity-report", sha256="b" * 64),
@@ -2824,9 +2932,7 @@ def test_reversed_sensitivity_packet_markdown_explains_wrong_direction() -> None
     assert "wrong direction relative to the authority contract" in markdown
 
 
-def test_nonverdict_sensitivity_fails_closed_unless_explicitly_allowed(
-    tmp_path: Path,
-) -> None:
+def _produce_nonverdict_sensitivity_report(tmp_path: Path) -> RAGSensitivityReport:
     root = Path(__file__).resolve().parents[2]
     source_example = root / "examples" / "evidence_sensitivity"
     example = tmp_path / "evidence-sensitivity"
@@ -2896,9 +3002,20 @@ def test_nonverdict_sensitivity_fails_closed_unless_explicitly_allowed(
         expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
         synthetic_data_attestation_path=attestation_path,
     )
+    assert artifacts.counterfactual_evaluation == artifacts.report.counterfactual_evaluation
+    return artifacts.report
+
+
+def test_nonverdict_sensitivity_fails_closed_unless_explicitly_allowed(
+    tmp_path: Path,
+) -> None:
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        report = _historical_nonverdict_sensitivity_report(tmp_path)
+    else:
+        report = _produce_nonverdict_sensitivity_report(tmp_path)
     packet = build_evidence_packet(
-        artifacts.counterfactual_evaluation,
-        evidence_sensitivity=artifacts.report,
+        report.counterfactual_evaluation,
+        evidence_sensitivity=report,
         artifact_digests=(
             PacketArtifactDigest(role="evaluation-summary", sha256="a" * 64),
             PacketArtifactDigest(
@@ -2908,7 +3025,7 @@ def test_nonverdict_sensitivity_fails_closed_unless_explicitly_allowed(
         ),
     )
 
-    direct = gate_evidence_sensitivity_report(artifacts.report)
+    direct = gate_evidence_sensitivity_report(report)
     packet_default = gate_evidence_packet(
         packet,
         allow_missing_efficacy_for_migration=True,
@@ -2926,8 +3043,8 @@ def test_nonverdict_sensitivity_fails_closed_unless_explicitly_allowed(
         allow_missing_efficacy_for_migration=True,
     )
 
-    assert artifacts.report.state is EvidenceSensitivityState.confounded
-    assert artifacts.counterfactual_evaluation.state is GateState.pass_
+    assert report.state is EvidenceSensitivityState.confounded
+    assert report.counterfactual_evaluation.state is GateState.pass_
     assert direct.outcome is GateOutcome.not_evaluated
     assert direct.reason_code is EvidenceSensitivityReasonCode.confounded
     assert packet_default.outcome is GateOutcome.invalid

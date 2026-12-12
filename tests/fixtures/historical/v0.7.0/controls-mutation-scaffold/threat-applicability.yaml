@@ -1,0 +1,20 @@
+threat_source:
+  name: mitre-atlas
+  version: "2026.06"
+present_control_ids:
+  - material_claims_have_evidence
+items:
+  - threat_id: AML.T0067.000
+    applicability: applicable
+    critical: true
+    rationale: Synthetic evidence-link challenge is in scope for this quickstart.
+    owner: onboarding-user
+    reviewed_at: "2026-08-08"
+  - threat_id: material-claim-link-regression
+    applicability: applicable
+    critical: false
+    rationale: The selected operator's project-local regression reference is in scope.
+    owner: onboarding-user
+    reviewed_at: "2026-08-08"
+limitations:
+  - This synthetic quickstart declares two applicable threat references and one present control.

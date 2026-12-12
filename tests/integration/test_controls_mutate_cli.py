@@ -19,6 +19,7 @@ import pytest
 from click import unstyle
 from typer.testing import CliRunner, Result
 
+from agent_assure import __version__
 from agent_assure.authoring.compiler import compile_suite
 from agent_assure.canonical.jcs import canonical_bytes
 from agent_assure.canonical.normalize import digest_projection
@@ -62,7 +63,7 @@ from agent_assure.reporting.mutation import (
 )
 from agent_assure.runner.fixture_runner import write_runset
 from agent_assure.schema.campaign import CORE_MUTATION_CATALOG_ID
-from agent_assure.schema.common import GateState, ReasonCode
+from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE, GateState, ReasonCode
 from agent_assure.schema.evaluation import Finding
 from agent_assure.schema.mutation import (
     RFC8785_SAFE_INTEGER_MAX,
@@ -79,6 +80,10 @@ from agent_assure.schema.run import (
 )
 from agent_assure.schema.suite import CompiledSuite
 from agent_assure.schema.validation import validate_artifact
+from tests.historical_mutation_generation_support import (
+    load_historical_mutation_execution,
+    write_historical_mutation_generation,
+)
 
 _RUNNER = CliRunner()
 _OPERATOR = "drop-material-evidence-link"
@@ -580,15 +585,18 @@ def test_generation_validators_enforce_per_file_and_aggregate_bounds(
     files = _write_fixture_files(tmp_path)
     suite = load_compiled_suite(files.compiled_suite)
     source_payload = _read_object(files.runset)
-    execution = execute_mutation(
-        suite,
-        source_payload,
-        operator_id=_OPERATOR,
-        seed=17,
-        generated_at="2026-07-20T00:00:00Z",
-    )
     out = tmp_path / "bounded-single-generation"
-    write_mutation_artifacts(execution, out)
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        write_historical_mutation_generation("seed17", out, suite, source_payload)
+    else:
+        execution = execute_mutation(
+            suite,
+            source_payload,
+            operator_id=_OPERATOR,
+            seed=17,
+            generated_at="2026-07-20T00:00:00Z",
+        )
+        write_mutation_artifacts(execution, out)
 
     with monkeypatch.context() as bounded_file:
         bounded_file.setattr(mutation_reporting, "MAX_ARTIFACT_JSON_BYTES", 1)
@@ -605,15 +613,18 @@ def test_generation_validators_enforce_per_file_and_aggregate_bounds(
         with pytest.raises(ValueError, match="maximum aggregate size"):
             validate_mutation_artifact_generation(out)
 
-    campaign_execution = execute_mutation_campaign(
-        suite,
-        source_payload,
-        seed=17,
-        generated_at="2026-07-20T00:00:00Z",
-        operator_ids=(_OPERATOR,),
-    )
     campaign_out = tmp_path / "bounded-campaign-generation"
-    write_mutation_campaign_artifacts(campaign_execution, campaign_out)
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        write_historical_mutation_generation("campaign-seed17", campaign_out, suite, source_payload)
+    else:
+        campaign_execution = execute_mutation_campaign(
+            suite,
+            source_payload,
+            seed=17,
+            generated_at="2026-07-20T00:00:00Z",
+            operator_ids=(_OPERATOR,),
+        )
+        write_mutation_campaign_artifacts(campaign_execution, campaign_out)
     campaign_manifest_size = (
         (campaign_out / MUTATION_CAMPAIGN_GENERATION_MANIFEST_FILENAME).stat().st_size
     )
@@ -1391,8 +1402,13 @@ def test_generation_manifest_fails_closed_on_partial_or_crash_torn_output(
 ) -> None:
     files = _write_fixture_files(tmp_path)
     out = tmp_path / "torn-output"
-    result = _invoke_mutate(files.compiled_suite, files.runset, out)
-    assert result.exit_code == 0, result.output
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        write_historical_mutation_generation(
+            "seed17", out, load_compiled_suite(files.compiled_suite), _read_object(files.runset)
+        )
+    else:
+        result = _invoke_mutate(files.compiled_suite, files.runset, out)
+        assert result.exit_code == 0, result.output
     validate_mutation_artifact_generation(out)
 
     (out / MUTATION_RESULT_FILENAME).write_bytes(b"{}")
@@ -1440,20 +1456,24 @@ def test_writer_rejects_individually_valid_but_mismatched_result_descriptor_pair
     files = _write_fixture_files(tmp_path)
     suite = load_compiled_suite(files.compiled_suite)
     source_payload = _read_object(files.runset)
-    first = execute_mutation(
-        suite,
-        source_payload,
-        operator_id=_OPERATOR,
-        seed=1,
-        generated_at="2026-07-20T00:00:00Z",
-    )
-    second = execute_mutation(
-        suite,
-        source_payload,
-        operator_id=_OPERATOR,
-        seed=2,
-        generated_at="2026-07-20T00:00:00Z",
-    )
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        first = load_historical_mutation_execution("seed1", suite, source_payload)
+        second = load_historical_mutation_execution("seed17", suite, source_payload)
+    else:
+        first = execute_mutation(
+            suite,
+            source_payload,
+            operator_id=_OPERATOR,
+            seed=1,
+            generated_at="2026-07-20T00:00:00Z",
+        )
+        second = execute_mutation(
+            suite,
+            source_payload,
+            operator_id=_OPERATOR,
+            seed=2,
+            generated_at="2026-07-20T00:00:00Z",
+        )
     assert first.result.result_digest != second.result.result_digest
     mismatched = MutationExecution(
         result=first.result,

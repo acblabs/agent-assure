@@ -35,7 +35,7 @@ from agent_assure.onboarding.path_safety import (
     require_regular_directory_chain,
 )
 from agent_assure.privacy.detectors import PRIVACY_PROFILE_DIGEST, PRIVACY_PROFILE_ID
-from agent_assure.schema.common import ExecutionMode, GateState
+from agent_assure.schema.common import ExecutionMode, GateState, require_legacy_emission_supported
 from agent_assure.schema.evaluation import EvaluationSummary
 from agent_assure.schema.provenance import Provenance
 from agent_assure.schema.run import (
@@ -163,6 +163,7 @@ def execute_sensitivity_experiment(
     synthetic_data_attestation_path: Path | None = None,
 ) -> SensitivityExecutionArtifacts:
     """Rerun one deterministic RAG subject from the beginning for each corpus arm."""
+    require_legacy_emission_supported(__version__, operation="execute_sensitivity_experiment")
     baseline_inputs = _load_arm_inputs(
         suite_path=suite_path,
         knowledge_contract_path=knowledge_contract_path,

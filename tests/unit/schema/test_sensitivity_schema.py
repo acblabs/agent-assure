@@ -11,7 +11,7 @@ from pydantic import ValidationError
 import agent_assure.schema.sensitivity as sensitivity_schema_module
 from agent_assure.canonical.digests import sha256_hexdigest
 from agent_assure.evaluation.evaluator import RunSetCompatibilityError
-from agent_assure.rag.sensitivity import execute_sensitivity_experiment
+from agent_assure.rag.sensitivity import load_sensitivity_report
 from agent_assure.schema.run import RunSet
 from agent_assure.schema.sensitivity import (
     REQUIRED_SENSITIVITY_LIMITATIONS,
@@ -36,7 +36,27 @@ from agent_assure.schema.suite import CompiledSuite
 from agent_assure.schema.validation import validate_artifact_payload
 
 ROOT = Path(__file__).resolve().parents[3]
-EXAMPLE = ROOT / "examples" / "evidence_sensitivity"
+
+# Exact bytes committed at v0.7.0, produced by scripts/update_golden.py from
+# the same suites, corpora, contract and expected relation as the former
+# fixture producers. Consumer tests replay these bytes; the development
+# package must not claim it produced a historical release artifact.
+_HISTORICAL_SENSITIVITY_SHA256 = {
+    "responsive": "b95799da764fdd1b63feab9d084bbeb45fdf055a23e0bc4f4aa7b85e17a1ad9c",
+    "inertial": "79d45a775fccbd0c5133be3d3e50ab2727af527034944deee0df45033dc70c53",
+    "reversed": "e4a870b392ca0821689c22c90f8c3b12797f395349413b72449d00cd73fb9c0c",
+}
+
+
+def _historical_sensitivity_report(case: str) -> RAGSensitivityReport:
+    path = ROOT / "tests/golden/reports" / f"evidence-sensitivity-{case}.json"
+    raw = path.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == _HISTORICAL_SENSITIVITY_SHA256[case]
+    report = load_sensitivity_report(path)
+    assert report.schema_version == "0.6.6"
+    assert report.protocol.producer_version == "0.7.0"
+    assert report.model_dump(mode="json", warnings="error") == json.loads(raw)
+    return report
 
 
 def test_frozen_v064_report_replays_relational_semantics() -> None:
@@ -106,24 +126,12 @@ def test_v064_replay_rejects_unrecognized_privacy_profile_binding(
 
 @pytest.fixture(scope="module")
 def responsive_report() -> RAGSensitivityReport:
-    return execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    ).report
+    return _historical_sensitivity_report("responsive")
 
 
 @pytest.fixture(scope="module")
 def inertial_report() -> RAGSensitivityReport:
-    return execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "evidence_inertial_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    ).report
+    return _historical_sensitivity_report("inertial")
 
 
 def test_report_rejects_forged_observed_relation(

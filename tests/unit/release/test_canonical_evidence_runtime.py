@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-import tomllib
 from pathlib import Path
+
+from tests.release_identity_support import release_contract_package_version
 
 ROOT = Path(__file__).resolve().parents[3]
 CANONICAL_EVIDENCE_PYTHON = "3.14.6"
@@ -29,8 +30,7 @@ def test_dependency_locking_names_the_canonical_evidence_runtime() -> None:
 
 
 def test_final_pypi_smoke_checks_install_stable_project_version() -> None:
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    version = project["project"]["version"].split("rc", maxsplit=1)[0]
+    version = release_contract_package_version(ROOT).split("rc", maxsplit=1)[0]
     runbook = (ROOT / "docs/release_pypi.md").read_text(encoding="utf-8")
     final_release = runbook.split("## Final PyPI Release", maxsplit=1)[1]
 

@@ -27,6 +27,7 @@ from agent_assure.schema.base import SCHEMA_VERSION
 from agent_assure.schema.common import GateState, Severity
 from agent_assure.schema.evaluation import EvaluationSummary
 from agent_assure.schema.validation import validate_artifact
+from tests.historical_scaffold_support import write_scaffold_consumer_fixture
 
 RUNNER = CliRunner()
 OPERATOR_ID = "drop-material-evidence-link"
@@ -865,7 +866,7 @@ def test_controls_efficacy_missing_campaign_is_actionable_and_read_only(
     tmp_path: Path,
 ) -> None:
     workflow = tmp_path / "first-run"
-    scaffold_controls_mutation(workflow)
+    write_scaffold_consumer_fixture(workflow)
 
     result = _invoke_efficacy(workflow, workflow / "efficacy")
 

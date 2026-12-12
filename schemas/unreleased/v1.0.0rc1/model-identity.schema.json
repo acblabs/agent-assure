@@ -1,0 +1,1027 @@
+{
+  "$defs": {
+    "AvailableModelAttestation": {
+      "additionalProperties": false,
+      "properties": {
+        "attestation_subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Attestation Subject Digest",
+          "type": "string"
+        },
+        "authority_admission_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Authority Admission Digest",
+          "type": "string"
+        },
+        "authority_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Authority Id",
+          "type": "string"
+        },
+        "authority_kind": {
+          "enum": [
+            "local_artifact_authority",
+            "provider_serving_authority"
+          ],
+          "title": "Authority Kind",
+          "type": "string"
+        },
+        "availability": {
+          "const": "available",
+          "title": "Availability",
+          "type": "string"
+        },
+        "chain_references": {
+          "items": {
+            "$ref": "#/$defs/ModelAttestationChainReference"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Chain References",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "coverage": {
+          "$ref": "#/$defs/ModelAttestationCoverage"
+        },
+        "signature_envelope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Signature Envelope Digest",
+          "type": "string"
+        },
+        "trust_snapshot_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Trust Snapshot Digest",
+          "type": "string"
+        },
+        "valid_from_utc": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Valid From Utc",
+          "type": "string"
+        },
+        "valid_until_utc": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Valid Until Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "availability",
+        "authority_kind",
+        "authority_id",
+        "authority_admission_digest",
+        "trust_snapshot_digest",
+        "attestation_subject_digest",
+        "signature_envelope_digest",
+        "valid_from_utc",
+        "valid_until_utc",
+        "coverage",
+        "chain_references"
+      ],
+      "title": "AvailableModelAttestation",
+      "type": "object"
+    },
+    "AvailableModelComponent": {
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "const": "available",
+          "title": "Availability",
+          "type": "string"
+        },
+        "reference_contract_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Reference Contract Id",
+          "type": "string"
+        },
+        "source_evidence_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Source Evidence Digest",
+          "type": "string"
+        },
+        "subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Subject Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "availability",
+        "reference_contract_id",
+        "subject_digest",
+        "source_evidence_digest"
+      ],
+      "title": "AvailableModelComponent",
+      "type": "object"
+    },
+    "AvailableReportedModelVersion": {
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "const": "available",
+          "title": "Availability",
+          "type": "string"
+        },
+        "reported_version": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Reported Version",
+          "type": "string"
+        },
+        "source_evidence_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Source Evidence Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "availability",
+        "reported_version",
+        "source_evidence_digest"
+      ],
+      "title": "AvailableReportedModelVersion",
+      "type": "object"
+    },
+    "LocalArtifactModelRevision": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Artifact Digest",
+          "type": "string"
+        },
+        "availability": {
+          "const": "available",
+          "title": "Availability",
+          "type": "string"
+        },
+        "revision_kind": {
+          "const": "local_artifact",
+          "title": "Revision Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision_kind",
+        "availability",
+        "artifact_digest"
+      ],
+      "title": "LocalArtifactModelRevision",
+      "type": "object"
+    },
+    "ModelAttestationChainReference": {
+      "additionalProperties": false,
+      "description": "Ordered leaf-to-trust-anchor references; no chain is verified here.",
+      "properties": {
+        "authority_profile_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Authority Profile Digest",
+          "type": "string"
+        },
+        "issuer_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "signature_envelope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Signature Envelope Digest",
+          "type": "string"
+        },
+        "signer_key_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Signer Key Id",
+          "type": "string"
+        },
+        "subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Subject Digest",
+          "type": "string"
+        },
+        "trust_snapshot_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Trust Snapshot Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject_digest",
+        "issuer_id",
+        "signer_key_id",
+        "authority_profile_digest",
+        "trust_snapshot_digest",
+        "signature_envelope_digest"
+      ],
+      "title": "ModelAttestationChainReference",
+      "type": "object"
+    },
+    "ModelAttestationCoverage": {
+      "additionalProperties": false,
+      "properties": {
+        "execution_envelope": {
+          "$ref": "#/$defs/ModelExecutionEnvelope"
+        },
+        "execution_window": {
+          "$ref": "#/$defs/ModelExecutionWindow"
+        },
+        "model_name": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Model Name",
+          "type": "string"
+        },
+        "provider_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Provider Id",
+          "type": "string"
+        },
+        "revision": {
+          "discriminator": {
+            "mapping": {
+              "local_artifact": "#/$defs/LocalArtifactModelRevision",
+              "provider_serving_revision": "#/$defs/ProviderServingModelRevision"
+            },
+            "propertyName": "revision_kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/LocalArtifactModelRevision"
+            },
+            {
+              "$ref": "#/$defs/ProviderServingModelRevision"
+            }
+          ],
+          "title": "Revision"
+        }
+      },
+      "required": [
+        "provider_id",
+        "model_name",
+        "revision",
+        "execution_envelope",
+        "execution_window"
+      ],
+      "title": "ModelAttestationCoverage",
+      "type": "object"
+    },
+    "ModelClaimIdentityAssessment": {
+      "additionalProperties": false,
+      "description": "Claim-local assessment data; an asserted eligible row grants no authority.",
+      "properties": {
+        "claim_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "claim_kind": {
+          "enum": [
+            "stable_b1",
+            "stable_d1",
+            "deterministic_temporal",
+            "provider_version_family",
+            "scoped_deployment_observation"
+          ],
+          "title": "Claim Kind",
+          "type": "string"
+        },
+        "disposition": {
+          "enum": [
+            "eligible",
+            "advisory_only",
+            "ineligible",
+            "not_evaluated"
+          ],
+          "title": "Disposition",
+          "type": "string"
+        },
+        "limitations": {
+          "items": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Limitations",
+          "type": "array"
+        },
+        "policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Policy Digest",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "statistical_method_contract_id": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Statistical Method Contract Id"
+        },
+        "supporting_record_digests": {
+          "items": {
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Supporting Record Digests",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "claim_id",
+        "claim_kind",
+        "statistical_method_contract_id",
+        "disposition",
+        "policy_digest",
+        "supporting_record_digests",
+        "reason_codes",
+        "limitations"
+      ],
+      "title": "ModelClaimIdentityAssessment",
+      "type": "object"
+    },
+    "ModelExecutionEnvelope": {
+      "additionalProperties": false,
+      "description": "References bind complete external subjects, including ordered transforms.\n\nA reference is data for later resolution. A nonempty digest alone does not\nprove that its subject exists, is complete or supplies an admitted envelope.",
+      "properties": {
+        "cache": {
+          "discriminator": {
+            "mapping": {
+              "available": "#/$defs/AvailableModelComponent",
+              "unavailable": "#/$defs/UnavailableModelComponent"
+            },
+            "propertyName": "availability"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AvailableModelComponent"
+            },
+            {
+              "$ref": "#/$defs/UnavailableModelComponent"
+            }
+          ],
+          "title": "Cache"
+        },
+        "carryover_isolation": {
+          "discriminator": {
+            "mapping": {
+              "available": "#/$defs/AvailableModelComponent",
+              "unavailable": "#/$defs/UnavailableModelComponent"
+            },
+            "propertyName": "availability"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AvailableModelComponent"
+            },
+            {
+              "$ref": "#/$defs/UnavailableModelComponent"
+            }
+          ],
+          "title": "Carryover Isolation"
+        },
+        "execution_isolation": {
+          "discriminator": {
+            "mapping": {
+              "available": "#/$defs/AvailableModelComponent",
+              "unavailable": "#/$defs/UnavailableModelComponent"
+            },
+            "propertyName": "availability"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AvailableModelComponent"
+            },
+            {
+              "$ref": "#/$defs/UnavailableModelComponent"
+            }
+          ],
+          "title": "Execution Isolation"
+        },
+        "inference_configuration": {
+          "discriminator": {
+            "mapping": {
+              "available": "#/$defs/AvailableModelComponent",
+              "unavailable": "#/$defs/UnavailableModelComponent"
+            },
+            "propertyName": "availability"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AvailableModelComponent"
+            },
+            {
+              "$ref": "#/$defs/UnavailableModelComponent"
+            }
+          ],
+          "title": "Inference Configuration"
+        },
+        "routing_revision": {
+          "discriminator": {
+            "mapping": {
+              "available": "#/$defs/AvailableModelComponent",
+              "unavailable": "#/$defs/UnavailableModelComponent"
+            },
+            "propertyName": "availability"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AvailableModelComponent"
+            },
+            {
+              "$ref": "#/$defs/UnavailableModelComponent"
+            }
+          ],
+          "title": "Routing Revision"
+        },
+        "runtime": {
+          "discriminator": {
+            "mapping": {
+              "available": "#/$defs/AvailableModelComponent",
+              "unavailable": "#/$defs/UnavailableModelComponent"
+            },
+            "propertyName": "availability"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AvailableModelComponent"
+            },
+            {
+              "$ref": "#/$defs/UnavailableModelComponent"
+            }
+          ],
+          "title": "Runtime"
+        },
+        "system_policy_revision": {
+          "discriminator": {
+            "mapping": {
+              "available": "#/$defs/AvailableModelComponent",
+              "unavailable": "#/$defs/UnavailableModelComponent"
+            },
+            "propertyName": "availability"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AvailableModelComponent"
+            },
+            {
+              "$ref": "#/$defs/UnavailableModelComponent"
+            }
+          ],
+          "title": "System Policy Revision"
+        },
+        "tokenizer": {
+          "discriminator": {
+            "mapping": {
+              "available": "#/$defs/AvailableModelComponent",
+              "unavailable": "#/$defs/UnavailableModelComponent"
+            },
+            "propertyName": "availability"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AvailableModelComponent"
+            },
+            {
+              "$ref": "#/$defs/UnavailableModelComponent"
+            }
+          ],
+          "title": "Tokenizer"
+        },
+        "tool_contract": {
+          "discriminator": {
+            "mapping": {
+              "available": "#/$defs/AvailableModelComponent",
+              "unavailable": "#/$defs/UnavailableModelComponent"
+            },
+            "propertyName": "availability"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AvailableModelComponent"
+            },
+            {
+              "$ref": "#/$defs/UnavailableModelComponent"
+            }
+          ],
+          "title": "Tool Contract"
+        },
+        "transformations": {
+          "discriminator": {
+            "mapping": {
+              "available": "#/$defs/AvailableModelComponent",
+              "unavailable": "#/$defs/UnavailableModelComponent"
+            },
+            "propertyName": "availability"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AvailableModelComponent"
+            },
+            {
+              "$ref": "#/$defs/UnavailableModelComponent"
+            }
+          ],
+          "title": "Transformations"
+        }
+      },
+      "required": [
+        "inference_configuration",
+        "routing_revision",
+        "system_policy_revision",
+        "transformations",
+        "tokenizer",
+        "runtime",
+        "tool_contract",
+        "cache",
+        "carryover_isolation",
+        "execution_isolation"
+      ],
+      "title": "ModelExecutionEnvelope",
+      "type": "object"
+    },
+    "ModelExecutionWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "ended_at_utc": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Ended At Utc",
+          "type": "string"
+        },
+        "started_at_utc": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Started At Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "started_at_utc",
+        "ended_at_utc"
+      ],
+      "title": "ModelExecutionWindow",
+      "type": "object"
+    },
+    "ModelIdentityScope": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Candidate Subject Digest",
+          "type": "string"
+        },
+        "purpose_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Purpose Id",
+          "type": "string"
+        },
+        "run_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Tenant Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidate_subject_digest",
+        "run_id",
+        "tenant_id",
+        "purpose_id"
+      ],
+      "title": "ModelIdentityScope",
+      "type": "object"
+    },
+    "ProviderServingModelRevision": {
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "const": "available",
+          "title": "Availability",
+          "type": "string"
+        },
+        "revision_kind": {
+          "const": "provider_serving_revision",
+          "title": "Revision Kind",
+          "type": "string"
+        },
+        "serving_revision": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Serving Revision",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision_kind",
+        "availability",
+        "serving_revision"
+      ],
+      "title": "ProviderServingModelRevision",
+      "type": "object"
+    },
+    "UnavailableModelAttestation": {
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "const": "unavailable",
+          "title": "Availability",
+          "type": "string"
+        },
+        "explanation": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "reason_code": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Reason Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "availability",
+        "reason_code",
+        "explanation"
+      ],
+      "title": "UnavailableModelAttestation",
+      "type": "object"
+    },
+    "UnavailableModelComponent": {
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "const": "unavailable",
+          "title": "Availability",
+          "type": "string"
+        },
+        "explanation": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "reason_code": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Reason Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "availability",
+        "reason_code",
+        "explanation"
+      ],
+      "title": "UnavailableModelComponent",
+      "type": "object"
+    },
+    "UnavailableModelRevision": {
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "const": "unavailable",
+          "title": "Availability",
+          "type": "string"
+        },
+        "explanation": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "reason_code": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "revision_kind": {
+          "const": "unavailable",
+          "title": "Revision Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision_kind",
+        "availability",
+        "reason_code",
+        "explanation"
+      ],
+      "title": "UnavailableModelRevision",
+      "type": "object"
+    },
+    "UnavailableReportedModelVersion": {
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "const": "unavailable",
+          "title": "Availability",
+          "type": "string"
+        },
+        "explanation": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "reason_code": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Reason Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "availability",
+        "reason_code",
+        "explanation"
+      ],
+      "title": "UnavailableReportedModelVersion",
+      "type": "object"
+    }
+  },
+  "$id": "https://acblabs.github.io/agent-assure/schemas/v1.0.0rc1/model-identity.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Complete identity assertion data, without attestation or method admission.\n\nAvailable revisions, complete envelopes, chain references and eligible rows\nare producer assertions until independently resolved and verified under the\nexact policy/trust/qualification context. This DTO performs no such action.",
+  "properties": {
+    "artifact_kind": {
+      "const": "model-identity",
+      "title": "Artifact Kind",
+      "type": "string"
+    },
+    "attestation": {
+      "discriminator": {
+        "mapping": {
+          "available": "#/$defs/AvailableModelAttestation",
+          "unavailable": "#/$defs/UnavailableModelAttestation"
+        },
+        "propertyName": "availability"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AvailableModelAttestation"
+        },
+        {
+          "$ref": "#/$defs/UnavailableModelAttestation"
+        }
+      ],
+      "title": "Attestation"
+    },
+    "authorization_effect": {
+      "const": "none",
+      "title": "Authorization Effect",
+      "type": "string"
+    },
+    "claim_assessments": {
+      "items": {
+        "$ref": "#/$defs/ModelClaimIdentityAssessment"
+      },
+      "maxItems": 128,
+      "title": "Claim Assessments",
+      "type": "array"
+    },
+    "consistency_evidence_references": {
+      "items": {
+        "maxLength": 71,
+        "minLength": 71,
+        "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+        "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Consistency Evidence References",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "contract_id": {
+      "const": "model-identity/v1",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "execution_envelope": {
+      "$ref": "#/$defs/ModelExecutionEnvelope"
+    },
+    "execution_window": {
+      "$ref": "#/$defs/ModelExecutionWindow"
+    },
+    "expires_at_utc": {
+      "format": "date-time",
+      "maxLength": 27,
+      "minLength": 20,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+      "title": "Expires At Utc",
+      "type": "string"
+    },
+    "identity_class": {
+      "enum": [
+        "immutable_local_artifact",
+        "provider_attested_immutable_revision",
+        "provider_resolved_nonimmutable_version",
+        "mutable_alias"
+      ],
+      "title": "Identity Class",
+      "type": "string"
+    },
+    "issued_at_utc": {
+      "format": "date-time",
+      "maxLength": 27,
+      "minLength": 20,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+      "title": "Issued At Utc",
+      "type": "string"
+    },
+    "limitations": {
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Limitations",
+      "type": "array"
+    },
+    "model_name": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Model Name",
+      "type": "string"
+    },
+    "observation_signature_references": {
+      "items": {
+        "maxLength": 71,
+        "minLength": 71,
+        "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+        "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Observation Signature References",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "provider_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Provider Id",
+      "type": "string"
+    },
+    "reported_version": {
+      "discriminator": {
+        "mapping": {
+          "available": "#/$defs/AvailableReportedModelVersion",
+          "unavailable": "#/$defs/UnavailableReportedModelVersion"
+        },
+        "propertyName": "availability"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AvailableReportedModelVersion"
+        },
+        {
+          "$ref": "#/$defs/UnavailableReportedModelVersion"
+        }
+      ],
+      "title": "Reported Version"
+    },
+    "revision": {
+      "discriminator": {
+        "mapping": {
+          "local_artifact": "#/$defs/LocalArtifactModelRevision",
+          "provider_serving_revision": "#/$defs/ProviderServingModelRevision",
+          "unavailable": "#/$defs/UnavailableModelRevision"
+        },
+        "propertyName": "revision_kind"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/LocalArtifactModelRevision"
+        },
+        {
+          "$ref": "#/$defs/ProviderServingModelRevision"
+        },
+        {
+          "$ref": "#/$defs/UnavailableModelRevision"
+        }
+      ],
+      "title": "Revision"
+    },
+    "schema_version": {
+      "const": "1.0.0rc1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "$ref": "#/$defs/ModelIdentityScope"
+    },
+    "self_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Self Digest",
+      "type": "string"
+    },
+    "trust_snapshot_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Trust Snapshot Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract_id",
+    "artifact_kind",
+    "schema_version",
+    "self_digest",
+    "scope",
+    "provider_id",
+    "model_name",
+    "identity_class",
+    "revision",
+    "reported_version",
+    "execution_envelope",
+    "execution_window",
+    "issued_at_utc",
+    "expires_at_utc",
+    "trust_snapshot_digest",
+    "attestation",
+    "observation_signature_references",
+    "consistency_evidence_references",
+    "claim_assessments",
+    "limitations",
+    "authorization_effect"
+  ],
+  "title": "ModelIdentity",
+  "type": "object"
+}

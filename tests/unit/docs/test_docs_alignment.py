@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import re
 import sys
-import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -10,6 +9,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import scripts.check_docs_alignment as docs_alignment  # noqa: E402
+from tests.release_identity_support import release_contract_package_version  # noqa: E402
 
 
 def test_external_pilot_observed_attempt_steps_are_contiguous() -> None:
@@ -120,8 +120,7 @@ def test_claim_evidence_status_docs_reject_included_approval_scope_mutation() ->
 
 def test_testpypi_runbook_pins_rc_and_stable_golden_regeneration_order() -> None:
     runbook = (ROOT / "docs" / "release_pypi.md").read_text(encoding="utf-8")
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    stable_version = project["project"]["version"].split("rc", maxsplit=1)[0]
+    stable_version = release_contract_package_version(ROOT).split("rc", maxsplit=1)[0]
     rc_version_text = f'project.version = "{stable_version}rc1"'
     candidate_start = runbook.index("## TestPyPI Candidate")
     rc_version = runbook.index(rc_version_text, candidate_start)

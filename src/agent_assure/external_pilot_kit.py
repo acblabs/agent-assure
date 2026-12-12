@@ -73,6 +73,7 @@ from agent_assure.schema.common import (
     STRICT_RFC3339_TIMESTAMP_PATTERN,
     DigestHex,
     MachineIdentifier,
+    require_legacy_emission_supported,
 )
 from agent_assure.schema.evaluation import (
     MAX_WAIVER_VALIDITY_DAYS,
@@ -287,6 +288,7 @@ def capture_external_pilot(
     environment: Mapping[str, str] | None = None,
 ) -> ExternalPilotCapture:
     """Build privately and publish one complete capture without partial target state."""
+    require_legacy_emission_supported(__version__, operation="capture_external_pilot")
 
     _require_new_directory_target(capture_root, label="external pilot capture")
     with tempfile.TemporaryDirectory(
@@ -325,6 +327,9 @@ def _capture_external_pilot_into_directory(
     environment: Mapping[str, str] | None = None,
 ) -> ExternalPilotCapture:
     """Execute one attempt into a private staging directory."""
+    require_legacy_emission_supported(
+        __version__, operation="_capture_external_pilot_into_directory"
+    )
 
     if temporary_storage_consent_granted is not True:
         raise ValueError("temporary capture storage consent was not granted")

@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import ast
+import json
+import os
 import re
+import stat
+import sys
 import tomllib
 from pathlib import Path
 
@@ -9,6 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_ROOT = ROOT / "schemas"
 PYPROJECT = ROOT / "pyproject.toml"
 SCHEMA_BASE = ROOT / "src" / "agent_assure" / "schema" / "base.py"
+DEVELOPMENT_PACKAGE_VERSION = "1.0.0a3.dev0"
+RESERVED_PREVIEW_PACKAGE_VERSION = "1.0.0a3"
+PREVIEW_SCHEMA_DIRECTORY = "v1.0.0rc1"
+PREVIEW_MATRIX_FILENAME = "compatibility-matrix.json"
+PREVIEW_CONTRACT_INVENTORY = ROOT / "docs/governance/v1/sprint2/wire-contract-inventory.json"
+PREVIEW_SCHEMA_BASE = ROOT / "src/agent_assure/schema/v1_base.py"
 
 _FROZEN_VERSION_PATTERN = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:rc(\d+))?$")
 
@@ -45,6 +55,161 @@ def active_schema_version(schema_base: Path = SCHEMA_BASE) -> str:
     raise ValueError(f"{schema_base} is missing SCHEMA_VERSION")
 
 
+def preview_writer_schema_version(schema_base: Path = PREVIEW_SCHEMA_BASE) -> str:
+    module = ast.parse(schema_base.read_text(encoding="utf-8"), filename=str(schema_base))
+    for node in module.body:
+        if (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "V1_WRITER_SCHEMA_VERSION"
+            and node.value is not None
+        ):
+            value = ast.literal_eval(node.value)
+            if isinstance(value, str) and value:
+                return value
+    raise ValueError(f"{schema_base} is missing V1_WRITER_SCHEMA_VERSION")
+
+
+def preview_contract_ids(inventory: Path = PREVIEW_CONTRACT_INVENTORY) -> tuple[str, ...]:
+    payload = json.loads(
+        inventory.read_text(encoding="utf-8"),
+        object_pairs_hook=_reject_duplicate_json_keys,
+    )
+    if not isinstance(payload, dict):
+        raise ValueError("preview contract inventory is not an object")
+    ids = payload.get("production_wire_schema_contract_ids")
+    if (
+        not isinstance(ids, list)
+        or len(ids) != 42
+        or any(
+            not isinstance(contract, str)
+            or re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*/v1", contract) is None
+            for contract in ids
+        )
+        or ids != sorted(set(ids))
+    ):
+        raise ValueError("preview contract inventory must contain exactly 42 unique ordered IDs")
+    return tuple(ids)
+
+
+def preview_writer_contract_ids(schema_base: Path = PREVIEW_SCHEMA_BASE) -> tuple[str, ...]:
+    module = ast.parse(schema_base.read_text(encoding="utf-8"), filename=str(schema_base))
+    for node in module.body:
+        if (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "V1_SCHEMA_CONTRACT_IDS"
+            and node.value is not None
+        ):
+            ids = ast.literal_eval(node.value)
+            if isinstance(ids, tuple) and all(isinstance(item, str) for item in ids):
+                return ids
+    raise ValueError(f"{schema_base} is missing a literal V1_SCHEMA_CONTRACT_IDS roster")
+
+
+def _reject_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("preview compatibility matrix contains duplicate JSON keys")
+        result[key] = value
+    return result
+
+
+def validate_preview_resources(
+    schema_root: Path = SCHEMA_ROOT,
+    *,
+    inventory: Path = PREVIEW_CONTRACT_INVENTORY,
+    writer_base: Path = PREVIEW_SCHEMA_BASE,
+) -> tuple[str, ...]:
+    """Require the complete, exact source inventory and its preview matrix binding."""
+    preview_dir = schema_root / PREVIEW_SCHEMA_DIRECTORY
+    if not preview_dir.is_dir():
+        raise ValueError(f"preview writer schema directory missing: {preview_dir}")
+    contracts = preview_contract_ids(inventory)
+    if preview_writer_schema_version(writer_base) != PREVIEW_SCHEMA_DIRECTORY.removeprefix("v"):
+        raise ValueError("preview writer code version differs from the preview schema directory")
+    if preview_writer_contract_ids(writer_base) != contracts:
+        raise ValueError("preview writer code roster differs from the accepted 42 contracts")
+    kinds = tuple(contract.removesuffix("/v1") for contract in contracts)
+    expected = {*(f"{kind}.schema.json" for kind in kinds), PREVIEW_MATRIX_FILENAME}
+    actual: set[str] = set()
+    portable_names: set[str] = set()
+    with os.scandir(preview_dir) as entries:
+        for entry in entries:
+            if len(actual) == len(expected):
+                observed_extra = sorted((actual | {entry.name}) - expected)
+                raise ValueError(
+                    "preview resources require exactly 42 schemas and the matrix; "
+                    f"more than {len(expected)} entries, observed extra={observed_extra}"
+                )
+            path = preview_dir / entry.name
+            metadata = path.lstat()
+            if not stat.S_ISREG(metadata.st_mode) or path.is_symlink():
+                raise ValueError(f"preview resource is not a regular file: {path}")
+            portable_name = path.name.casefold()
+            if portable_name in portable_names:
+                raise ValueError(f"preview resource has a portable filename collision: {path}")
+            portable_names.add(portable_name)
+            actual.add(path.name)
+    missing = sorted(expected - actual)
+    extra = sorted(actual - expected)
+    if missing or extra:
+        raise ValueError(
+            f"preview resources require exactly 42 schemas and the matrix; "
+            f"missing={missing}, extra={extra}"
+        )
+    # The source gate must use the checked-out models, never an installed
+    # package with the same name that could supply a counterfeit projection.
+    source_parent = ROOT / "src"
+    if str(source_parent) not in sys.path:
+        sys.path.insert(0, str(source_parent))
+    import agent_assure
+    from agent_assure.io_limits import read_file_bounded_at
+    from agent_assure.schema import export as schema_export
+    from agent_assure.schema.v1_base import V1_SCHEMA_CONTRACT_IDS, V1_WRITER_SCHEMA_VERSION
+
+    source_init = ROOT / "src/agent_assure/__init__.py"
+    module_file = agent_assure.__file__
+    if module_file is None or Path(module_file).resolve() != source_init.resolve():
+        raise ValueError("preview schema model source is not the checked-out package")
+    if tuple(V1_SCHEMA_CONTRACT_IDS) != contracts:
+        raise ValueError("loaded preview writer roster differs from the accepted contracts")
+    if V1_WRITER_SCHEMA_VERSION != PREVIEW_SCHEMA_DIRECTORY.removeprefix("v"):
+        raise ValueError("loaded preview writer version differs from the preview schema directory")
+    if agent_assure.__version__ != DEVELOPMENT_PACKAGE_VERSION:
+        raise ValueError("preview resources require the exact preview package identity")
+    try:
+        matrix = schema_export.build_preview_compatibility_matrix(schema_root=schema_root)
+        expected_matrix = schema_export.compatibility_matrix_json_bytes(matrix)
+    except ValueError as exc:
+        raise ValueError(f"preview resource projection failed: {exc}") from exc
+    raw_matrix = read_file_bounded_at(
+        schema_root,
+        f"{PREVIEW_SCHEMA_DIRECTORY}/{PREVIEW_MATRIX_FILENAME}",
+        max_bytes=len(expected_matrix),
+        label="preview compatibility matrix",
+    ).data
+    if raw_matrix != expected_matrix:
+        raise ValueError("preview compatibility matrix differs from canonical source projection")
+    return tuple(sorted(expected))
+
+
+def preview_resource_archive_paths(
+    inventory: Path = PREVIEW_CONTRACT_INVENTORY,
+    *,
+    source: bool = False,
+) -> tuple[str, ...]:
+    root = "schemas" if source else "agent_assure/schema_resources"
+    names = tuple(
+        f"{contract.removesuffix('/v1')}.schema.json"
+        for contract in preview_contract_ids(inventory)
+    )
+    return tuple(
+        f"{root}/{PREVIEW_SCHEMA_DIRECTORY}/{name}" for name in (*names, PREVIEW_MATRIX_FILENAME)
+    )
+
+
 def active_schema_dir(
     *,
     schema_root: Path = SCHEMA_ROOT,
@@ -58,14 +223,15 @@ def schema_resource_archive_paths(
     schema_root: Path = SCHEMA_ROOT,
     schema_versions: tuple[str, ...] | None = None,
 ) -> tuple[str, ...]:
-    versions = schema_versions or frozen_schema_versions(schema_root)
+    versions = frozen_schema_versions(schema_root) if schema_versions is None else schema_versions
     paths: list[str] = []
     for version in versions:
         version_dir = schema_root / version
-        paths.extend(
-            f"agent_assure/schema_resources/{version}/{path.name}"
-            for path in sorted(version_dir.glob("*.schema.json"))
-        )
+        if version == PREVIEW_SCHEMA_DIRECTORY:
+            filenames = validate_preview_resources(schema_root)
+        else:
+            filenames = tuple(path.name for path in sorted(version_dir.glob("*.schema.json")))
+        paths.extend(f"agent_assure/schema_resources/{version}/{name}" for name in filenames)
     return tuple(paths)
 
 

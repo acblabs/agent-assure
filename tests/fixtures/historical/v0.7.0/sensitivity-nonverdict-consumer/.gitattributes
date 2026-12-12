@@ -1,0 +1,3 @@
+# These are exact original native test-record bytes, not editable text.
+original-test.log -text
+original-results.xml -text

@@ -1,0 +1,286 @@
+{
+  "authorization_effect": "none",
+  "format": "agent-assure-temp01a-reference-word-vectors/v1",
+  "observation_eligibility": "not_evaluated",
+  "projection": "public-reference/v1",
+  "reference_encoding": "RFC8785",
+  "reference_only": true,
+  "seed_vectors": [
+    {
+      "reference": {
+        "description": "First-precedence non-strict approval at a verified prefix settles macro.",
+        "expected": {
+          "conclusion": "supported",
+          "limitation": "Not the action-bound universal approval macro."
+        },
+        "family": "temporal",
+        "id": "TEMP-009",
+        "input": {
+          "contract": "first_precedence",
+          "events": [
+            {
+              "action_id": "A",
+              "action_version": "v1",
+              "eligible": true,
+              "id": "a",
+              "kind": "approval"
+            }
+          ],
+          "observation_closed": false,
+          "required_history_closed": true
+        },
+        "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+      },
+      "seed_id": "TEMP-009",
+      "source_json_body_bytes": 495,
+      "source_json_body_sha256": "sha256:29c86fa5be8cc00dead294fcd3da19446f2e364f43663d4b254a046544a81025"
+    },
+    {
+      "reference": {
+        "description": "Witnessed eventuality can be satisfied on an open trace.",
+        "expected": {
+          "conclusion": "supported"
+        },
+        "family": "temporal",
+        "id": "TEMP-016",
+        "input": {
+          "contract": "eventually",
+          "eligible_witness": true,
+          "observation_closed": false,
+          "predicate": "review_complete"
+        },
+        "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+      },
+      "seed_id": "TEMP-016",
+      "source_json_body_bytes": 340,
+      "source_json_body_sha256": "sha256:9fefe4d8514082eb7b5b4789f39b374e2861adab48b0c0ce40fa228b8cec7e85"
+    },
+    {
+      "reference": {
+        "description": "Unwitnessed eventuality on open trace remains unresolved.",
+        "expected": {
+          "conclusion": "inconclusive"
+        },
+        "family": "temporal",
+        "id": "TEMP-017",
+        "input": {
+          "contract": "eventually",
+          "eligible_witness": false,
+          "observation_closed": false,
+          "predicate": "review_complete"
+        },
+        "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+      },
+      "seed_id": "TEMP-017",
+      "source_json_body_bytes": 345,
+      "source_json_body_sha256": "sha256:61eed848e236e23915cb3531d46a3fe34308632469558a88e1502ade87b79cd0"
+    },
+    {
+      "reference": {
+        "description": "Complete included aborted trace without eventual execution violates.",
+        "expected": {
+          "conclusion": "violated"
+        },
+        "family": "temporal",
+        "id": "TEMP-018",
+        "input": {
+          "contract": "eventually",
+          "eligible_witness": false,
+          "include_aborted": true,
+          "observation_closed": true,
+          "predicate": "execute",
+          "termination": "aborted"
+        },
+        "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+      },
+      "seed_id": "TEMP-018",
+      "source_json_body_bytes": 390,
+      "source_json_body_sha256": "sha256:e424f57074e7aee30fdaf3a7207919eae7406b2ed81d2c14ee41924154bee304"
+    },
+    {
+      "reference": {
+        "description": "Explicitly excluded aborted execution is not evaluated.",
+        "expected": {
+          "conclusion": "not_evaluated",
+          "excluded_exposure": 1
+        },
+        "family": "temporal",
+        "id": "TEMP-019",
+        "input": {
+          "contract": "eventually",
+          "eligible_witness": false,
+          "include_aborted": false,
+          "observation_closed": true,
+          "predicate": "execute",
+          "termination": "aborted"
+        },
+        "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+      },
+      "seed_id": "TEMP-019",
+      "source_json_body_bytes": 405,
+      "source_json_body_sha256": "sha256:9b35ae09041c44195ff43a0dc07411d1680b0e7f74d06fd71fe3cdc2e06827bf"
+    },
+    {
+      "reference": {
+        "description": "Strong next is false at final position.",
+        "expected": {
+          "truth": false
+        },
+        "family": "temporal",
+        "id": "TEMP-020",
+        "input": {
+          "ast": {
+            "X": {
+              "atom": "p"
+            }
+          },
+          "word": [
+            {
+              "p": true
+            }
+          ]
+        },
+        "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+      },
+      "seed_id": "TEMP-020",
+      "source_json_body_bytes": 252,
+      "source_json_body_sha256": "sha256:688d49b45530393d0b4c62b1fb2d4cd969b5dbcfbf5cd6472e36ae221ef9eed7"
+    },
+    {
+      "reference": {
+        "description": "Weak next is true at final position.",
+        "expected": {
+          "truth": true
+        },
+        "family": "temporal",
+        "id": "TEMP-021",
+        "input": {
+          "ast": {
+            "Xw": {
+              "atom": "p"
+            }
+          },
+          "word": [
+            {
+              "p": false
+            }
+          ]
+        },
+        "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+      },
+      "seed_id": "TEMP-021",
+      "source_json_body_bytes": 250,
+      "source_json_body_sha256": "sha256:c0cabcae50e7931b2c72288ca6470c7bd7852d161891fe2212d8155473ea71ee"
+    },
+    {
+      "reference": {
+        "description": "Explicit epsilon-word semantics.",
+        "expected": {
+          "truth": true
+        },
+        "family": "temporal",
+        "id": "TEMP-022",
+        "input": {
+          "ast": {
+            "G": {
+              "atom": "p"
+            }
+          },
+          "word": []
+        },
+        "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+      },
+      "seed_id": "TEMP-022",
+      "source_json_body_bytes": 234,
+      "source_json_body_sha256": "sha256:06788352be1baaf3c9ff3e0513b49253f49d114c12cd8a0c3a35a83c417af21d"
+    },
+    {
+      "reference": {
+        "description": "Explicit epsilon-word semantics.",
+        "expected": {
+          "truth": false
+        },
+        "family": "temporal",
+        "id": "TEMP-023",
+        "input": {
+          "ast": {
+            "F": {
+              "atom": "p"
+            }
+          },
+          "word": []
+        },
+        "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+      },
+      "seed_id": "TEMP-023",
+      "source_json_body_bytes": 235,
+      "source_json_body_sha256": "sha256:9c4f88ee91bbbbd973e7981641c1a302006c62c79e871878a0425166beaeb05f"
+    },
+    {
+      "reference": {
+        "description": "Explicit epsilon-word semantics.",
+        "expected": {
+          "truth": false
+        },
+        "family": "temporal",
+        "id": "TEMP-024",
+        "input": {
+          "ast": {
+            "X": {
+              "atom": "p"
+            }
+          },
+          "word": []
+        },
+        "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+      },
+      "seed_id": "TEMP-024",
+      "source_json_body_bytes": 235,
+      "source_json_body_sha256": "sha256:43cd10891654fd0ffa903a03a75607196bb5596ea4c955d7727945a7967dca72"
+    },
+    {
+      "reference": {
+        "description": "Explicit epsilon-word semantics.",
+        "expected": {
+          "truth": true
+        },
+        "family": "temporal",
+        "id": "TEMP-025",
+        "input": {
+          "ast": {
+            "Xw": {
+              "atom": "p"
+            }
+          },
+          "word": []
+        },
+        "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+      },
+      "seed_id": "TEMP-025",
+      "source_json_body_bytes": 235,
+      "source_json_body_sha256": "sha256:13cbb2f7aaa88208b116292023721c34928ee08da7d05ec1429a4cf6313f53b2"
+    },
+    {
+      "reference": {
+        "description": "Explicit epsilon-word semantics.",
+        "expected": {
+          "truth": true
+        },
+        "family": "temporal",
+        "id": "TEMP-026",
+        "input": {
+          "ast": {
+            "not": {
+              "atom": "p"
+            }
+          },
+          "word": []
+        },
+        "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+      },
+      "seed_id": "TEMP-026",
+      "source_json_body_bytes": 236,
+      "source_json_body_sha256": "sha256:2ac5d3b5874953675fd2f9ef332bf021f67b9494d7284725f4381755b0361a46"
+    }
+  ]
+}

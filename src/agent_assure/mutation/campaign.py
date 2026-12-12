@@ -31,6 +31,7 @@ from agent_assure.schema.campaign import (
     MutationCatalogOperator,
     mutation_result_applicability,
 )
+from agent_assure.schema.common import require_legacy_emission_supported
 from agent_assure.schema.mutation import (
     RFC8785_SAFE_INTEGER_MAX,
     MutationResultState,
@@ -123,6 +124,7 @@ def execute_mutation_campaign(
     catalog_operators: Iterable[RegisteredOperator] | None = None,
 ) -> MutationCampaignExecution:
     """Execute a deterministic catalog selection without mutation composition."""
+    require_legacy_emission_supported(__version__, operation="execute_mutation_campaign")
     if seed < 0 or seed > RFC8785_SAFE_INTEGER_MAX:
         raise ValueError(f"mutation seed must be between 0 and {RFC8785_SAFE_INTEGER_MAX}")
     if not isinstance(mode, MutationCampaignMode):

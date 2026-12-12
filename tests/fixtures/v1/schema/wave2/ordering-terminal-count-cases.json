@@ -1,0 +1,84 @@
+{
+  "authority_effect": "none",
+  "expected_cases": {
+    "an unresolved gap blocks an equal numeric count": {
+      "accepted_count": 3,
+      "status": "pending"
+    },
+    "complete range with reversed ordered identities": {
+      "accepted_count": 3,
+      "status": "invalid"
+    },
+    "distinct events at the same local slot": {
+      "accepted_count": 0,
+      "status": "invalid"
+    },
+    "empty range needs explicit selection": {
+      "accepted_count": 0,
+      "status": "profile_required"
+    },
+    "exact source redelivery is idempotent": {
+      "accepted_count": 3,
+      "status": "closed"
+    },
+    "marker arrives before any source facts": {
+      "accepted_count": 0,
+      "status": "pending"
+    },
+    "marker count must equal exclusive span": {
+      "accepted_count": 0,
+      "status": "invalid"
+    },
+    "numerically matching authority_contract cannot fill range": {
+      "accepted_count": 2,
+      "status": "pending"
+    },
+    "numerically matching channel cannot fill range": {
+      "accepted_count": 2,
+      "status": "pending"
+    },
+    "numerically matching epoch cannot fill range": {
+      "accepted_count": 2,
+      "status": "pending"
+    },
+    "numerically matching event_class cannot fill range": {
+      "accepted_count": 2,
+      "status": "pending"
+    },
+    "numerically matching run_scope_fingerprint cannot fill range": {
+      "accepted_count": 2,
+      "status": "pending"
+    },
+    "numerically matching scope cannot fill range": {
+      "accepted_count": 2,
+      "status": "pending"
+    },
+    "one slot missing under an admitted marker": {
+      "accepted_count": 2,
+      "status": "pending"
+    },
+    "out-of-order delivery closes contiguous range": {
+      "accepted_count": 3,
+      "status": "closed"
+    },
+    "records without an admitted marker": {
+      "accepted_count": 0,
+      "status": "unestablished"
+    },
+    "source-local slot outside selected range remains unclassified": {
+      "accepted_count": 0,
+      "status": "profile_required"
+    },
+    "transport-only position cannot fill a qualified slot": {
+      "accepted_count": 2,
+      "status": "pending"
+    },
+    "very large sparse interval remains pending without allocating slots": {
+      "accepted_count": 1,
+      "status": "pending"
+    }
+  },
+  "format": "wave2-terminal-count-acceptance-cases/v1",
+  "reviewed_seed_readback_sha256": "sha256:f04fd98c7b5e9c8984381e4a6907bf9d3ecbeea169af58762deccdd608f0f8f5",
+  "subset_checks": 126
+}

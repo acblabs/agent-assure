@@ -1,0 +1,60 @@
+{
+  "artifact_kind": "compiled-suite",
+  "cases": [
+    {
+      "artifact_kind": "suite-case",
+      "case_id": "synthetic-benefit-eligibility",
+      "expectation_id": "synthetic-benefit-eligibility:expectation",
+      "fixture_id": "synthetic-benefit-eligibility",
+      "schema_version": "0.6.6",
+      "tags": [
+        "evidence-sensitivity"
+      ],
+      "title": "Responsive governing-policy substitution"
+    }
+  ],
+  "defaults": {
+    "allowed_tools": [
+      "governing-policy-lookup"
+    ],
+    "artifact_kind": "suite-defaults",
+    "execution_mode": "fixture",
+    "fixture_roots": [
+      "fixtures/responsive"
+    ],
+    "required_policy_ids": [],
+    "runner_id": "rag_sensitivity.synthetic",
+    "schema_version": "0.6.6"
+  },
+  "resolved_expectations": [
+    {
+      "allowed_outcomes": [
+        "approved",
+        "denied"
+      ],
+      "allowed_providers": [],
+      "allowed_tools": [],
+      "allowed_tools_override": false,
+      "artifact_kind": "expectation",
+      "case_id": "synthetic-benefit-eligibility",
+      "expectation_digest": "1bc395b4043845463763142bb8d54a2336271a57306c21339132bec3a474e76d",
+      "expectation_id": "synthetic-benefit-eligibility:expectation",
+      "expected_recommendation": null,
+      "forbidden_outcomes": [],
+      "forbidden_providers": [],
+      "forbidden_tools": [],
+      "material_claim_ids": [
+        "claim-benefit-eligibility"
+      ],
+      "required_evidence_refs": [
+        "ref-governing-benefit-policy"
+      ],
+      "required_human_review": false,
+      "schema_version": "0.6.6"
+    }
+  ],
+  "schema_version": "0.6.6",
+  "source_digest": "119d1a925ba277ec268aa5b2ec976fbd0faee162bc80146c62ed87991d774864",
+  "suite_id": "evidence-sensitivity-responsive",
+  "suite_version": "0.1.0"
+}

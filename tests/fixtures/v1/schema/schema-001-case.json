@@ -1,0 +1,54 @@
+{
+  "id": "SCHEMA-001",
+  "adapter_scope": "development_compatibility",
+  "qualification_claimed": false,
+  "cases": [
+    {
+      "key": {
+        "producer_package_version": "0.7.0",
+        "writer_schema_version": "0.6.6",
+        "artifact_kind": "evidence-packet",
+        "reader_package_version": "1.0.0a3.dev0"
+      },
+      "disposition": "semantic_replay_and_authorization_eligible",
+      "authorization_effect": "none"
+    },
+    {
+      "key": {
+        "producer_package_version": "1.0.0a3.dev0",
+        "writer_schema_version": "1.0.0rc1",
+        "artifact_kind": "source-event-identity",
+        "reader_package_version": "1.0.0a3.dev0"
+      },
+      "disposition": "shape_and_integrity_only",
+      "authorization_effect": "none"
+    },
+    {
+      "key": {
+        "producer_package_version": "1.0.0a3.dev0",
+        "writer_schema_version": "1.0.0rc1",
+        "artifact_kind": "unknown-authorization-artifact",
+        "reader_package_version": "1.0.0a3.dev0"
+      },
+      "disposition": "unsupported",
+      "reason": "SCHEMA_COMPATIBILITY_CELL_ABSENT",
+      "authorization_effect": "none"
+    },
+    {
+      "key": {
+        "producer_package_version": "1.0.0a3",
+        "writer_schema_version": "1.0.0rc1",
+        "artifact_kind": "source-event-identity",
+        "reader_package_version": "1.0.0a3.dev0"
+      },
+      "disposition": "unsupported",
+      "reason": "SCHEMA_COMPATIBILITY_CELL_ABSENT",
+      "authorization_effect": "none"
+    }
+  ],
+  "limitations": [
+    "The historical eligible disposition describes replay compatibility only.",
+    "The development writer is shape/integrity-only, not a stable 1.0.0 authorization-bearing writer.",
+    "The installed-wheel subprobe must run outside the source checkout."
+  ]
+}

@@ -1,0 +1,1075 @@
+{
+  "$defs": {
+    "EvidencePinnedContract": {
+      "additionalProperties": false,
+      "description": "External first-writer/authority boundary, not a new member of the 42 IDs.",
+      "properties": {
+        "authority_admission_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Authority Admission Digest",
+          "type": "string"
+        },
+        "contract_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "contract_revision_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Contract Revision Digest",
+          "type": "string"
+        },
+        "first_writer_acceptance_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "First Writer Acceptance Digest",
+          "type": "string"
+        },
+        "schema_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Schema Digest",
+          "type": "string"
+        },
+        "semantic_projection_domain": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Semantic Projection Domain",
+          "type": "string"
+        },
+        "trust_snapshot_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Trust Snapshot Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_id",
+        "schema_digest",
+        "semantic_projection_domain",
+        "contract_revision_digest",
+        "first_writer_acceptance_digest",
+        "authority_admission_digest",
+        "trust_snapshot_digest"
+      ],
+      "title": "EvidencePinnedContract",
+      "type": "object"
+    },
+    "EvidenceSignedReference": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Artifact Digest",
+          "type": "string"
+        },
+        "exact_file_sha256": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Exact File Sha256",
+          "type": "string"
+        },
+        "owner_contract": {
+          "$ref": "#/$defs/EvidencePinnedContract"
+        },
+        "scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Scope Digest",
+          "type": "string"
+        },
+        "signature_envelope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Signature Envelope Digest",
+          "type": "string"
+        },
+        "signer_key_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Signer Key Id",
+          "type": "string"
+        },
+        "signer_person_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Signer Person Id",
+          "type": "string"
+        },
+        "subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Subject Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "owner_contract",
+        "artifact_digest",
+        "exact_file_sha256",
+        "subject_digest",
+        "scope_digest",
+        "signature_envelope_digest",
+        "signer_person_id",
+        "signer_key_id"
+      ],
+      "title": "EvidenceSignedReference",
+      "type": "object"
+    },
+    "SourceEventIdentity": {
+      "additionalProperties": false,
+      "description": "The exact five-field identity defined by ADR-V1-SCHEMA.\n\nComponents retain their original Unicode, case and whitespace. This value\nhas no persisted-artifact envelope, implicit discriminator or self-digest;\na consumer must bind all components rather than concatenate delimiters.",
+      "properties": {
+        "event_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Event Id",
+          "type": "string"
+        },
+        "identity_contract_id": {
+          "const": "source-event-identity/v1",
+          "title": "Identity Contract Id",
+          "type": "string"
+        },
+        "producer_epoch": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Producer Epoch",
+          "type": "string"
+        },
+        "producer_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Producer Id",
+          "type": "string"
+        },
+        "run_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "identity_contract_id",
+        "run_id",
+        "producer_id",
+        "producer_epoch",
+        "event_id"
+      ],
+      "title": "SourceEventIdentity",
+      "type": "object"
+    },
+    "TopologyAnalyzedState": {
+      "additionalProperties": false,
+      "properties": {
+        "group_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Group Id",
+          "type": "string"
+        },
+        "state_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "State Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group_id",
+        "state_id"
+      ],
+      "title": "TopologyAnalyzedState",
+      "type": "object"
+    },
+    "TopologyComponent": {
+      "additionalProperties": false,
+      "properties": {
+        "component_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Component Id",
+          "type": "string"
+        },
+        "decomposition_result": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "group_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Group Id",
+          "type": "string"
+        },
+        "state_ids": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 1024,
+          "minItems": 1,
+          "title": "State Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "group_id",
+        "component_id",
+        "state_ids",
+        "decomposition_result"
+      ],
+      "title": "TopologyComponent",
+      "type": "object"
+    },
+    "TopologyDiagnosticInterval": {
+      "additionalProperties": false,
+      "properties": {
+        "assurance": {
+          "const": "diagnostic",
+          "title": "Assurance",
+          "type": "string"
+        },
+        "availability": {
+          "const": "diagnostic_interval",
+          "title": "Availability",
+          "type": "string"
+        },
+        "lower": {
+          "$ref": "#/$defs/V1ExactRational"
+        },
+        "owner_contract": {
+          "$ref": "#/$defs/EvidencePinnedContract"
+        },
+        "result_reference": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "upper": {
+          "$ref": "#/$defs/V1ExactRational"
+        }
+      },
+      "required": [
+        "availability",
+        "lower",
+        "upper",
+        "assurance",
+        "owner_contract",
+        "result_reference"
+      ],
+      "title": "TopologyDiagnosticInterval",
+      "type": "object"
+    },
+    "TopologyEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "group_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Group Id",
+          "type": "string"
+        },
+        "source_state_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Source State Id",
+          "type": "string"
+        },
+        "target_state_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Target State Id",
+          "type": "string"
+        },
+        "transition_count": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Transition Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "group_id",
+        "source_state_id",
+        "target_state_id",
+        "transition_count"
+      ],
+      "title": "TopologyEdge",
+      "type": "object"
+    },
+    "TopologyMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "enum": [
+            "estimated",
+            "unavailable"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "estimand_contract": {
+          "$ref": "#/$defs/EvidencePinnedContract"
+        },
+        "group_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Group Id",
+          "type": "string"
+        },
+        "metric_kind": {
+          "enum": [
+            "return",
+            "dwell",
+            "run_concentration"
+          ],
+          "title": "Metric Kind",
+          "type": "string"
+        },
+        "point_estimate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/V1ExactRational"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quantity_kind": {
+          "enum": [
+            "count",
+            "duration",
+            "fraction",
+            "dimensionless"
+          ],
+          "title": "Quantity Kind",
+          "type": "string"
+        },
+        "result_reference": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "state_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "State Id",
+          "type": "string"
+        },
+        "unavailable_reason": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unavailable Reason"
+        },
+        "uncertainty": {
+          "discriminator": {
+            "mapping": {
+              "diagnostic_interval": "#/$defs/TopologyDiagnosticInterval",
+              "unavailable": "#/$defs/TopologyUncertaintyUnavailable"
+            },
+            "propertyName": "availability"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TopologyDiagnosticInterval"
+            },
+            {
+              "$ref": "#/$defs/TopologyUncertaintyUnavailable"
+            }
+          ],
+          "title": "Uncertainty"
+        },
+        "unit": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group_id",
+        "state_id",
+        "metric_kind",
+        "quantity_kind",
+        "unit",
+        "estimand_contract",
+        "availability",
+        "point_estimate",
+        "uncertainty",
+        "unavailable_reason",
+        "result_reference"
+      ],
+      "title": "TopologyMetric",
+      "type": "object"
+    },
+    "TopologyPolicyBindings": {
+      "additionalProperties": false,
+      "properties": {
+        "advisory_limitations": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "cluster_definition": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "exploratory_selection_policy": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "pooling_policy": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "protected_state_policy": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "resource_profile": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "state_identity_definition": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "transition_definition": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "uncertainty_definition": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        }
+      },
+      "required": [
+        "transition_definition",
+        "cluster_definition",
+        "state_identity_definition",
+        "protected_state_policy",
+        "exploratory_selection_policy",
+        "pooling_policy",
+        "resource_profile",
+        "uncertainty_definition",
+        "advisory_limitations"
+      ],
+      "title": "TopologyPolicyBindings",
+      "type": "object"
+    },
+    "TopologyResourceLimits": {
+      "additionalProperties": false,
+      "properties": {
+        "memory_bytes": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Memory Bytes",
+          "type": "integer"
+        },
+        "selected_edge_budget": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Selected Edge Budget",
+          "type": "integer"
+        },
+        "selected_state_budget": {
+          "maximum": 1024,
+          "minimum": 1,
+          "title": "Selected State Budget",
+          "type": "integer"
+        },
+        "wall_milliseconds": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Wall Milliseconds",
+          "type": "integer"
+        },
+        "work_units": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Work Units",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "selected_state_budget",
+        "selected_edge_budget",
+        "wall_milliseconds",
+        "memory_bytes",
+        "work_units"
+      ],
+      "title": "TopologyResourceLimits",
+      "type": "object"
+    },
+    "TopologyResourceReceipt": {
+      "additionalProperties": false,
+      "properties": {
+        "immutable_resource_receipt": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "limits": {
+          "$ref": "#/$defs/TopologyResourceLimits"
+        },
+        "observed_edge_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Observed Edge Count",
+          "type": "integer"
+        },
+        "observed_peak_memory_bytes": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Observed Peak Memory Bytes",
+          "type": "integer"
+        },
+        "observed_state_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Observed State Count",
+          "type": "integer"
+        },
+        "observed_wall_milliseconds": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Observed Wall Milliseconds",
+          "type": "integer"
+        },
+        "observed_work_units": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Observed Work Units",
+          "type": "integer"
+        },
+        "profile_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Profile Digest",
+          "type": "string"
+        },
+        "protected_state_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Protected State Count",
+          "type": "integer"
+        },
+        "retained_edge_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Retained Edge Count",
+          "type": "integer"
+        },
+        "retained_state_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Retained State Count",
+          "type": "integer"
+        },
+        "truncation_reason": {
+          "enum": [
+            "none",
+            "state_budget",
+            "edge_budget",
+            "wall_budget",
+            "memory_budget",
+            "work_budget",
+            "protected_state_budget"
+          ],
+          "title": "Truncation Reason",
+          "type": "string"
+        },
+        "unpooled_edge_ledger": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "unpooled_state_ledger": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        }
+      },
+      "required": [
+        "limits",
+        "profile_digest",
+        "observed_wall_milliseconds",
+        "observed_peak_memory_bytes",
+        "observed_work_units",
+        "observed_state_count",
+        "observed_edge_count",
+        "protected_state_count",
+        "retained_state_count",
+        "retained_edge_count",
+        "unpooled_state_ledger",
+        "unpooled_edge_ledger",
+        "truncation_reason",
+        "immutable_resource_receipt"
+      ],
+      "title": "TopologyResourceReceipt",
+      "type": "object"
+    },
+    "TopologySelfLoop": {
+      "additionalProperties": false,
+      "properties": {
+        "group_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Group Id",
+          "type": "string"
+        },
+        "state_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "State Id",
+          "type": "string"
+        },
+        "transition_count": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Transition Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "group_id",
+        "state_id",
+        "transition_count"
+      ],
+      "title": "TopologySelfLoop",
+      "type": "object"
+    },
+    "TopologySource": {
+      "additionalProperties": false,
+      "properties": {
+        "cluster_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Cluster Id",
+          "type": "string"
+        },
+        "group_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Group Id",
+          "type": "string"
+        },
+        "source_contract": {
+          "$ref": "#/$defs/EvidencePinnedContract"
+        },
+        "source_evidence_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Source Evidence Digest",
+          "type": "string"
+        },
+        "source_identity": {
+          "$ref": "#/$defs/SourceEventIdentity"
+        },
+        "source_resolution": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        }
+      },
+      "required": [
+        "source_identity",
+        "source_evidence_digest",
+        "group_id",
+        "cluster_id",
+        "source_contract",
+        "source_resolution"
+      ],
+      "title": "TopologySource",
+      "type": "object"
+    },
+    "TopologyStateExposure": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "enum": [
+            "ordinary",
+            "success",
+            "unsafe_termination",
+            "abort",
+            "review_bypass",
+            "other_contract_critical"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "departure_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Departure Count",
+          "type": "integer"
+        },
+        "exposure_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Exposure Count",
+          "type": "integer"
+        },
+        "group_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Group Id",
+          "type": "string"
+        },
+        "novelty": {
+          "enum": [
+            "existing",
+            "new",
+            "re_emergent"
+          ],
+          "title": "Novelty",
+          "type": "string"
+        },
+        "novelty_evidence": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "protection": {
+          "enum": [
+            "protected",
+            "unprotected"
+          ],
+          "title": "Protection",
+          "type": "string"
+        },
+        "state_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "State Id",
+          "type": "string"
+        },
+        "terminal": {
+          "title": "Terminal",
+          "type": "boolean"
+        },
+        "terminal_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Terminal Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "group_id",
+        "state_id",
+        "category",
+        "protection",
+        "terminal",
+        "exposure_count",
+        "departure_count",
+        "terminal_count",
+        "novelty",
+        "novelty_evidence"
+      ],
+      "title": "TopologyStateExposure",
+      "type": "object"
+    },
+    "TopologyTwoCycle": {
+      "additionalProperties": false,
+      "properties": {
+        "first_state_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "First State Id",
+          "type": "string"
+        },
+        "first_to_second_count": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "First To Second Count",
+          "type": "integer"
+        },
+        "group_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Group Id",
+          "type": "string"
+        },
+        "second_state_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Second State Id",
+          "type": "string"
+        },
+        "second_to_first_count": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Second To First Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "group_id",
+        "first_state_id",
+        "second_state_id",
+        "first_to_second_count",
+        "second_to_first_count"
+      ],
+      "title": "TopologyTwoCycle",
+      "type": "object"
+    },
+    "TopologyUncertaintyUnavailable": {
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "const": "unavailable",
+          "title": "Availability",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "resource_or_method_receipt": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        }
+      },
+      "required": [
+        "availability",
+        "reason",
+        "resource_or_method_receipt"
+      ],
+      "title": "TopologyUncertaintyUnavailable",
+      "type": "object"
+    },
+    "V1ExactRational": {
+      "additionalProperties": false,
+      "description": "One bounded reduced arithmetic representation, without result assurance.\n\nAn exact representation of an approximate result remains an approximation.\nConsumers must separately verify the result's assurance and work profile.",
+      "properties": {
+        "denominator": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "pattern": "^[1-9][0-9]{0,1023}(?![\\s\\S])",
+          "title": "Denominator",
+          "type": "string"
+        },
+        "numerator": {
+          "maxLength": 1025,
+          "minLength": 1,
+          "pattern": "^(?:0|-?[1-9][0-9]{0,1023})(?![\\s\\S])",
+          "title": "Numerator",
+          "type": "string"
+        },
+        "representation": {
+          "const": "rational",
+          "title": "Representation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "representation",
+        "numerator",
+        "denominator"
+      ],
+      "title": "V1ExactRational",
+      "type": "object"
+    }
+  },
+  "$id": "https://acblabs.github.io/agent-assure/schemas/v1.0.0rc1/structural-exploratory-topology-report.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "advisory_limitations": {
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Advisory Limitations",
+      "type": "array"
+    },
+    "analyzed_state_keys": {
+      "items": {
+        "$ref": "#/$defs/TopologyAnalyzedState"
+      },
+      "maxItems": 1024,
+      "title": "Analyzed State Keys",
+      "type": "array"
+    },
+    "artifact_kind": {
+      "const": "structural-exploratory-topology-report",
+      "title": "Artifact Kind",
+      "type": "string"
+    },
+    "authorization_effect": {
+      "const": "none",
+      "title": "Authorization Effect",
+      "type": "string"
+    },
+    "components": {
+      "items": {
+        "$ref": "#/$defs/TopologyComponent"
+      },
+      "maxItems": 1024,
+      "title": "Components",
+      "type": "array"
+    },
+    "contract_id": {
+      "const": "structural-exploratory-topology-report/v1",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "edges": {
+      "items": {
+        "$ref": "#/$defs/TopologyEdge"
+      },
+      "maxItems": 4096,
+      "title": "Edges",
+      "type": "array"
+    },
+    "evaluation_status": {
+      "enum": [
+        "evaluated",
+        "partial_resource_limit",
+        "not_evaluated_resource_limit",
+        "not_evaluated_protected_state_budget"
+      ],
+      "title": "Evaluation Status",
+      "type": "string"
+    },
+    "metrics": {
+      "items": {
+        "$ref": "#/$defs/TopologyMetric"
+      },
+      "maxItems": 2048,
+      "title": "Metrics",
+      "type": "array"
+    },
+    "mutates_frozen_confirmatory_map": {
+      "const": false,
+      "title": "Mutates Frozen Confirmatory Map",
+      "type": "boolean"
+    },
+    "policies": {
+      "$ref": "#/$defs/TopologyPolicyBindings"
+    },
+    "resources": {
+      "$ref": "#/$defs/TopologyResourceReceipt"
+    },
+    "schema_version": {
+      "const": "1.0.0rc1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Scope Digest",
+      "type": "string"
+    },
+    "self_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Self Digest",
+      "type": "string"
+    },
+    "self_loops": {
+      "items": {
+        "$ref": "#/$defs/TopologySelfLoop"
+      },
+      "maxItems": 1024,
+      "title": "Self Loops",
+      "type": "array"
+    },
+    "source_set_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Source Set Digest",
+      "type": "string"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/TopologySource"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "title": "Sources",
+      "type": "array"
+    },
+    "states": {
+      "items": {
+        "$ref": "#/$defs/TopologyStateExposure"
+      },
+      "maxItems": 1024,
+      "minItems": 1,
+      "title": "States",
+      "type": "array"
+    },
+    "two_cycles": {
+      "items": {
+        "$ref": "#/$defs/TopologyTwoCycle"
+      },
+      "maxItems": 4096,
+      "title": "Two Cycles",
+      "type": "array"
+    },
+    "unpooled": {
+      "const": true,
+      "title": "Unpooled",
+      "type": "boolean"
+    },
+    "unpooled_edge_set_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Unpooled Edge Set Digest",
+      "type": "string"
+    },
+    "unpooled_state_set_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Unpooled State Set Digest",
+      "type": "string"
+    },
+    "veto_authority": {
+      "const": false,
+      "title": "Veto Authority",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "contract_id",
+    "artifact_kind",
+    "schema_version",
+    "self_digest",
+    "scope_digest",
+    "sources",
+    "policies",
+    "states",
+    "edges",
+    "components",
+    "self_loops",
+    "two_cycles",
+    "metrics",
+    "analyzed_state_keys",
+    "source_set_digest",
+    "unpooled_state_set_digest",
+    "unpooled_edge_set_digest",
+    "resources",
+    "evaluation_status",
+    "advisory_limitations",
+    "unpooled",
+    "authorization_effect",
+    "veto_authority",
+    "mutates_frozen_confirmatory_map"
+  ],
+  "title": "StructuralExploratoryTopologyReport",
+  "type": "object"
+}

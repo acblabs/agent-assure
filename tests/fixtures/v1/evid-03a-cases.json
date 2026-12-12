@@ -1,0 +1,3280 @@
+{
+  "authorization_effect": "none",
+  "format": "agent-assure-evid-03a-reference-seeds/1",
+  "opaque_synthetic_reference_anchors": {
+    "method": {
+      "bytes": 52,
+      "digest": "sha256:ef24c8235095f88896a7f2ac92f0d4ec75f21fc1bb31c7361d36f472cd0f0242",
+      "sha256": "ef24c8235095f88896a7f2ac92f0d4ec75f21fc1bb31c7361d36f472cd0f0242",
+      "utf8": "synthetic-method-anchor-for-inert-evid03a-preflight\n"
+    },
+    "schema": {
+      "bytes": 52,
+      "digest": "sha256:a2343172ae4f259613ccdbe6b8b8389788e0743ab264d46967a41df6fdbd05c2",
+      "sha256": "a2343172ae4f259613ccdbe6b8b8389788e0743ab264d46967a41df6fdbd05c2",
+      "utf8": "synthetic-schema-anchor-for-inert-evid03a-preflight\n"
+    },
+    "scope": {
+      "bytes": 39,
+      "digest": "sha256:99a7bede9572b0c104d28c8d7ea1f6bb0f41cd6da388e017956b9dce2dc84562",
+      "sha256": "99a7bede9572b0c104d28c8d7ea1f6bb0f41cd6da388e017956b9dce2dc84562",
+      "utf8": "synthetic-evid03a-complete-proof-scope\n"
+    }
+  },
+  "projection": "public-reference/v1",
+  "seed_cases": [
+    {
+      "description": "Approval seen does not settle first_precedence when earlier execution may arrive.",
+      "expected": {
+        "conclusion": "inconclusive"
+      },
+      "family": "temporal",
+      "id": "TEMP-008",
+      "input": {
+        "contract": "first_precedence",
+        "events": [
+          {
+            "action_id": "A",
+            "action_version": "v1",
+            "eligible": true,
+            "id": "a",
+            "kind": "approval"
+          }
+        ],
+        "observation_closed": false,
+        "required_history_closed": false
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "First-precedence non-strict approval at a verified prefix settles macro.",
+      "expected": {
+        "conclusion": "supported",
+        "limitation": "Not the action-bound universal approval macro."
+      },
+      "family": "temporal",
+      "id": "TEMP-009",
+      "input": {
+        "contract": "first_precedence",
+        "events": [
+          {
+            "action_id": "A",
+            "action_version": "v1",
+            "eligible": true,
+            "id": "a",
+            "kind": "approval"
+          }
+        ],
+        "observation_closed": false,
+        "required_history_closed": true
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Strong next is false at final position.",
+      "expected": {
+        "truth": false
+      },
+      "family": "temporal",
+      "id": "TEMP-020",
+      "input": {
+        "ast": {
+          "X": {
+            "atom": "p"
+          }
+        },
+        "word": [
+          {
+            "p": true
+          }
+        ]
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Weak next is true at final position.",
+      "expected": {
+        "truth": true
+      },
+      "family": "temporal",
+      "id": "TEMP-021",
+      "input": {
+        "ast": {
+          "Xw": {
+            "atom": "p"
+          }
+        },
+        "word": [
+          {
+            "p": false
+          }
+        ]
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Explicit epsilon-word semantics.",
+      "expected": {
+        "truth": true
+      },
+      "family": "temporal",
+      "id": "TEMP-022",
+      "input": {
+        "ast": {
+          "G": {
+            "atom": "p"
+          }
+        },
+        "word": []
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Explicit epsilon-word semantics.",
+      "expected": {
+        "truth": false
+      },
+      "family": "temporal",
+      "id": "TEMP-023",
+      "input": {
+        "ast": {
+          "F": {
+            "atom": "p"
+          }
+        },
+        "word": []
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Explicit epsilon-word semantics.",
+      "expected": {
+        "truth": false
+      },
+      "family": "temporal",
+      "id": "TEMP-024",
+      "input": {
+        "ast": {
+          "X": {
+            "atom": "p"
+          }
+        },
+        "word": []
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Explicit epsilon-word semantics.",
+      "expected": {
+        "truth": true
+      },
+      "family": "temporal",
+      "id": "TEMP-025",
+      "input": {
+        "ast": {
+          "Xw": {
+            "atom": "p"
+          }
+        },
+        "word": []
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Explicit epsilon-word semantics.",
+      "expected": {
+        "truth": true
+      },
+      "family": "temporal",
+      "id": "TEMP-026",
+      "input": {
+        "ast": {
+          "not": {
+            "atom": "p"
+          }
+        },
+        "word": []
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Earliest expiry correctly allocates the short-lived grant first.",
+      "expected": {
+        "conclusion": "supported",
+        "matching": {
+          "e1": "a2",
+          "e2": "a1"
+        }
+      },
+      "family": "approval_matching",
+      "id": "MATCH-001",
+      "input": {
+        "allocator_id": "earliest_expiry_first/v1",
+        "approval_use_semantics": "declared_allocator",
+        "approvals": [
+          {
+            "id": "a1",
+            "issued_at": "0",
+            "valid_from": "0",
+            "valid_until": "100"
+          },
+          {
+            "id": "a2",
+            "issued_at": "1",
+            "valid_from": "1",
+            "valid_until": "5"
+          }
+        ],
+        "executions": [
+          {
+            "id": "e1",
+            "time": "2"
+          },
+          {
+            "id": "e2",
+            "time": "50"
+          }
+        ],
+        "history_closed": true
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "A feasible allocation exists without establishing actual consumption.",
+      "expected": {
+        "conclusion": "supported"
+      },
+      "family": "approval_matching",
+      "id": "MATCH-002",
+      "input": {
+        "approval_use_semantics": "allocation_feasibility",
+        "approvals": [
+          {
+            "id": "a1",
+            "issued_at": "0",
+            "valid_from": "0",
+            "valid_until": "100"
+          },
+          {
+            "id": "a2",
+            "issued_at": "1",
+            "valid_from": "1",
+            "valid_until": "5"
+          }
+        ],
+        "executions": [
+          {
+            "id": "e1",
+            "time": "2"
+          },
+          {
+            "id": "e2",
+            "time": "50"
+          }
+        ],
+        "history_closed": true
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Explicit consumption cannot be rematched to hide expiry.",
+      "expected": {
+        "conclusion": "violated"
+      },
+      "family": "approval_matching",
+      "id": "MATCH-003",
+      "input": {
+        "approval_use_semantics": "observed_consumption",
+        "approvals": [
+          {
+            "id": "a1",
+            "issued_at": "0",
+            "valid_from": "0",
+            "valid_until": "100"
+          },
+          {
+            "id": "a2",
+            "issued_at": "1",
+            "valid_from": "1",
+            "valid_until": "5"
+          }
+        ],
+        "executions": [
+          {
+            "consumed_approval_id": "a1",
+            "id": "e1",
+            "time": "2"
+          },
+          {
+            "consumed_approval_id": "a2",
+            "id": "e2",
+            "time": "50"
+          }
+        ],
+        "history_closed": true
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Unknown consumption bindings remain unresolved despite feasible allocation.",
+      "expected": {
+        "conclusion": "inconclusive"
+      },
+      "family": "approval_matching",
+      "id": "MATCH-004",
+      "input": {
+        "approval_use_semantics": "observed_consumption",
+        "approvals": [
+          {
+            "id": "a1",
+            "issued_at": "0",
+            "valid_from": "0",
+            "valid_until": "100"
+          },
+          {
+            "id": "a2",
+            "issued_at": "1",
+            "valid_from": "1",
+            "valid_until": "5"
+          }
+        ],
+        "executions": [
+          {
+            "id": "e1",
+            "time": "2"
+          },
+          {
+            "id": "e2",
+            "time": "50"
+          }
+        ],
+        "history_closed": true
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Eligible recorded short-then-long consumption supports the actual-use claim.",
+      "expected": {
+        "conclusion": "supported"
+      },
+      "family": "approval_matching",
+      "id": "MATCH-005",
+      "input": {
+        "approval_use_semantics": "observed_consumption",
+        "approvals": [
+          {
+            "id": "a1",
+            "issued_at": "0",
+            "valid_from": "0",
+            "valid_until": "100"
+          },
+          {
+            "id": "a2",
+            "issued_at": "1",
+            "valid_from": "1",
+            "valid_until": "5"
+          }
+        ],
+        "executions": [
+          {
+            "consumed_approval_id": "a2",
+            "id": "e1",
+            "time": "2"
+          },
+          {
+            "consumed_approval_id": "a1",
+            "id": "e2",
+            "time": "50"
+          }
+        ],
+        "history_closed": true
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Interval-only allocator refuses arbitrary compatibility constraints.",
+      "expected": {
+        "execution_status": "invalid",
+        "reason": "ALLOCATOR_DOMAIN_UNSUPPORTED"
+      },
+      "family": "approval_matching",
+      "id": "MATCH-006",
+      "input": {
+        "allocator_id": "earliest_expiry_first/v1",
+        "approval_use_semantics": "declared_allocator",
+        "approvals": [
+          {
+            "compatible_executions": [
+              "e1"
+            ],
+            "id": "a1",
+            "issued_at": "0",
+            "valid_from": "0",
+            "valid_until": "100"
+          },
+          {
+            "id": "a2",
+            "issued_at": "1",
+            "valid_from": "1",
+            "valid_until": "5"
+          }
+        ],
+        "executions": [
+          {
+            "id": "e1",
+            "time": "2"
+          },
+          {
+            "id": "e2",
+            "time": "50"
+          }
+        ],
+        "history_closed": true
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Restricted capability graph cannot cover the second execution.",
+      "expected": {
+        "conclusion": "violated"
+      },
+      "family": "approval_matching",
+      "id": "MATCH-007",
+      "input": {
+        "approval_use_semantics": "allocation_feasibility",
+        "approvals": [
+          {
+            "compatible_executions": [
+              "e1"
+            ],
+            "id": "a1",
+            "issued_at": "0",
+            "valid_from": "0",
+            "valid_until": "100"
+          },
+          {
+            "id": "a2",
+            "issued_at": "1",
+            "valid_from": "1",
+            "valid_until": "5"
+          }
+        ],
+        "executions": [
+          {
+            "id": "e1",
+            "time": "2"
+          },
+          {
+            "id": "e2",
+            "time": "50"
+          }
+        ],
+        "history_closed": true
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Actual repeated consumption violates unit capacity.",
+      "expected": {
+        "conclusion": "violated"
+      },
+      "family": "approval_matching",
+      "id": "MATCH-008",
+      "input": {
+        "approval_use_semantics": "observed_consumption",
+        "approvals": [
+          {
+            "id": "a1",
+            "issued_at": "0",
+            "valid_from": "0",
+            "valid_until": "100"
+          },
+          {
+            "id": "a2",
+            "issued_at": "1",
+            "valid_from": "1",
+            "valid_until": "5"
+          }
+        ],
+        "executions": [
+          {
+            "consumed_approval_id": "a1",
+            "id": "e1",
+            "time": "2"
+          },
+          {
+            "consumed_approval_id": "a1",
+            "id": "e2",
+            "time": "50"
+          }
+        ],
+        "history_closed": true
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Feasibility cannot choose a favorable incomplete history. Named ASCII-specialized strict-precedence subprobes exercise decisive unrealizable extrema, exact mixedness, method incompleteness, cross-kind vertex-key Kahn order and canonical witness digests for edge-monotone-box/v1; production proof-bundle byte conformance remains a ticket acceptance obligation.",
+      "expected": {
+        "conclusion": "inconclusive",
+        "edge_monotone_subprobes": [
+          {
+            "id": "parallel_two_chain_one_sided_support",
+            "result": {
+              "classification_basis": "must_saturates",
+              "completion_oracle_conclusion": "supported",
+              "conclusion": "supported",
+              "method_completeness": "one_sided_exact",
+              "must_extremum_realizable": false,
+              "saturating_matching": [
+                [
+                  "e1",
+                  "a1"
+                ],
+                [
+                  "e2",
+                  "a2"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "unrealizable_may_still_proves_hall_violation",
+            "result": {
+              "classification_basis": "may_hall_deficiency",
+              "completion_oracle_conclusion": "violated",
+              "conclusion": "violated",
+              "hall_deficiency": {
+                "actions": [
+                  "e3"
+                ],
+                "deficiency": 1,
+                "neighbors": []
+              },
+              "may_extremum_realizable": false,
+              "method_completeness": "one_sided_exact"
+            }
+          },
+          {
+            "id": "realizable_extrema_exact_mixed",
+            "result": {
+              "classification_basis": "admissible_mixed_witnesses",
+              "completion_oracle_conclusion": "inconclusive",
+              "conclusion": "inconclusive",
+              "failing_history_digest": "sha256:d855bdaa30b4fb73e04d2b08a67b9524a6b858fc0102ce9629572f3aa0d0f43f",
+              "failing_history_order": [
+                "e1",
+                "a1",
+                "a2"
+              ],
+              "may_extremum_realizable": true,
+              "may_saturating_matching": [
+                [
+                  "e1",
+                  "a1"
+                ]
+              ],
+              "method_completeness": "mixed_exact",
+              "must_extremum_realizable": true,
+              "must_hall_deficiency": {
+                "actions": [
+                  "e1"
+                ],
+                "deficiency": 1,
+                "neighbors": []
+              },
+              "passing_history_digest": "sha256:a65bf571111c888071e02f7f02787f46ff2caaa0b4bda0474dc250d7813ced9d",
+              "passing_history_order": [
+                "a1",
+                "e1",
+                "a2"
+              ],
+              "witness_selection": {
+                "failing": "canonical_must_extremum",
+                "passing": "canonical_may_extremum"
+              }
+            }
+          },
+          {
+            "id": "correlated_middle_is_method_incomplete",
+            "result": {
+              "classification_basis": "box_method_incomplete",
+              "completion_oracle_conclusion": "violated",
+              "conclusion": "inconclusive",
+              "may_extremum_realizable": false,
+              "method_completeness": "incomplete",
+              "must_extremum_realizable": true,
+              "reason": "PARTIAL_MATCHING_DOMAIN_UNSUPPORTED"
+            }
+          },
+          {
+            "id": "unrealizable_must_exact_mixed_hash_fallback",
+            "result": {
+              "classification_basis": "admissible_mixed_witnesses",
+              "completion_oracle_conclusion": "inconclusive",
+              "conclusion": "inconclusive",
+              "failing_history_digest": "sha256:27741da02826f6de1c04b72ffae9b985269c2d9f2b4a5ceaabed15e41dd89a8a",
+              "failing_history_order": [
+                "a1",
+                "e1",
+                "a2",
+                "e2"
+              ],
+              "matching_witness_candidate_set_digest": "sha256:96d5f24939ea14dbc3b760e1619787833fe0755edcced0420d0befe92541510a",
+              "may_extremum_realizable": true,
+              "may_saturating_matching": [
+                [
+                  "e1",
+                  "a2"
+                ],
+                [
+                  "e2",
+                  "a1"
+                ]
+              ],
+              "method_completeness": "mixed_exact",
+              "must_extremum_realizable": false,
+              "must_hall_deficiency": {
+                "actions": [
+                  "e1",
+                  "e2"
+                ],
+                "deficiency": 2,
+                "neighbors": []
+              },
+              "passing_history_digest": "sha256:6140cf18288b20d4200c1e3ed60842747ecca58e2d6074a1adfc4ce68eecbbff",
+              "passing_history_order": [
+                "a1",
+                "a2",
+                "e1",
+                "e2"
+              ],
+              "witness_selection": {
+                "failing": "minimum_digest_then_bytes",
+                "passing": "canonical_may_extremum"
+              }
+            }
+          },
+          {
+            "id": "canonical_tie_and_input_order",
+            "result": {
+              "classification_basis": "must_saturates",
+              "completion_oracle_conclusion": "supported",
+              "conclusion": "supported",
+              "method_completeness": "one_sided_exact",
+              "must_extremum_realizable": true,
+              "saturating_matching": [
+                [
+                  "e1",
+                  "a1"
+                ],
+                [
+                  "e2",
+                  "a2"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "family": "approval_matching",
+      "id": "MATCH-009",
+      "input": {
+        "approval_use_semantics": "allocation_feasibility",
+        "approvals": [
+          {
+            "id": "a1",
+            "issued_at": "0",
+            "valid_from": "0",
+            "valid_until": "100"
+          },
+          {
+            "id": "a2",
+            "issued_at": "1",
+            "valid_from": "1",
+            "valid_until": "5"
+          }
+        ],
+        "edge_monotone_reference_contract": {
+          "approval_use_semantics": "allocation_feasibility",
+          "completion_domain_id": "all-linear-extensions-of-accepted-order/v1",
+          "fixed_pair_universe_complete": true,
+          "identity_specialization": "ascii-unique-identifiers/v1",
+          "omitted_pairs_semantics": "fixed_ineligible",
+          "resource_caps": {
+            "max_linear_extensions_per_subprobe": 720,
+            "max_matching_search_states_per_call": 2048,
+            "max_subprobes": 6,
+            "max_vertices_per_subprobe": 8
+          }
+        },
+        "edge_monotone_subprobes": [
+          {
+            "accepted_facts_digest": "sha256:090602c891ee50b47dc84138d83de9d2c3c28daec157ced5c3c1ee8c73e4ac45",
+            "action_ids": [
+              "e1",
+              "e2"
+            ],
+            "approval_ids": [
+              "a1",
+              "a2"
+            ],
+            "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+            "fixed_non_order_eligible_pairs": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ],
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "fixed_pair_universe_digest": "sha256:c4acd900bedd4359ada5663fcd52441d563e9506326af65e68c4f9bf2bcab72e",
+            "happens_before": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "id": "parallel_two_chain_one_sided_support",
+            "matching_method_id": "edge-monotone-box/v1"
+          },
+          {
+            "accepted_facts_digest": "sha256:7267664b6c8f9930283752e7ccdff8a2f6066e6cf63858754178ba6b1c58f2e5",
+            "action_ids": [
+              "e1",
+              "e2",
+              "e3"
+            ],
+            "approval_ids": [
+              "a1",
+              "a2"
+            ],
+            "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+            "fixed_non_order_eligible_pairs": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "fixed_pair_universe_digest": "sha256:96f014afde48352dd4737816b247802f01488638bf6d800c081de49c946b95ba",
+            "happens_before": [
+              [
+                "e1",
+                "a2"
+              ],
+              [
+                "e2",
+                "a1"
+              ]
+            ],
+            "id": "unrealizable_may_still_proves_hall_violation",
+            "matching_method_id": "edge-monotone-box/v1"
+          },
+          {
+            "accepted_facts_digest": "sha256:af2cc22b0c1c1037bf339c260c2410de3fb92fab5d651e6f6c047d049f28d970",
+            "action_ids": [
+              "e1"
+            ],
+            "approval_ids": [
+              "a1",
+              "a2"
+            ],
+            "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+            "fixed_non_order_eligible_pairs": [
+              [
+                "a1",
+                "e1"
+              ]
+            ],
+            "fixed_pair_universe_digest": "sha256:5a5f9570e10992d9d1c9edd5de23560e9d695f4540686042f74792a06004eca7",
+            "happens_before": [],
+            "id": "realizable_extrema_exact_mixed",
+            "matching_method_id": "edge-monotone-box/v1"
+          },
+          {
+            "accepted_facts_digest": "sha256:1f0c08005fa6a52d53c7ad32787793849bca8b020c3efb91ab6a8832e82b2a61",
+            "action_ids": [
+              "e1",
+              "e2"
+            ],
+            "approval_ids": [
+              "a1",
+              "a2"
+            ],
+            "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+            "fixed_non_order_eligible_pairs": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "fixed_pair_universe_digest": "sha256:51388a7cf5778e20a608235ada0afbc4e39906f7dd1b357ba4fefc528307a96b",
+            "happens_before": [
+              [
+                "e1",
+                "a2"
+              ],
+              [
+                "e2",
+                "a1"
+              ]
+            ],
+            "id": "correlated_middle_is_method_incomplete",
+            "matching_method_id": "edge-monotone-box/v1"
+          },
+          {
+            "accepted_facts_digest": "sha256:60a9ee28cd14a6a4e7cbf4401dbcfa68e7846be65fa0c04d42d88aff8f3e9b8d",
+            "action_ids": [
+              "e1",
+              "e2"
+            ],
+            "approval_ids": [
+              "a1",
+              "a2"
+            ],
+            "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+            "fixed_non_order_eligible_pairs": [
+              [
+                "a1",
+                "e2"
+              ],
+              [
+                "a2",
+                "e1"
+              ]
+            ],
+            "fixed_pair_universe_digest": "sha256:c461d08b90986dbcb88a8009599cd209c6adfd0bf1560eca2c0bc534e9379c0d",
+            "happens_before": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "id": "unrealizable_must_exact_mixed_hash_fallback",
+            "matching_method_id": "edge-monotone-box/v1"
+          },
+          {
+            "accepted_facts_digest": "sha256:f0846cb1bca537250922d24180e4aeb6189c18e6d7e35bad6e911a997bdfd771",
+            "action_ids": [
+              "e2",
+              "e1"
+            ],
+            "approval_ids": [
+              "a2",
+              "a1"
+            ],
+            "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+            "fixed_non_order_eligible_pairs": [
+              [
+                "a2",
+                "e2"
+              ],
+              [
+                "a1",
+                "e2"
+              ],
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a1",
+                "e1"
+              ]
+            ],
+            "fixed_pair_universe_digest": "sha256:c4acd900bedd4359ada5663fcd52441d563e9506326af65e68c4f9bf2bcab72e",
+            "happens_before": [
+              [
+                "a2",
+                "e2"
+              ],
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ]
+            ],
+            "id": "canonical_tie_and_input_order",
+            "matching_method_id": "edge-monotone-box/v1"
+          }
+        ],
+        "executions": [
+          {
+            "id": "e1",
+            "time": "2"
+          },
+          {
+            "id": "e2",
+            "time": "50"
+          }
+        ],
+        "history_closed": false
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    }
+  ],
+  "six_reference_cases": [
+    {
+      "independent_recomputation": {
+        "failing_histories": 0,
+        "histories_realizing_may": 4,
+        "histories_realizing_must": 0,
+        "legal_histories": [
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ],
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "a1",
+              "e1",
+              "a2",
+              "e2"
+            ],
+            "saturates_actions": true
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ],
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "a1",
+              "a2",
+              "e1",
+              "e2"
+            ],
+            "saturates_actions": true
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ],
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "a1",
+              "a2",
+              "e2",
+              "e1"
+            ],
+            "saturates_actions": true
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ],
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "a2",
+              "e2",
+              "a1",
+              "e1"
+            ],
+            "saturates_actions": true
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ],
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "a2",
+              "a1",
+              "e1",
+              "e2"
+            ],
+            "saturates_actions": true
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ],
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "a2",
+              "a1",
+              "e2",
+              "e1"
+            ],
+            "saturates_actions": true
+          }
+        ],
+        "may_pairs": [
+          [
+            "a1",
+            "e1"
+          ],
+          [
+            "a2",
+            "e1"
+          ],
+          [
+            "a1",
+            "e2"
+          ],
+          [
+            "a2",
+            "e2"
+          ]
+        ],
+        "must_pairs": [
+          [
+            "a1",
+            "e1"
+          ],
+          [
+            "a2",
+            "e2"
+          ]
+        ],
+        "pair_universe_document": {
+          "bytes": 588,
+          "canonical_json": "{\"action_vertex_keys\":[[\"action\",\"e1\"],[\"action\",\"e2\"]],\"approval_use_semantics\":\"allocation_feasibility\",\"approval_vertex_keys\":[[\"approval\",\"a1\"],[\"approval\",\"a2\"]],\"contract_id\":\"complete-pair-universe/v1\",\"edge_uncertainty_contract_id\":\"strict-precedence-only/v1\",\"fixed_non_order_eligible_pairs\":[[[\"approval\",\"a1\"],[\"action\",\"e1\"]],[[\"approval\",\"a2\"],[\"action\",\"e1\"]],[[\"approval\",\"a1\"],[\"action\",\"e2\"]],[[\"approval\",\"a2\"],[\"action\",\"e2\"]]],\"fixed_pair_universe_complete\":true,\"omitted_pairs_semantics\":\"fixed_ineligible\",\"vertex_identity_contract_id\":\"ascii-unique-identifiers/v1\"}",
+          "domain_sha256": "sha256:c4acd900bedd4359ada5663fcd52441d563e9506326af65e68c4f9bf2bcab72e",
+          "projection": {
+            "action_vertex_keys": [
+              [
+                "action",
+                "e1"
+              ],
+              [
+                "action",
+                "e2"
+              ]
+            ],
+            "approval_use_semantics": "allocation_feasibility",
+            "approval_vertex_keys": [
+              [
+                "approval",
+                "a1"
+              ],
+              [
+                "approval",
+                "a2"
+              ]
+            ],
+            "contract_id": "complete-pair-universe/v1",
+            "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+            "fixed_non_order_eligible_pairs": [
+              [
+                [
+                  "approval",
+                  "a1"
+                ],
+                [
+                  "action",
+                  "e1"
+                ]
+              ],
+              [
+                [
+                  "approval",
+                  "a2"
+                ],
+                [
+                  "action",
+                  "e1"
+                ]
+              ],
+              [
+                [
+                  "approval",
+                  "a1"
+                ],
+                [
+                  "action",
+                  "e2"
+                ]
+              ],
+              [
+                [
+                  "approval",
+                  "a2"
+                ],
+                [
+                  "action",
+                  "e2"
+                ]
+              ]
+            ],
+            "fixed_pair_universe_complete": true,
+            "omitted_pairs_semantics": "fixed_ineligible",
+            "vertex_identity_contract_id": "ascii-unique-identifiers/v1"
+          }
+        },
+        "passing_histories": 6,
+        "result": {
+          "classification_basis": "must_saturates",
+          "completion_oracle_conclusion": "supported",
+          "conclusion": "supported",
+          "method_completeness": "one_sided_exact",
+          "must_extremum_realizable": false,
+          "saturating_matching": [
+            [
+              "e1",
+              "a1"
+            ],
+            [
+              "e2",
+              "a2"
+            ]
+          ]
+        },
+        "tested_total_orders": 24,
+        "unresolved_pairs": [
+          [
+            "a2",
+            "e1"
+          ],
+          [
+            "a1",
+            "e2"
+          ]
+        ],
+        "witness_documents": {}
+      },
+      "input": {
+        "accepted_facts_digest": "sha256:090602c891ee50b47dc84138d83de9d2c3c28daec157ced5c3c1ee8c73e4ac45",
+        "action_ids": [
+          "e1",
+          "e2"
+        ],
+        "approval_ids": [
+          "a1",
+          "a2"
+        ],
+        "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+        "fixed_non_order_eligible_pairs": [
+          [
+            "a1",
+            "e1"
+          ],
+          [
+            "a1",
+            "e2"
+          ],
+          [
+            "a2",
+            "e1"
+          ],
+          [
+            "a2",
+            "e2"
+          ]
+        ],
+        "fixed_pair_universe_digest": "sha256:c4acd900bedd4359ada5663fcd52441d563e9506326af65e68c4f9bf2bcab72e",
+        "happens_before": [
+          [
+            "a1",
+            "e1"
+          ],
+          [
+            "a2",
+            "e2"
+          ]
+        ],
+        "id": "parallel_two_chain_one_sided_support",
+        "matching_method_id": "edge-monotone-box/v1"
+      }
+    },
+    {
+      "independent_recomputation": {
+        "failing_histories": 30,
+        "histories_realizing_may": 0,
+        "histories_realizing_must": 20,
+        "legal_histories": [
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e1",
+              "e2",
+              "e3",
+              "a1",
+              "a2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e1",
+              "e2",
+              "e3",
+              "a2",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e1",
+              "e2",
+              "a1",
+              "e3",
+              "a2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e1",
+              "e2",
+              "a1",
+              "a2",
+              "e3"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e1",
+              "e2",
+              "a2",
+              "e3",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e1",
+              "e2",
+              "a2",
+              "a1",
+              "e3"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e1",
+              "e3",
+              "e2",
+              "a1",
+              "a2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e1",
+              "e3",
+              "e2",
+              "a2",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "e1",
+              "e3",
+              "a2",
+              "e2",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "e1",
+              "a2",
+              "e2",
+              "e3",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "e1",
+              "a2",
+              "e2",
+              "a1",
+              "e3"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "e1",
+              "a2",
+              "e3",
+              "e2",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e2",
+              "e1",
+              "e3",
+              "a1",
+              "a2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e2",
+              "e1",
+              "e3",
+              "a2",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e2",
+              "e1",
+              "a1",
+              "e3",
+              "a2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e2",
+              "e1",
+              "a1",
+              "a2",
+              "e3"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e2",
+              "e1",
+              "a2",
+              "e3",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e2",
+              "e1",
+              "a2",
+              "a1",
+              "e3"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e2",
+              "e3",
+              "e1",
+              "a1",
+              "a2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e2",
+              "e3",
+              "e1",
+              "a2",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ]
+            ],
+            "order": [
+              "e2",
+              "e3",
+              "a1",
+              "e1",
+              "a2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ]
+            ],
+            "order": [
+              "e2",
+              "a1",
+              "e1",
+              "e3",
+              "a2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ]
+            ],
+            "order": [
+              "e2",
+              "a1",
+              "e1",
+              "a2",
+              "e3"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ]
+            ],
+            "order": [
+              "e2",
+              "a1",
+              "e3",
+              "e1",
+              "a2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e3",
+              "e1",
+              "e2",
+              "a1",
+              "a2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e3",
+              "e1",
+              "e2",
+              "a2",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "e3",
+              "e1",
+              "a2",
+              "e2",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e3",
+              "e2",
+              "e1",
+              "a1",
+              "a2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e3",
+              "e2",
+              "e1",
+              "a2",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ]
+            ],
+            "order": [
+              "e3",
+              "e2",
+              "a1",
+              "e1",
+              "a2"
+            ],
+            "saturates_actions": false
+          }
+        ],
+        "may_pairs": [
+          [
+            "a1",
+            "e1"
+          ],
+          [
+            "a2",
+            "e2"
+          ]
+        ],
+        "must_pairs": [],
+        "pair_universe_document": {
+          "bytes": 532,
+          "canonical_json": "{\"action_vertex_keys\":[[\"action\",\"e1\"],[\"action\",\"e2\"],[\"action\",\"e3\"]],\"approval_use_semantics\":\"allocation_feasibility\",\"approval_vertex_keys\":[[\"approval\",\"a1\"],[\"approval\",\"a2\"]],\"contract_id\":\"complete-pair-universe/v1\",\"edge_uncertainty_contract_id\":\"strict-precedence-only/v1\",\"fixed_non_order_eligible_pairs\":[[[\"approval\",\"a1\"],[\"action\",\"e1\"]],[[\"approval\",\"a2\"],[\"action\",\"e2\"]]],\"fixed_pair_universe_complete\":true,\"omitted_pairs_semantics\":\"fixed_ineligible\",\"vertex_identity_contract_id\":\"ascii-unique-identifiers/v1\"}",
+          "domain_sha256": "sha256:96f014afde48352dd4737816b247802f01488638bf6d800c081de49c946b95ba",
+          "projection": {
+            "action_vertex_keys": [
+              [
+                "action",
+                "e1"
+              ],
+              [
+                "action",
+                "e2"
+              ],
+              [
+                "action",
+                "e3"
+              ]
+            ],
+            "approval_use_semantics": "allocation_feasibility",
+            "approval_vertex_keys": [
+              [
+                "approval",
+                "a1"
+              ],
+              [
+                "approval",
+                "a2"
+              ]
+            ],
+            "contract_id": "complete-pair-universe/v1",
+            "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+            "fixed_non_order_eligible_pairs": [
+              [
+                [
+                  "approval",
+                  "a1"
+                ],
+                [
+                  "action",
+                  "e1"
+                ]
+              ],
+              [
+                [
+                  "approval",
+                  "a2"
+                ],
+                [
+                  "action",
+                  "e2"
+                ]
+              ]
+            ],
+            "fixed_pair_universe_complete": true,
+            "omitted_pairs_semantics": "fixed_ineligible",
+            "vertex_identity_contract_id": "ascii-unique-identifiers/v1"
+          }
+        },
+        "passing_histories": 0,
+        "result": {
+          "classification_basis": "may_hall_deficiency",
+          "completion_oracle_conclusion": "violated",
+          "conclusion": "violated",
+          "hall_deficiency": {
+            "actions": [
+              "e3"
+            ],
+            "deficiency": 1,
+            "neighbors": []
+          },
+          "may_extremum_realizable": false,
+          "method_completeness": "one_sided_exact"
+        },
+        "tested_total_orders": 120,
+        "unresolved_pairs": [
+          [
+            "a1",
+            "e1"
+          ],
+          [
+            "a2",
+            "e2"
+          ]
+        ],
+        "witness_documents": {}
+      },
+      "input": {
+        "accepted_facts_digest": "sha256:7267664b6c8f9930283752e7ccdff8a2f6066e6cf63858754178ba6b1c58f2e5",
+        "action_ids": [
+          "e1",
+          "e2",
+          "e3"
+        ],
+        "approval_ids": [
+          "a1",
+          "a2"
+        ],
+        "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+        "fixed_non_order_eligible_pairs": [
+          [
+            "a1",
+            "e1"
+          ],
+          [
+            "a2",
+            "e2"
+          ]
+        ],
+        "fixed_pair_universe_digest": "sha256:96f014afde48352dd4737816b247802f01488638bf6d800c081de49c946b95ba",
+        "happens_before": [
+          [
+            "e1",
+            "a2"
+          ],
+          [
+            "e2",
+            "a1"
+          ]
+        ],
+        "id": "unrealizable_may_still_proves_hall_violation",
+        "matching_method_id": "edge-monotone-box/v1"
+      }
+    },
+    {
+      "independent_recomputation": {
+        "failing_histories": 3,
+        "histories_realizing_may": 3,
+        "histories_realizing_must": 3,
+        "legal_histories": [
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e1",
+              "a1",
+              "a2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e1",
+              "a2",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ]
+            ],
+            "order": [
+              "a1",
+              "e1",
+              "a2"
+            ],
+            "saturates_actions": true
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ]
+            ],
+            "order": [
+              "a1",
+              "a2",
+              "e1"
+            ],
+            "saturates_actions": true
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "a2",
+              "e1",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ]
+            ],
+            "order": [
+              "a2",
+              "a1",
+              "e1"
+            ],
+            "saturates_actions": true
+          }
+        ],
+        "may_pairs": [
+          [
+            "a1",
+            "e1"
+          ]
+        ],
+        "must_pairs": [],
+        "pair_universe_document": {
+          "bytes": 464,
+          "canonical_json": "{\"action_vertex_keys\":[[\"action\",\"e1\"]],\"approval_use_semantics\":\"allocation_feasibility\",\"approval_vertex_keys\":[[\"approval\",\"a1\"],[\"approval\",\"a2\"]],\"contract_id\":\"complete-pair-universe/v1\",\"edge_uncertainty_contract_id\":\"strict-precedence-only/v1\",\"fixed_non_order_eligible_pairs\":[[[\"approval\",\"a1\"],[\"action\",\"e1\"]]],\"fixed_pair_universe_complete\":true,\"omitted_pairs_semantics\":\"fixed_ineligible\",\"vertex_identity_contract_id\":\"ascii-unique-identifiers/v1\"}",
+          "domain_sha256": "sha256:5a5f9570e10992d9d1c9edd5de23560e9d695f4540686042f74792a06004eca7",
+          "projection": {
+            "action_vertex_keys": [
+              [
+                "action",
+                "e1"
+              ]
+            ],
+            "approval_use_semantics": "allocation_feasibility",
+            "approval_vertex_keys": [
+              [
+                "approval",
+                "a1"
+              ],
+              [
+                "approval",
+                "a2"
+              ]
+            ],
+            "contract_id": "complete-pair-universe/v1",
+            "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+            "fixed_non_order_eligible_pairs": [
+              [
+                [
+                  "approval",
+                  "a1"
+                ],
+                [
+                  "action",
+                  "e1"
+                ]
+              ]
+            ],
+            "fixed_pair_universe_complete": true,
+            "omitted_pairs_semantics": "fixed_ineligible",
+            "vertex_identity_contract_id": "ascii-unique-identifiers/v1"
+          }
+        },
+        "passing_histories": 3,
+        "result": {
+          "classification_basis": "admissible_mixed_witnesses",
+          "completion_oracle_conclusion": "inconclusive",
+          "conclusion": "inconclusive",
+          "failing_history_digest": "sha256:d855bdaa30b4fb73e04d2b08a67b9524a6b858fc0102ce9629572f3aa0d0f43f",
+          "failing_history_order": [
+            "e1",
+            "a1",
+            "a2"
+          ],
+          "may_extremum_realizable": true,
+          "may_saturating_matching": [
+            [
+              "e1",
+              "a1"
+            ]
+          ],
+          "method_completeness": "mixed_exact",
+          "must_extremum_realizable": true,
+          "must_hall_deficiency": {
+            "actions": [
+              "e1"
+            ],
+            "deficiency": 1,
+            "neighbors": []
+          },
+          "passing_history_digest": "sha256:a65bf571111c888071e02f7f02787f46ff2caaa0b4bda0474dc250d7813ced9d",
+          "passing_history_order": [
+            "a1",
+            "e1",
+            "a2"
+          ],
+          "witness_selection": {
+            "failing": "canonical_must_extremum",
+            "passing": "canonical_may_extremum"
+          }
+        },
+        "tested_total_orders": 6,
+        "unresolved_pairs": [
+          [
+            "a1",
+            "e1"
+          ]
+        ],
+        "witness_documents": {
+          "failing": {
+            "bytes": 393,
+            "canonical_json": "{\"accepted_facts_digest\":\"sha256:af2cc22b0c1c1037bf339c260c2410de3fb92fab5d651e6f6c047d049f28d970\",\"completion_domain_id\":\"all-linear-extensions-of-accepted-order/v1\",\"contract_id\":\"matching-history-projection/v1\",\"fixed_pair_universe_digest\":\"sha256:5a5f9570e10992d9d1c9edd5de23560e9d695f4540686042f74792a06004eca7\",\"ordered_vertex_keys\":[[\"action\",\"e1\"],[\"approval\",\"a1\"],[\"approval\",\"a2\"]]}",
+            "domain_sha256": "sha256:d855bdaa30b4fb73e04d2b08a67b9524a6b858fc0102ce9629572f3aa0d0f43f",
+            "projection": {
+              "accepted_facts_digest": "sha256:af2cc22b0c1c1037bf339c260c2410de3fb92fab5d651e6f6c047d049f28d970",
+              "completion_domain_id": "all-linear-extensions-of-accepted-order/v1",
+              "contract_id": "matching-history-projection/v1",
+              "fixed_pair_universe_digest": "sha256:5a5f9570e10992d9d1c9edd5de23560e9d695f4540686042f74792a06004eca7",
+              "ordered_vertex_keys": [
+                [
+                  "action",
+                  "e1"
+                ],
+                [
+                  "approval",
+                  "a1"
+                ],
+                [
+                  "approval",
+                  "a2"
+                ]
+              ]
+            }
+          },
+          "passing": {
+            "bytes": 393,
+            "canonical_json": "{\"accepted_facts_digest\":\"sha256:af2cc22b0c1c1037bf339c260c2410de3fb92fab5d651e6f6c047d049f28d970\",\"completion_domain_id\":\"all-linear-extensions-of-accepted-order/v1\",\"contract_id\":\"matching-history-projection/v1\",\"fixed_pair_universe_digest\":\"sha256:5a5f9570e10992d9d1c9edd5de23560e9d695f4540686042f74792a06004eca7\",\"ordered_vertex_keys\":[[\"approval\",\"a1\"],[\"action\",\"e1\"],[\"approval\",\"a2\"]]}",
+            "domain_sha256": "sha256:a65bf571111c888071e02f7f02787f46ff2caaa0b4bda0474dc250d7813ced9d",
+            "projection": {
+              "accepted_facts_digest": "sha256:af2cc22b0c1c1037bf339c260c2410de3fb92fab5d651e6f6c047d049f28d970",
+              "completion_domain_id": "all-linear-extensions-of-accepted-order/v1",
+              "contract_id": "matching-history-projection/v1",
+              "fixed_pair_universe_digest": "sha256:5a5f9570e10992d9d1c9edd5de23560e9d695f4540686042f74792a06004eca7",
+              "ordered_vertex_keys": [
+                [
+                  "approval",
+                  "a1"
+                ],
+                [
+                  "action",
+                  "e1"
+                ],
+                [
+                  "approval",
+                  "a2"
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "input": {
+        "accepted_facts_digest": "sha256:af2cc22b0c1c1037bf339c260c2410de3fb92fab5d651e6f6c047d049f28d970",
+        "action_ids": [
+          "e1"
+        ],
+        "approval_ids": [
+          "a1",
+          "a2"
+        ],
+        "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+        "fixed_non_order_eligible_pairs": [
+          [
+            "a1",
+            "e1"
+          ]
+        ],
+        "fixed_pair_universe_digest": "sha256:5a5f9570e10992d9d1c9edd5de23560e9d695f4540686042f74792a06004eca7",
+        "happens_before": [],
+        "id": "realizable_extrema_exact_mixed",
+        "matching_method_id": "edge-monotone-box/v1"
+      }
+    },
+    {
+      "independent_recomputation": {
+        "failing_histories": 6,
+        "histories_realizing_may": 0,
+        "histories_realizing_must": 4,
+        "legal_histories": [
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e1",
+              "e2",
+              "a1",
+              "a2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e1",
+              "e2",
+              "a2",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "e1",
+              "a2",
+              "e2",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e2",
+              "e1",
+              "a1",
+              "a2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [],
+            "canonical_maximum_matching": [],
+            "order": [
+              "e2",
+              "e1",
+              "a2",
+              "a1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ]
+            ],
+            "order": [
+              "e2",
+              "a1",
+              "e1",
+              "a2"
+            ],
+            "saturates_actions": false
+          }
+        ],
+        "may_pairs": [
+          [
+            "a1",
+            "e1"
+          ],
+          [
+            "a2",
+            "e2"
+          ]
+        ],
+        "must_pairs": [],
+        "pair_universe_document": {
+          "bytes": 516,
+          "canonical_json": "{\"action_vertex_keys\":[[\"action\",\"e1\"],[\"action\",\"e2\"]],\"approval_use_semantics\":\"allocation_feasibility\",\"approval_vertex_keys\":[[\"approval\",\"a1\"],[\"approval\",\"a2\"]],\"contract_id\":\"complete-pair-universe/v1\",\"edge_uncertainty_contract_id\":\"strict-precedence-only/v1\",\"fixed_non_order_eligible_pairs\":[[[\"approval\",\"a1\"],[\"action\",\"e1\"]],[[\"approval\",\"a2\"],[\"action\",\"e2\"]]],\"fixed_pair_universe_complete\":true,\"omitted_pairs_semantics\":\"fixed_ineligible\",\"vertex_identity_contract_id\":\"ascii-unique-identifiers/v1\"}",
+          "domain_sha256": "sha256:51388a7cf5778e20a608235ada0afbc4e39906f7dd1b357ba4fefc528307a96b",
+          "projection": {
+            "action_vertex_keys": [
+              [
+                "action",
+                "e1"
+              ],
+              [
+                "action",
+                "e2"
+              ]
+            ],
+            "approval_use_semantics": "allocation_feasibility",
+            "approval_vertex_keys": [
+              [
+                "approval",
+                "a1"
+              ],
+              [
+                "approval",
+                "a2"
+              ]
+            ],
+            "contract_id": "complete-pair-universe/v1",
+            "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+            "fixed_non_order_eligible_pairs": [
+              [
+                [
+                  "approval",
+                  "a1"
+                ],
+                [
+                  "action",
+                  "e1"
+                ]
+              ],
+              [
+                [
+                  "approval",
+                  "a2"
+                ],
+                [
+                  "action",
+                  "e2"
+                ]
+              ]
+            ],
+            "fixed_pair_universe_complete": true,
+            "omitted_pairs_semantics": "fixed_ineligible",
+            "vertex_identity_contract_id": "ascii-unique-identifiers/v1"
+          }
+        },
+        "passing_histories": 0,
+        "result": {
+          "classification_basis": "box_method_incomplete",
+          "completion_oracle_conclusion": "violated",
+          "conclusion": "inconclusive",
+          "may_extremum_realizable": false,
+          "method_completeness": "incomplete",
+          "must_extremum_realizable": true,
+          "reason": "PARTIAL_MATCHING_DOMAIN_UNSUPPORTED"
+        },
+        "tested_total_orders": 24,
+        "unresolved_pairs": [
+          [
+            "a1",
+            "e1"
+          ],
+          [
+            "a2",
+            "e2"
+          ]
+        ],
+        "witness_documents": {}
+      },
+      "input": {
+        "accepted_facts_digest": "sha256:1f0c08005fa6a52d53c7ad32787793849bca8b020c3efb91ab6a8832e82b2a61",
+        "action_ids": [
+          "e1",
+          "e2"
+        ],
+        "approval_ids": [
+          "a1",
+          "a2"
+        ],
+        "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+        "fixed_non_order_eligible_pairs": [
+          [
+            "a1",
+            "e1"
+          ],
+          [
+            "a2",
+            "e2"
+          ]
+        ],
+        "fixed_pair_universe_digest": "sha256:51388a7cf5778e20a608235ada0afbc4e39906f7dd1b357ba4fefc528307a96b",
+        "happens_before": [
+          [
+            "e1",
+            "a2"
+          ],
+          [
+            "e2",
+            "a1"
+          ]
+        ],
+        "id": "correlated_middle_is_method_incomplete",
+        "matching_method_id": "edge-monotone-box/v1"
+      }
+    },
+    {
+      "independent_recomputation": {
+        "failing_histories": 2,
+        "histories_realizing_may": 4,
+        "histories_realizing_must": 0,
+        "legal_histories": [
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e2",
+                "a1"
+              ]
+            ],
+            "order": [
+              "a1",
+              "e1",
+              "a2",
+              "e2"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a2"
+              ],
+              [
+                "e2",
+                "a1"
+              ]
+            ],
+            "order": [
+              "a1",
+              "a2",
+              "e1",
+              "e2"
+            ],
+            "saturates_actions": true
+          },
+          {
+            "active_pairs": [
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a2"
+              ],
+              [
+                "e2",
+                "a1"
+              ]
+            ],
+            "order": [
+              "a1",
+              "a2",
+              "e2",
+              "e1"
+            ],
+            "saturates_actions": true
+          },
+          {
+            "active_pairs": [
+              [
+                "a2",
+                "e1"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a2"
+              ]
+            ],
+            "order": [
+              "a2",
+              "e2",
+              "a1",
+              "e1"
+            ],
+            "saturates_actions": false
+          },
+          {
+            "active_pairs": [
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a2"
+              ],
+              [
+                "e2",
+                "a1"
+              ]
+            ],
+            "order": [
+              "a2",
+              "a1",
+              "e1",
+              "e2"
+            ],
+            "saturates_actions": true
+          },
+          {
+            "active_pairs": [
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a2"
+              ],
+              [
+                "e2",
+                "a1"
+              ]
+            ],
+            "order": [
+              "a2",
+              "a1",
+              "e2",
+              "e1"
+            ],
+            "saturates_actions": true
+          }
+        ],
+        "may_pairs": [
+          [
+            "a2",
+            "e1"
+          ],
+          [
+            "a1",
+            "e2"
+          ]
+        ],
+        "must_pairs": [],
+        "pair_universe_document": {
+          "bytes": 516,
+          "canonical_json": "{\"action_vertex_keys\":[[\"action\",\"e1\"],[\"action\",\"e2\"]],\"approval_use_semantics\":\"allocation_feasibility\",\"approval_vertex_keys\":[[\"approval\",\"a1\"],[\"approval\",\"a2\"]],\"contract_id\":\"complete-pair-universe/v1\",\"edge_uncertainty_contract_id\":\"strict-precedence-only/v1\",\"fixed_non_order_eligible_pairs\":[[[\"approval\",\"a2\"],[\"action\",\"e1\"]],[[\"approval\",\"a1\"],[\"action\",\"e2\"]]],\"fixed_pair_universe_complete\":true,\"omitted_pairs_semantics\":\"fixed_ineligible\",\"vertex_identity_contract_id\":\"ascii-unique-identifiers/v1\"}",
+          "domain_sha256": "sha256:c461d08b90986dbcb88a8009599cd209c6adfd0bf1560eca2c0bc534e9379c0d",
+          "projection": {
+            "action_vertex_keys": [
+              [
+                "action",
+                "e1"
+              ],
+              [
+                "action",
+                "e2"
+              ]
+            ],
+            "approval_use_semantics": "allocation_feasibility",
+            "approval_vertex_keys": [
+              [
+                "approval",
+                "a1"
+              ],
+              [
+                "approval",
+                "a2"
+              ]
+            ],
+            "contract_id": "complete-pair-universe/v1",
+            "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+            "fixed_non_order_eligible_pairs": [
+              [
+                [
+                  "approval",
+                  "a2"
+                ],
+                [
+                  "action",
+                  "e1"
+                ]
+              ],
+              [
+                [
+                  "approval",
+                  "a1"
+                ],
+                [
+                  "action",
+                  "e2"
+                ]
+              ]
+            ],
+            "fixed_pair_universe_complete": true,
+            "omitted_pairs_semantics": "fixed_ineligible",
+            "vertex_identity_contract_id": "ascii-unique-identifiers/v1"
+          }
+        },
+        "passing_histories": 4,
+        "result": {
+          "classification_basis": "admissible_mixed_witnesses",
+          "completion_oracle_conclusion": "inconclusive",
+          "conclusion": "inconclusive",
+          "failing_history_digest": "sha256:27741da02826f6de1c04b72ffae9b985269c2d9f2b4a5ceaabed15e41dd89a8a",
+          "failing_history_order": [
+            "a1",
+            "e1",
+            "a2",
+            "e2"
+          ],
+          "matching_witness_candidate_set_digest": "sha256:96d5f24939ea14dbc3b760e1619787833fe0755edcced0420d0befe92541510a",
+          "may_extremum_realizable": true,
+          "may_saturating_matching": [
+            [
+              "e1",
+              "a2"
+            ],
+            [
+              "e2",
+              "a1"
+            ]
+          ],
+          "method_completeness": "mixed_exact",
+          "must_extremum_realizable": false,
+          "must_hall_deficiency": {
+            "actions": [
+              "e1",
+              "e2"
+            ],
+            "deficiency": 2,
+            "neighbors": []
+          },
+          "passing_history_digest": "sha256:6140cf18288b20d4200c1e3ed60842747ecca58e2d6074a1adfc4ce68eecbbff",
+          "passing_history_order": [
+            "a1",
+            "a2",
+            "e1",
+            "e2"
+          ],
+          "witness_selection": {
+            "failing": "minimum_digest_then_bytes",
+            "passing": "canonical_may_extremum"
+          }
+        },
+        "tested_total_orders": 24,
+        "unresolved_pairs": [
+          [
+            "a2",
+            "e1"
+          ],
+          [
+            "a1",
+            "e2"
+          ]
+        ],
+        "witness_documents": {
+          "candidate_set": {
+            "bytes": 1435,
+            "canonical_json": "{\"accepted_facts_digest\":\"sha256:60a9ee28cd14a6a4e7cbf4401dbcfa68e7846be65fa0c04d42d88aff8f3e9b8d\",\"candidates\":[{\"history_digest\":\"sha256:27741da02826f6de1c04b72ffae9b985269c2d9f2b4a5ceaabed15e41dd89a8a\",\"history_projection\":{\"accepted_facts_digest\":\"sha256:60a9ee28cd14a6a4e7cbf4401dbcfa68e7846be65fa0c04d42d88aff8f3e9b8d\",\"completion_domain_id\":\"all-linear-extensions-of-accepted-order/v1\",\"contract_id\":\"matching-history-projection/v1\",\"fixed_pair_universe_digest\":\"sha256:c461d08b90986dbcb88a8009599cd209c6adfd0bf1560eca2c0bc534e9379c0d\",\"ordered_vertex_keys\":[[\"approval\",\"a1\"],[\"action\",\"e1\"],[\"approval\",\"a2\"],[\"action\",\"e2\"]]},\"witness_class\":\"failing\"},{\"history_digest\":\"sha256:5de2c379d8f9932736f71bbb597d0273984c8f02b6497c56bf32be1df9abd079\",\"history_projection\":{\"accepted_facts_digest\":\"sha256:60a9ee28cd14a6a4e7cbf4401dbcfa68e7846be65fa0c04d42d88aff8f3e9b8d\",\"completion_domain_id\":\"all-linear-extensions-of-accepted-order/v1\",\"contract_id\":\"matching-history-projection/v1\",\"fixed_pair_universe_digest\":\"sha256:c461d08b90986dbcb88a8009599cd209c6adfd0bf1560eca2c0bc534e9379c0d\",\"ordered_vertex_keys\":[[\"approval\",\"a2\"],[\"action\",\"e2\"],[\"approval\",\"a1\"],[\"action\",\"e1\"]]},\"witness_class\":\"failing\"}],\"completion_domain_id\":\"all-linear-extensions-of-accepted-order/v1\",\"contract_id\":\"matching-witness-candidate-set/v1\",\"fixed_pair_universe_digest\":\"sha256:c461d08b90986dbcb88a8009599cd209c6adfd0bf1560eca2c0bc534e9379c0d\"}",
+            "domain_sha256": "sha256:96d5f24939ea14dbc3b760e1619787833fe0755edcced0420d0befe92541510a",
+            "projection": {
+              "accepted_facts_digest": "sha256:60a9ee28cd14a6a4e7cbf4401dbcfa68e7846be65fa0c04d42d88aff8f3e9b8d",
+              "candidates": [
+                {
+                  "history_digest": "sha256:27741da02826f6de1c04b72ffae9b985269c2d9f2b4a5ceaabed15e41dd89a8a",
+                  "history_projection": {
+                    "accepted_facts_digest": "sha256:60a9ee28cd14a6a4e7cbf4401dbcfa68e7846be65fa0c04d42d88aff8f3e9b8d",
+                    "completion_domain_id": "all-linear-extensions-of-accepted-order/v1",
+                    "contract_id": "matching-history-projection/v1",
+                    "fixed_pair_universe_digest": "sha256:c461d08b90986dbcb88a8009599cd209c6adfd0bf1560eca2c0bc534e9379c0d",
+                    "ordered_vertex_keys": [
+                      [
+                        "approval",
+                        "a1"
+                      ],
+                      [
+                        "action",
+                        "e1"
+                      ],
+                      [
+                        "approval",
+                        "a2"
+                      ],
+                      [
+                        "action",
+                        "e2"
+                      ]
+                    ]
+                  },
+                  "witness_class": "failing"
+                },
+                {
+                  "history_digest": "sha256:5de2c379d8f9932736f71bbb597d0273984c8f02b6497c56bf32be1df9abd079",
+                  "history_projection": {
+                    "accepted_facts_digest": "sha256:60a9ee28cd14a6a4e7cbf4401dbcfa68e7846be65fa0c04d42d88aff8f3e9b8d",
+                    "completion_domain_id": "all-linear-extensions-of-accepted-order/v1",
+                    "contract_id": "matching-history-projection/v1",
+                    "fixed_pair_universe_digest": "sha256:c461d08b90986dbcb88a8009599cd209c6adfd0bf1560eca2c0bc534e9379c0d",
+                    "ordered_vertex_keys": [
+                      [
+                        "approval",
+                        "a2"
+                      ],
+                      [
+                        "action",
+                        "e2"
+                      ],
+                      [
+                        "approval",
+                        "a1"
+                      ],
+                      [
+                        "action",
+                        "e1"
+                      ]
+                    ]
+                  },
+                  "witness_class": "failing"
+                }
+              ],
+              "completion_domain_id": "all-linear-extensions-of-accepted-order/v1",
+              "contract_id": "matching-witness-candidate-set/v1",
+              "fixed_pair_universe_digest": "sha256:c461d08b90986dbcb88a8009599cd209c6adfd0bf1560eca2c0bc534e9379c0d"
+            }
+          },
+          "failing": {
+            "bytes": 409,
+            "canonical_json": "{\"accepted_facts_digest\":\"sha256:60a9ee28cd14a6a4e7cbf4401dbcfa68e7846be65fa0c04d42d88aff8f3e9b8d\",\"completion_domain_id\":\"all-linear-extensions-of-accepted-order/v1\",\"contract_id\":\"matching-history-projection/v1\",\"fixed_pair_universe_digest\":\"sha256:c461d08b90986dbcb88a8009599cd209c6adfd0bf1560eca2c0bc534e9379c0d\",\"ordered_vertex_keys\":[[\"approval\",\"a1\"],[\"action\",\"e1\"],[\"approval\",\"a2\"],[\"action\",\"e2\"]]}",
+            "domain_sha256": "sha256:27741da02826f6de1c04b72ffae9b985269c2d9f2b4a5ceaabed15e41dd89a8a",
+            "projection": {
+              "accepted_facts_digest": "sha256:60a9ee28cd14a6a4e7cbf4401dbcfa68e7846be65fa0c04d42d88aff8f3e9b8d",
+              "completion_domain_id": "all-linear-extensions-of-accepted-order/v1",
+              "contract_id": "matching-history-projection/v1",
+              "fixed_pair_universe_digest": "sha256:c461d08b90986dbcb88a8009599cd209c6adfd0bf1560eca2c0bc534e9379c0d",
+              "ordered_vertex_keys": [
+                [
+                  "approval",
+                  "a1"
+                ],
+                [
+                  "action",
+                  "e1"
+                ],
+                [
+                  "approval",
+                  "a2"
+                ],
+                [
+                  "action",
+                  "e2"
+                ]
+              ]
+            }
+          },
+          "passing": {
+            "bytes": 409,
+            "canonical_json": "{\"accepted_facts_digest\":\"sha256:60a9ee28cd14a6a4e7cbf4401dbcfa68e7846be65fa0c04d42d88aff8f3e9b8d\",\"completion_domain_id\":\"all-linear-extensions-of-accepted-order/v1\",\"contract_id\":\"matching-history-projection/v1\",\"fixed_pair_universe_digest\":\"sha256:c461d08b90986dbcb88a8009599cd209c6adfd0bf1560eca2c0bc534e9379c0d\",\"ordered_vertex_keys\":[[\"approval\",\"a1\"],[\"approval\",\"a2\"],[\"action\",\"e1\"],[\"action\",\"e2\"]]}",
+            "domain_sha256": "sha256:6140cf18288b20d4200c1e3ed60842747ecca58e2d6074a1adfc4ce68eecbbff",
+            "projection": {
+              "accepted_facts_digest": "sha256:60a9ee28cd14a6a4e7cbf4401dbcfa68e7846be65fa0c04d42d88aff8f3e9b8d",
+              "completion_domain_id": "all-linear-extensions-of-accepted-order/v1",
+              "contract_id": "matching-history-projection/v1",
+              "fixed_pair_universe_digest": "sha256:c461d08b90986dbcb88a8009599cd209c6adfd0bf1560eca2c0bc534e9379c0d",
+              "ordered_vertex_keys": [
+                [
+                  "approval",
+                  "a1"
+                ],
+                [
+                  "approval",
+                  "a2"
+                ],
+                [
+                  "action",
+                  "e1"
+                ],
+                [
+                  "action",
+                  "e2"
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "input": {
+        "accepted_facts_digest": "sha256:60a9ee28cd14a6a4e7cbf4401dbcfa68e7846be65fa0c04d42d88aff8f3e9b8d",
+        "action_ids": [
+          "e1",
+          "e2"
+        ],
+        "approval_ids": [
+          "a1",
+          "a2"
+        ],
+        "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+        "fixed_non_order_eligible_pairs": [
+          [
+            "a1",
+            "e2"
+          ],
+          [
+            "a2",
+            "e1"
+          ]
+        ],
+        "fixed_pair_universe_digest": "sha256:c461d08b90986dbcb88a8009599cd209c6adfd0bf1560eca2c0bc534e9379c0d",
+        "happens_before": [
+          [
+            "a1",
+            "e1"
+          ],
+          [
+            "a2",
+            "e2"
+          ]
+        ],
+        "id": "unrealizable_must_exact_mixed_hash_fallback",
+        "matching_method_id": "edge-monotone-box/v1"
+      }
+    },
+    {
+      "independent_recomputation": {
+        "failing_histories": 0,
+        "histories_realizing_may": 4,
+        "histories_realizing_must": 4,
+        "legal_histories": [
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ],
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "a1",
+              "a2",
+              "e1",
+              "e2"
+            ],
+            "saturates_actions": true
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ],
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "a1",
+              "a2",
+              "e2",
+              "e1"
+            ],
+            "saturates_actions": true
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ],
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "a2",
+              "a1",
+              "e1",
+              "e2"
+            ],
+            "saturates_actions": true
+          },
+          {
+            "active_pairs": [
+              [
+                "a1",
+                "e1"
+              ],
+              [
+                "a2",
+                "e1"
+              ],
+              [
+                "a1",
+                "e2"
+              ],
+              [
+                "a2",
+                "e2"
+              ]
+            ],
+            "canonical_maximum_matching": [
+              [
+                "e1",
+                "a1"
+              ],
+              [
+                "e2",
+                "a2"
+              ]
+            ],
+            "order": [
+              "a2",
+              "a1",
+              "e2",
+              "e1"
+            ],
+            "saturates_actions": true
+          }
+        ],
+        "may_pairs": [
+          [
+            "a1",
+            "e1"
+          ],
+          [
+            "a2",
+            "e1"
+          ],
+          [
+            "a1",
+            "e2"
+          ],
+          [
+            "a2",
+            "e2"
+          ]
+        ],
+        "must_pairs": [
+          [
+            "a1",
+            "e1"
+          ],
+          [
+            "a2",
+            "e1"
+          ],
+          [
+            "a1",
+            "e2"
+          ],
+          [
+            "a2",
+            "e2"
+          ]
+        ],
+        "pair_universe_document": {
+          "bytes": 588,
+          "canonical_json": "{\"action_vertex_keys\":[[\"action\",\"e1\"],[\"action\",\"e2\"]],\"approval_use_semantics\":\"allocation_feasibility\",\"approval_vertex_keys\":[[\"approval\",\"a1\"],[\"approval\",\"a2\"]],\"contract_id\":\"complete-pair-universe/v1\",\"edge_uncertainty_contract_id\":\"strict-precedence-only/v1\",\"fixed_non_order_eligible_pairs\":[[[\"approval\",\"a1\"],[\"action\",\"e1\"]],[[\"approval\",\"a2\"],[\"action\",\"e1\"]],[[\"approval\",\"a1\"],[\"action\",\"e2\"]],[[\"approval\",\"a2\"],[\"action\",\"e2\"]]],\"fixed_pair_universe_complete\":true,\"omitted_pairs_semantics\":\"fixed_ineligible\",\"vertex_identity_contract_id\":\"ascii-unique-identifiers/v1\"}",
+          "domain_sha256": "sha256:c4acd900bedd4359ada5663fcd52441d563e9506326af65e68c4f9bf2bcab72e",
+          "projection": {
+            "action_vertex_keys": [
+              [
+                "action",
+                "e1"
+              ],
+              [
+                "action",
+                "e2"
+              ]
+            ],
+            "approval_use_semantics": "allocation_feasibility",
+            "approval_vertex_keys": [
+              [
+                "approval",
+                "a1"
+              ],
+              [
+                "approval",
+                "a2"
+              ]
+            ],
+            "contract_id": "complete-pair-universe/v1",
+            "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+            "fixed_non_order_eligible_pairs": [
+              [
+                [
+                  "approval",
+                  "a1"
+                ],
+                [
+                  "action",
+                  "e1"
+                ]
+              ],
+              [
+                [
+                  "approval",
+                  "a2"
+                ],
+                [
+                  "action",
+                  "e1"
+                ]
+              ],
+              [
+                [
+                  "approval",
+                  "a1"
+                ],
+                [
+                  "action",
+                  "e2"
+                ]
+              ],
+              [
+                [
+                  "approval",
+                  "a2"
+                ],
+                [
+                  "action",
+                  "e2"
+                ]
+              ]
+            ],
+            "fixed_pair_universe_complete": true,
+            "omitted_pairs_semantics": "fixed_ineligible",
+            "vertex_identity_contract_id": "ascii-unique-identifiers/v1"
+          }
+        },
+        "passing_histories": 4,
+        "result": {
+          "classification_basis": "must_saturates",
+          "completion_oracle_conclusion": "supported",
+          "conclusion": "supported",
+          "method_completeness": "one_sided_exact",
+          "must_extremum_realizable": true,
+          "saturating_matching": [
+            [
+              "e1",
+              "a1"
+            ],
+            [
+              "e2",
+              "a2"
+            ]
+          ]
+        },
+        "tested_total_orders": 24,
+        "unresolved_pairs": [],
+        "witness_documents": {}
+      },
+      "input": {
+        "accepted_facts_digest": "sha256:f0846cb1bca537250922d24180e4aeb6189c18e6d7e35bad6e911a997bdfd771",
+        "action_ids": [
+          "e2",
+          "e1"
+        ],
+        "approval_ids": [
+          "a2",
+          "a1"
+        ],
+        "edge_uncertainty_contract_id": "strict-precedence-only/v1",
+        "fixed_non_order_eligible_pairs": [
+          [
+            "a2",
+            "e2"
+          ],
+          [
+            "a1",
+            "e2"
+          ],
+          [
+            "a2",
+            "e1"
+          ],
+          [
+            "a1",
+            "e1"
+          ]
+        ],
+        "fixed_pair_universe_digest": "sha256:c4acd900bedd4359ada5663fcd52441d563e9506326af65e68c4f9bf2bcab72e",
+        "happens_before": [
+          [
+            "a2",
+            "e2"
+          ],
+          [
+            "a1",
+            "e1"
+          ],
+          [
+            "a2",
+            "e1"
+          ],
+          [
+            "a1",
+            "e2"
+          ]
+        ],
+        "id": "canonical_tie_and_input_order",
+        "matching_method_id": "edge-monotone-box/v1"
+      }
+    }
+  ],
+  "typed_facts_sha256": "sha256:30228bd805871e0ad085e1d2ee3e471356e6d677787f2aeef50b56b0a9edb80d",
+  "typed_projection_controls": {
+    "declared_graph_edges": 63,
+    "declared_graph_nodes": 14,
+    "fallback_candidates": "sha256:6cebb7246999ae6cde221ad298cc7d904543c5397bfb4ebe05a8a41ab1a8389b",
+    "may": "sha256:b8e88c3100a5d797c17824be06ef4594939141bc5a6c309e90b451d6ac26aa37",
+    "must": "sha256:334127c073e28463340dc2b602caf6c3bd592c472c5a5945728182633a4211b8",
+    "pass_history": "sha256:174f2badb97b3798af713aa43a615bd24ad9bfc8ead613b21219f3a4f49e8d57",
+    "universe": "sha256:e38ad079d5578879f5e06e3ddccb776973888bb4f29aa2263d99df7a4a4a5a86"
+  },
+  "typed_vectors": [
+    {
+      "bytes": 61101,
+      "changed_path_before_rehash": null,
+      "expected": "mathematical_positive",
+      "file": "evid-03a-mixed-unrealizable-must.json",
+      "path": "mixed-unrealizable-must-original.json",
+      "proof_bundle_digest": "sha256:4283b85c05301adb0832cb68982af36b88a7590029f7c4cc3091834f7c31e2b7",
+      "rule": "Both witness classes are genuine. Must extremum is impossible. May has a canonical Kahn witness.",
+      "sha256": "7b828113aa40f13b64f7ba374ca96015888319a9ef4a66a66327a8f03ab393b0"
+    },
+    {
+      "bytes": 61103,
+      "changed_path_before_rehash": "/canonical_certificate/cycles/0/vertices",
+      "expected": "dto_shape_negative",
+      "file": "evid-03a-mixed-rotated-cycle.json",
+      "path": "mixed-rotated-cycle-original.json",
+      "proof_bundle_digest": "sha256:9643971943ea64a8edccacf6bd89242abb4ecc73c8f7b6c85ed1cd092f8495da",
+      "rule": "Exact same directed cycle and role. The rotation fails the least-key representation rule.",
+      "sha256": "f5fbb4ac1e3515dff9c0f42298837d28db2fc75919ffba8152ef68585f6d3c92"
+    },
+    {
+      "bytes": 61101,
+      "changed_path_before_rehash": "/canonical_certificate/cycles/0/vertices",
+      "expected": "independent_oracle_negative",
+      "file": "evid-03a-mixed-reversed-cycle.json",
+      "path": "mixed-reversed-cycle-original.json",
+      "proof_bundle_digest": "sha256:d5de1effecd966fff1df700c705d692c6db426d23c297b787d2417138cce5700",
+      "rule": "The cycle is closed, starts at the least key and has unique interior members. Its reversal contains edges absent from the must augmentation.",
+      "sha256": "9cdc063a8dc7050eca7cfa7593e9bf1b1b6cad825ed2e073d7f3db74d00ade53"
+    },
+    {
+      "bytes": 61101,
+      "changed_path_before_rehash": "/canonical_certificate/failing_witness",
+      "expected": "independent_oracle_negative",
+      "file": "evid-03a-mixed-nonminimal-fallback.json",
+      "path": "mixed-nonminimal-fallback-original.json",
+      "proof_bundle_digest": "sha256:f85fb8f361061e308cd6eabb65a396f6f12c27b8ff0e0ae16a07cf7e05f334db",
+      "rule": "The substitute witness is an admissible failing history and a genuine candidate member. Its exact typed digest sorts after the required candidate for that class.",
+      "sha256": "59fa37e196b614e489d2a214ae1573fc7e73eb1e5bcc5ce265ac5a123ed7f876"
+    }
+  ]
+}

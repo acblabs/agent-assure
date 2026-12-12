@@ -6,11 +6,14 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
+import yaml
 from pydantic import ValidationError
 from typer.testing import CliRunner
 
 import scripts.update_process_equivalence_reproduction_index as reproduction_index_updater
+from agent_assure import __version__
 from agent_assure.cli.main import app
+from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE
 from agent_assure.schema.export import model_for_kind
 from agent_assure.schema.reproduction_index import (
     ProcessEquivalenceExpectedObservation,
@@ -135,15 +138,28 @@ def test_updater_rejects_excess_cases_before_walking_sources(
 
 def test_reproduction_index_freshness_is_wired_into_ci_and_release_checks() -> None:
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
-    ci_workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    ci_workflow = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_bytes())
     publish_workflow = (ROOT / ".github" / "workflows" / "publish-testpypi.yml").read_text(
         encoding="utf-8"
     )
 
     assert "reproduction-index-check:" in makefile
     assert "scripts/update_process_equivalence_reproduction_index.py" in makefile
-    assert "reproduction-index-check" in makefile[makefile.index("check:") :]
-    assert "make release-check" in ci_workflow
+    targets = {
+        line.split(":", 1)[0]: line.split(":", 1)[1].split()
+        for line in makefile.splitlines()
+        if line.startswith(("check:", "release-check:"))
+    }
+    assert "reproduction-index-check" in targets["check"]
+    assert "check" in targets["release-check"]
+    assert '$(MAKE) release-check EXPECTED_RELEASE="$(EXPECTED_RELEASE)"' in makefile
+    assert any(
+        step.get("run", "").startswith("make ")
+        and "reproduction-index-check" in step["run"].split()
+        and "if" not in step
+        and not step.get("continue-on-error", False)
+        for step in ci_workflow["jobs"]["test"]["steps"]
+    )
     assert publish_workflow.count("make release-publish-check") == 2
 
 
@@ -225,11 +241,12 @@ def test_cli_validates_the_reproduction_index_kind() -> None:
     )
 
     assert result.exit_code == 0, result.output
+    normalized_output = " ".join(result.output.split())
     assert (
         "artifact-internal validation passed for "
-        "process-equivalence-reproduction-index:" in result.output
+        "process-equivalence-reproduction-index:" in normalized_output
     )
-    assert "external source/authenticity not established" in result.output
+    assert "external source/authenticity not established" in normalized_output
 
 
 def test_updater_write_self_heals_stale_source_artifact_digest(
@@ -276,18 +293,51 @@ def test_committed_index_cases_execute_and_reproduce_expected_observations(
 
     for case in reproduction_index.cases:
         replay = case.replay
+        out = tmp_path / case.case_id
         result = RUNNER.invoke(
             app,
             [
                 replay.command,
                 replay.demo,
                 "--out",
-                str(tmp_path / case.case_id),
+                str(out),
                 "--clean",
                 "--format",
                 replay.output_format,
             ],
         )
+        if (
+            __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE
+            and case.case_id == "evidence-insensitivity-authority-flip"
+        ):
+            # Preserve the committed historical oracle while exercising the
+            # actual development producer rejection, not a simulated verdict.
+            # The pinned historical replay still checks the original success.
+            assert replay.demo == "evidence-sensitivity"
+            assert replay.expected_exit_code == 0
+            assert replay.expected_observation is (
+                ProcessEquivalenceExpectedObservation.evidence_insensitivity_blocked
+            )
+            assert result.exit_code == 1, result.output
+            failure = json.loads(result.output)
+            assert isinstance(failure, dict)
+            assert failure["demo"] == "evidence-sensitivity"
+            assert failure["status"] == "failure"
+            assert failure["error"].startswith(
+                "responsive-sensitivity exited 4; expected one of [0]."
+            )
+            stdout = (out / "logs/responsive-sensitivity.stdout.txt").read_text(encoding="utf-8")
+            assert (
+                "evidence-sensitivity execution error: "
+                "LEGACY_EMISSION_UNSUPPORTED_FOR_DEVELOPMENT_PACKAGE: "
+                "execute_sensitivity_experiment cannot emit its legacy release-versioned "
+                f"artifact from {__version__}"
+            ) in stdout.splitlines()
+            assert not (out / "demo-summary.json").exists()
+            assert not (out / "responsive").exists()
+            assert not (out / "evidence-inertial").exists()
+            continue
+
         assert result.exit_code == replay.expected_exit_code, result.output
         summary = json.loads(result.output)
         assert isinstance(summary, dict)

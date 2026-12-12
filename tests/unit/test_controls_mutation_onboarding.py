@@ -41,8 +41,42 @@ from agent_assure.onboarding.controls_mutation import (
     scaffold_controls_mutation,
 )
 from agent_assure.onboarding.diagnostics import bounded_error, bounded_text, display_path
+from tests.historical_scaffold_support import write_scaffold_consumer_fixture
 
 _RUNNER = CliRunner()
+
+
+def test_facade_preserves_public_type_identity() -> None:
+    # Type identity is independent of the release-only scaffold producer.
+    facade_module = "agent_assure.onboarding.controls_mutation"
+    facade_types = (
+        controls_mutation.ScaffoldConflictError,
+        controls_mutation.ControlsMutationOnboardingConfig,
+        controls_mutation.ScaffoldResult,
+        controls_mutation.ControlsMutationInputBinding,
+        controls_mutation.DiagnosticStatus,
+        controls_mutation.DoctorDiagnostic,
+        controls_mutation.DoctorReport,
+        controls_mutation.DoctorCode,
+    )
+
+    assert all(item.__module__ == facade_module for item in facade_types)
+    assert (
+        controls_mutation_config.ControlsMutationOnboardingConfig
+        is controls_mutation.ControlsMutationOnboardingConfig
+    )
+    assert (
+        controls_mutation_config.ControlsMutationInputBinding
+        is controls_mutation.ControlsMutationInputBinding
+    )
+    assert (
+        controls_mutation_scaffold.ScaffoldConflictError is controls_mutation.ScaffoldConflictError
+    )
+    assert controls_mutation_scaffold.ScaffoldResult is controls_mutation.ScaffoldResult
+    assert controls_mutation_doctor.DiagnosticStatus is controls_mutation.DiagnosticStatus
+    assert controls_mutation_doctor.DoctorDiagnostic is controls_mutation.DoctorDiagnostic
+    assert controls_mutation_doctor.DoctorReport is controls_mutation.DoctorReport
+    assert controls_mutation_doctor.DoctorCode is controls_mutation.DoctorCode
 
 
 def test_facade_preserves_public_type_identity_and_scaffold_bytes() -> None:
@@ -710,7 +744,7 @@ def test_doctor_names_unscoped_catalog_threat_references(tmp_path: Path) -> None
 
 def test_generated_config_binds_efficacy_and_threat_inputs(tmp_path: Path) -> None:
     out = tmp_path / "config"
-    scaffold_controls_mutation(out)
+    write_scaffold_consumer_fixture(out)
 
     config = load_controls_mutation_config(out / CONFIG_FILENAME)
 
@@ -731,7 +765,7 @@ def test_config_snapshot_hashes_the_parsed_bytes_and_canonicalizes_operator_orde
     tmp_path: Path,
 ) -> None:
     out = tmp_path / "config-snapshot"
-    scaffold_controls_mutation(out)
+    write_scaffold_consumer_fixture(out)
     config_path = out / CONFIG_FILENAME
     config_path.write_text(
         config_path.read_text(encoding="utf-8").replace(
@@ -770,7 +804,7 @@ def test_config_rejects_nonportable_windows_path_components(
     message: str,
 ) -> None:
     out = tmp_path / "portable-paths"
-    scaffold_controls_mutation(out)
+    write_scaffold_consumer_fixture(out)
     config = load_controls_mutation_config(out / CONFIG_FILENAME)
     payload = config.model_dump(mode="json")
     payload["suite_path"] = path
@@ -802,7 +836,7 @@ def test_diagnostic_sanitizer_is_shared_and_filters_terminal_controls() -> None:
 
 def test_doctor_duplicate_diagnostic_codes_fail_closed(tmp_path: Path) -> None:
     out = tmp_path / "duplicate-code"
-    scaffold_controls_mutation(out)
+    write_scaffold_consumer_fixture(out)
     diagnostic = diagnose_controls_mutate(out / CONFIG_FILENAME).diagnostics[0]
 
     with pytest.raises(RuntimeError, match="duplicate Doctor diagnostic code"):

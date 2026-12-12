@@ -1,0 +1,77 @@
+{
+  "artifacts": {
+    "catalog.json": {
+      "bytes": 350575,
+      "original_scratch_relative_path": "historical-positive/test_controls_efficacy_public_0/workflow/mutation-results/assurance-mutation-catalog.json",
+      "sha256": "sha256:3d7d4afb3bf86523e32358b6290f8f739b3902bf3e08e4cb80d873321a7ae520"
+    },
+    "multi-campaign.json": {
+      "bytes": 104128,
+      "original_scratch_relative_path": "historical-positive/test_unsorted_multi_operator_c0/multi-operator-workflow/mutation-results/assurance-mutation-campaign.json",
+      "sha256": "sha256:bb8c2441e9ba948507779084f91f139a1b55cc4917c967990d68280fcd571846"
+    },
+    "multi-config.yaml": {
+      "bytes": 827,
+      "original_scratch_relative_path": "historical-positive/test_unsorted_multi_operator_c0/multi-operator-workflow/controls-mutation.yaml",
+      "sha256": "sha256:57096e6cda862c840b8eaf9aeeebee52dd4110f0fb708af7a345d2612dd27c5c"
+    },
+    "multi-packet.json": {
+      "bytes": 28863,
+      "original_scratch_relative_path": "historical-positive/test_unsorted_multi_operator_c0/multi-operator-workflow/packet/evidence-packet.json",
+      "sha256": "sha256:c02353c8996fd2f4a5836183e79bd77e2f9debfb5c524d0acaf91d44ce11f163"
+    },
+    "multi-report.json": {
+      "bytes": 10329,
+      "original_scratch_relative_path": "historical-positive/test_unsorted_multi_operator_c0/multi-operator-workflow/efficacy/control-efficacy-report.json",
+      "sha256": "sha256:96290f72a38cecf0ac3e313f90eaa6c9584f9faa836fe7c7909d66902838ce70"
+    },
+    "original-results.xml": {
+      "bytes": 552,
+      "original_scratch_relative_path": "historical-positive.xml",
+      "sha256": "sha256:8e624c8b465e4d4852d3534d9c4cb85b7acf3208456d86ac36ca9a8557563adc"
+    },
+    "passing-report.json": {
+      "bytes": 9518,
+      "original_scratch_relative_path": "historical-positive/test_controls_efficacy_public_0/workflow/efficacy-pass/control-efficacy-report.json",
+      "sha256": "sha256:31c3d6322f520baf62030f4ed3f6aa08a19c3b5a718370454c8cf072695cc862"
+    },
+    "single-campaign.json": {
+      "bytes": 52772,
+      "original_scratch_relative_path": "historical-positive/test_controls_efficacy_public_0/workflow/mutation-results/assurance-mutation-campaign.json",
+      "sha256": "sha256:4957a30b47106a60885f79d1246015c2994cf7dc021699311e9b749c510c16c9"
+    },
+    "single-config.yaml": {
+      "bytes": 747,
+      "original_scratch_relative_path": "historical-positive/test_controls_efficacy_public_0/workflow/controls-mutation.yaml",
+      "sha256": "sha256:5b6128931bac524973c094dd2cddcaff40fe2c8fa836e46155fe5520e87611dc"
+    },
+    "unknown-report.json": {
+      "bytes": 9458,
+      "original_scratch_relative_path": "historical-positive/test_controls_efficacy_public_0/workflow/efficacy-review/control-efficacy-report.json",
+      "sha256": "sha256:7d0ffd24241a4a67bb5a32d039abc2d0604b23a39acc3fdb0b359bae2bc1c7d5"
+    }
+  },
+  "authorization_effect": "none",
+  "commit": "3b060f4da94f4d0d80e7ae507580fce82ef9bf96",
+  "format": "agent-assure-historical-positive-efficacy-root-provenance/1",
+  "full_generation_reader_qualified": false,
+  "original_junit": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 2
+  },
+  "original_test_module": "tests/integration/test_control_efficacy_cli.py",
+  "original_test_module_sha256": "sha256:be8847d4aabd15af3e3522a0f794641c8cf9e6471d5e6d9b79da3dfc098de7ed",
+  "original_tests": {
+    "test_controls_efficacy_public_cli_passes_and_reviews_unknown_scope": "sha256:d39c31375fd13e13eaebdf91db70a8e7c9e203636771c00c52c9bd05a5669620",
+    "test_unsorted_multi_operator_config_runs_mutation_efficacy_and_packet": "sha256:059ac2eca45462f54810aec68070571d4934d1591b1d2993cdf0a74db4e3639c"
+  },
+  "producer_package_version": "0.7.0",
+  "release_authority": false,
+  "source_archive_sha256": "sha256:73e40fc58136313a66d48d10ee09460396b4dd840fc76c9bfc995fc1d7869d5b",
+  "synthetic_test_fixture_only": true,
+  "tag": "refs/tags/v0.7.0",
+  "tag_object": "ea4b50bd461efd817b7dc2fa5591d06ed9599a6e",
+  "wheel_sha256": "sha256:d91ba532a4b8f81d8308d8988c71c71500328a87c501c234905a5a4e4e70a623"
+}

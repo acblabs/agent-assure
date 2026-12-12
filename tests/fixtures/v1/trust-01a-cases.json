@@ -1,0 +1,148 @@
+{
+  "authorization_effect": "none",
+  "claimed_scope_roster": [
+    "observed_approval",
+    "observed_execution"
+  ],
+  "format": "agent-assure-trust-01a-development-fixture/v1",
+  "projection": "public-reference/v1",
+  "public_vector_readback": {
+    "claim_bytes": 3806,
+    "format": "agent-assure-s3-trust01a-public-test-key-serialization-fixtures/v1",
+    "originals": [
+      {
+        "bytes": 9563,
+        "envelope_digest": "sha256:3f7528dbe8643bb63e11eb12cccd0c223e791b2457e4ad3bb38fe50691a40d2b",
+        "path": "standard-envelope.json",
+        "sha256": "feae3b8bfdad11ebb28145af6e0314f18f2ff66e86e2d15d4dd435a2ee49faec"
+      },
+      {
+        "bytes": 9563,
+        "envelope_digest": "sha256:22c4abc0c54b79834bc012f3dcb0b204409854973a36102ee34c9c111f099729",
+        "path": "urlsafe-envelope.json",
+        "sha256": "d530a076052a8cc512240b0926cefa915f81fb0e503ba6e88c4655e21f8a5a01"
+      }
+    ],
+    "pae_bytes": 3909,
+    "pae_sha256": "sha256:e1fa2c1130195431484cd86c31f30e7d54d7fbe9dacf7b8794b5123f82ba8480",
+    "payload_sha256": "sha256:76693d038153d18596ac0e4e7e97c01c07b91bd5b956a927bd719d7c940f69de",
+    "positive": {
+      "exact_utf8_lengths": true,
+      "reorganized_whitespace_distinct_raw_original": true,
+      "rfc8032_known_answer_signatures": 2,
+      "standard_and_urlsafe_distinct_envelope_digests": true,
+      "standard_and_urlsafe_same_pae_and_signature_bytes": true
+    },
+    "public_keys": [
+      {
+        "key_id": "fixture-key-01",
+        "public_key_hex": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+        "public_key_spki_base64": "MCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo="
+      },
+      {
+        "key_id": "fixture-key-02",
+        "public_key_hex": "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c",
+        "public_key_spki_base64": "MCowBQYDK2VwAyEAPUAXw+hDiVqStwqnTRt+vJyYLM8uxJaMwM1V8Sr0Zgw="
+      }
+    ],
+    "rejected_cases": [
+      "authority domain changed",
+      "scope changed",
+      "Unicode-normalized scope spelling changes signed bytes",
+      "tenant changed",
+      "trusted decision time changed",
+      "replay context altered",
+      "exact payload type altered",
+      "signature material swapped across fixture public keys",
+      "transport hint disagrees with signed roster",
+      "transport payload digest disagrees with decoded body",
+      "stale envelope claim",
+      "missing base64 padding",
+      "nonzero base64 pad bits",
+      "mixed base64 alphabets",
+      "resigned indented payload still changes canonical bytes"
+    ]
+  },
+  "public_vector_readback_original_sha256": "sha256:e170b671ca7aa38c81e02be31c93765b7b8f3c6dbd1b3454531b0e5450952997",
+  "scope_note": "The two scope IDs are exact seed observations, not an authenticated production policy registry. Public vector bytes and measurements prove interoperability, not authority or independent evidence.",
+  "seed_cases": [
+    {
+      "description": "Signed self-report retains its origin.",
+      "expected": {
+        "independent_approval_eligible": false,
+        "origin": "model_self_report"
+      },
+      "family": "trust",
+      "id": "TRUST-001",
+      "input": {
+        "origin": "model_self_report",
+        "signature_verified": true
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Service-name attribute never grants independence.",
+      "expected": {
+        "independent_approval_eligible": false
+      },
+      "family": "trust",
+      "id": "TRUST-002",
+      "input": {
+        "policy_authorized": false,
+        "service.name": "independent-observer"
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Approval signer is not automatically execution authority.",
+      "expected": {
+        "eligible": false
+      },
+      "family": "trust",
+      "id": "TRUST-003",
+      "input": {
+        "approved_scope": "observed_approval",
+        "requested_scope": "observed_execution"
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Unknown claim scope rejected.",
+      "expected": {
+        "execution_status": "invalid"
+      },
+      "family": "trust",
+      "id": "TRUST-004",
+      "input": {
+        "scope": "producer_invented_permission"
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Wrong tenant/run signature does not satisfy eligibility.",
+      "expected": {
+        "eligible": false
+      },
+      "family": "trust",
+      "id": "TRUST-005",
+      "input": {
+        "evaluated_run": "B",
+        "signed_run": "A"
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    },
+    {
+      "description": "Cryptographic commitment is not independent truth.",
+      "expected": {
+        "independence_established": false
+      },
+      "family": "trust",
+      "id": "TRUST-006",
+      "input": {
+        "payload_digest_matches": true,
+        "upstream_instrumentation_qualified": false
+      },
+      "production_fixture_status": "semantic_seed_requires_reviewed_schema_adapter"
+    }
+  ]
+}

@@ -1,0 +1,715 @@
+{
+  "$defs": {
+    "ProductArtifactBinding": {
+      "additionalProperties": false,
+      "description": "Typed expected immutable dependency; actual resolution remains a D/TRUST gate.",
+      "properties": {
+        "artifact_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Artifact Digest",
+          "type": "string"
+        },
+        "contract_id": {
+          "enum": [
+            "product-threshold-definition/v1",
+            "product-evidence-snapshot/v1",
+            "product-exposure-floor-evaluation/v1",
+            "optional-train-start-threshold-evaluation/v1",
+            "product-gate-record/v1",
+            "product-gate-generation/v1",
+            "product-gate-series-controller/v1",
+            "product-gate-sequence-head/v1",
+            "product-gate-trusted-time-order/v1",
+            "product-gate-producer-consumer-binding/v1",
+            "assurance-release-head/v1",
+            "assurance-head-commit-proof/v1",
+            "release-candidate-manifest/v1",
+            "qualification-bundle/v1",
+            "pilot-bundle/v1",
+            "preview-publication/v1"
+          ],
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "exact_source_sha256": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Exact Source Sha256",
+          "type": "string"
+        },
+        "projection_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Projection Digest",
+          "type": "string"
+        },
+        "schema_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Schema Digest",
+          "type": "string"
+        },
+        "scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Scope Digest",
+          "type": "string"
+        },
+        "subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Subject Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_id",
+        "artifact_digest",
+        "schema_digest",
+        "projection_digest",
+        "exact_source_sha256",
+        "subject_digest",
+        "scope_digest"
+      ],
+      "title": "ProductArtifactBinding",
+      "type": "object"
+    },
+    "ProductAtomicConsumptionRequirement": {
+      "additionalProperties": false,
+      "description": "Future consuming CAS is a checkpoint obligation, never a preregistered result.",
+      "properties": {
+        "authorization_effect": {
+          "const": "none",
+          "title": "Authorization Effect",
+          "type": "string"
+        },
+        "command_identity_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Command Identity Policy Digest",
+          "type": "string"
+        },
+        "expected_controller_selection": {
+          "const": "same_authenticated_committed_revision_at_checkpoint",
+          "title": "Expected Controller Selection",
+          "type": "string"
+        },
+        "operation": {
+          "const": "consume",
+          "title": "Operation",
+          "type": "string"
+        },
+        "required_acceptance": {
+          "const": "exactly_one_independent_gate_generation_head_acceptance",
+          "title": "Required Acceptance",
+          "type": "string"
+        },
+        "sequence_key": {
+          "$ref": "#/$defs/ProductSequenceKey"
+        },
+        "target_generation": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Target Generation",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sequence_key",
+        "target_generation",
+        "operation",
+        "expected_controller_selection",
+        "command_identity_policy_digest",
+        "required_acceptance",
+        "authorization_effect"
+      ],
+      "title": "ProductAtomicConsumptionRequirement",
+      "type": "object"
+    },
+    "ProductAtomicTransactionDescriptor": {
+      "additionalProperties": false,
+      "description": "Immutable transaction subject, not a claim that commit already succeeded.",
+      "properties": {
+        "authorization_effect": {
+          "const": "none",
+          "title": "Authorization Effect",
+          "type": "string"
+        },
+        "expected_controller_basis_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Expected Controller Basis Digest",
+          "type": "string"
+        },
+        "idempotent_command_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Idempotent Command Digest",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "publish_generation",
+            "consume",
+            "abort"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "sequence_key": {
+          "$ref": "#/$defs/ProductSequenceKey"
+        },
+        "target_generation": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Target Generation",
+          "type": "integer"
+        },
+        "transaction_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Transaction Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "transaction_id",
+        "sequence_key",
+        "expected_controller_basis_digest",
+        "target_generation",
+        "operation",
+        "idempotent_command_digest",
+        "authorization_effect"
+      ],
+      "title": "ProductAtomicTransactionDescriptor",
+      "type": "object"
+    },
+    "ProductConsumerRegistration": {
+      "additionalProperties": false,
+      "properties": {
+        "authority_profile": {
+          "const": "product-go-no-go-authority/v1",
+          "title": "Authority Profile",
+          "type": "string"
+        },
+        "consumer": {
+          "$ref": "#/$defs/ProductWorkLocation"
+        },
+        "decision_subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Decision Subject Digest",
+          "type": "string"
+        },
+        "gate_purpose": {
+          "enum": [
+            "pilot_start",
+            "ga_ship",
+            "optional_train_start"
+          ],
+          "title": "Gate Purpose",
+          "type": "string"
+        },
+        "producer": {
+          "$ref": "#/$defs/ProductWorkLocation"
+        },
+        "registration_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Registration Id",
+          "type": "string"
+        },
+        "source_subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Source Subject Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "registration_id",
+        "producer",
+        "consumer",
+        "gate_purpose",
+        "decision_subject_digest",
+        "source_subject_digest",
+        "authority_profile"
+      ],
+      "title": "ProductConsumerRegistration",
+      "type": "object"
+    },
+    "ProductGateConsumerFields": {
+      "additionalProperties": false,
+      "properties": {
+        "controller_owned_sequence_head_atomic_consumption": {
+          "$ref": "#/$defs/ProductAtomicConsumptionRequirement"
+        },
+        "gate_series_controller_digest_binding": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Gate Series Controller Digest Binding",
+          "type": "string"
+        },
+        "trusted_time_order_contract_digest_binding": {
+          "$ref": "#/$defs/ProductTimeOrderDefinitionBinding"
+        }
+      },
+      "required": [
+        "trusted_time_order_contract_digest_binding",
+        "gate_series_controller_digest_binding",
+        "controller_owned_sequence_head_atomic_consumption"
+      ],
+      "title": "ProductGateConsumerFields",
+      "type": "object"
+    },
+    "ProductGateProducerFields": {
+      "additionalProperties": false,
+      "properties": {
+        "controller_owned_sequence_head_atomic_commit": {
+          "$ref": "#/$defs/ProductAtomicTransactionDescriptor"
+        },
+        "gate_series_controller_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Gate Series Controller Digest",
+          "type": "string"
+        },
+        "trusted_time_order_contract_digest": {
+          "$ref": "#/$defs/ProductTimeOrderDefinitionBinding"
+        }
+      },
+      "required": [
+        "trusted_time_order_contract_digest",
+        "gate_series_controller_digest",
+        "controller_owned_sequence_head_atomic_commit"
+      ],
+      "title": "ProductGateProducerFields",
+      "type": "object"
+    },
+    "ProductOptionalConsumerFields": {
+      "additionalProperties": false,
+      "properties": {
+        "optional_train_start_threshold_evaluation_digest_binding": {
+          "$ref": "#/$defs/ProductArtifactBinding"
+        },
+        "product_threshold_definition_digest_binding": {
+          "$ref": "#/$defs/ProductArtifactBinding"
+        }
+      },
+      "required": [
+        "product_threshold_definition_digest_binding",
+        "optional_train_start_threshold_evaluation_digest_binding"
+      ],
+      "title": "ProductOptionalConsumerFields",
+      "type": "object"
+    },
+    "ProductOptionalProducerFields": {
+      "additionalProperties": false,
+      "properties": {
+        "optional_train_start_threshold_evaluation_digest": {
+          "$ref": "#/$defs/ProductArtifactBinding"
+        },
+        "product_threshold_definition_digest": {
+          "$ref": "#/$defs/ProductArtifactBinding"
+        }
+      },
+      "required": [
+        "product_threshold_definition_digest",
+        "optional_train_start_threshold_evaluation_digest"
+      ],
+      "title": "ProductOptionalProducerFields",
+      "type": "object"
+    },
+    "ProductSequenceKey": {
+      "additionalProperties": false,
+      "properties": {
+        "decision_subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Decision Subject Digest",
+          "type": "string"
+        },
+        "gate_purpose": {
+          "enum": [
+            "pilot_start",
+            "ga_ship",
+            "optional_train_start"
+          ],
+          "title": "Gate Purpose",
+          "type": "string"
+        },
+        "target_sprint": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Target Sprint",
+          "type": "string"
+        },
+        "target_train": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Target Train",
+          "type": "string"
+        }
+      },
+      "required": [
+        "gate_purpose",
+        "decision_subject_digest",
+        "target_sprint",
+        "target_train"
+      ],
+      "title": "ProductSequenceKey",
+      "type": "object"
+    },
+    "ProductSnapshotConsumerFields": {
+      "additionalProperties": false,
+      "properties": {
+        "snapshot_signed_at_binding": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Snapshot Signed At Binding",
+          "type": "string"
+        },
+        "trusted_time_order_contract_digest_binding": {
+          "$ref": "#/$defs/ProductTimeOrderDefinitionBinding"
+        }
+      },
+      "required": [
+        "snapshot_signed_at_binding",
+        "trusted_time_order_contract_digest_binding"
+      ],
+      "title": "ProductSnapshotConsumerFields",
+      "type": "object"
+    },
+    "ProductSnapshotProducerFields": {
+      "additionalProperties": false,
+      "properties": {
+        "snapshot_signed_at": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Snapshot Signed At",
+          "type": "string"
+        },
+        "trusted_time_order_contract_digest": {
+          "$ref": "#/$defs/ProductTimeOrderDefinitionBinding"
+        }
+      },
+      "required": [
+        "snapshot_signed_at",
+        "trusted_time_order_contract_digest"
+      ],
+      "title": "ProductSnapshotProducerFields",
+      "type": "object"
+    },
+    "ProductTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "target_sprint": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Target Sprint",
+          "type": "string"
+        },
+        "target_train": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Target Train",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_sprint",
+        "target_train"
+      ],
+      "title": "ProductTarget",
+      "type": "object"
+    },
+    "ProductTimeOrderDefinitionBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "authority_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Authority Policy Digest",
+          "type": "string"
+        },
+        "clock_format": {
+          "const": "RFC3339_UTC",
+          "title": "Clock Format",
+          "type": "string"
+        },
+        "contract_definition_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Contract Definition Digest",
+          "type": "string"
+        },
+        "contract_id": {
+          "const": "product-gate-trusted-time-order/v1",
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "exact_source_sha256": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Exact Source Sha256",
+          "type": "string"
+        },
+        "projection_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Projection Digest",
+          "type": "string"
+        },
+        "schema_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Schema Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_id",
+        "contract_definition_digest",
+        "schema_digest",
+        "projection_digest",
+        "clock_format",
+        "authority_policy_digest",
+        "exact_source_sha256"
+      ],
+      "title": "ProductTimeOrderDefinitionBinding",
+      "type": "object"
+    },
+    "ProductWorkLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "sprint": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Sprint",
+          "type": "string"
+        },
+        "ticket_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Ticket Id",
+          "type": "string"
+        },
+        "train": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Train",
+          "type": "string"
+        },
+        "work_package_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Work Package Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticket_id",
+        "work_package_id",
+        "sprint",
+        "train"
+      ],
+      "title": "ProductWorkLocation",
+      "type": "object"
+    }
+  },
+  "$id": "https://acblabs.github.io/agent-assure/schemas/v1.0.0rc1/product-gate-producer-consumer-binding.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_kind": {
+      "const": "product-gate-producer-consumer-binding",
+      "title": "Artifact Kind",
+      "type": "string"
+    },
+    "authority_profile": {
+      "const": "product-go-no-go-authority/v1",
+      "title": "Authority Profile",
+      "type": "string"
+    },
+    "consumer": {
+      "$ref": "#/$defs/ProductWorkLocation"
+    },
+    "consumer_registry": {
+      "items": {
+        "$ref": "#/$defs/ProductConsumerRegistration"
+      },
+      "maxItems": 4096,
+      "minItems": 1,
+      "title": "Consumer Registry",
+      "type": "array"
+    },
+    "consumer_registry_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Consumer Registry Digest",
+      "type": "string"
+    },
+    "contract_id": {
+      "const": "product-gate-producer-consumer-binding/v1",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "decision_signer_identity": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Decision Signer Identity",
+      "type": "string"
+    },
+    "decision_subject_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Decision Subject Digest",
+      "type": "string"
+    },
+    "evidence_producer_identity": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Evidence Producer Identity",
+      "type": "string"
+    },
+    "gate_consumer_required_fields": {
+      "$ref": "#/$defs/ProductGateConsumerFields"
+    },
+    "gate_producer_required_fields": {
+      "$ref": "#/$defs/ProductGateProducerFields"
+    },
+    "gate_purpose": {
+      "enum": [
+        "pilot_start",
+        "ga_ship",
+        "optional_train_start"
+      ],
+      "title": "Gate Purpose",
+      "type": "string"
+    },
+    "optional_train_consumer_required_fields": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProductOptionalConsumerFields"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "optional_train_producer_required_fields": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProductOptionalProducerFields"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "producer": {
+      "$ref": "#/$defs/ProductWorkLocation"
+    },
+    "schema_version": {
+      "const": "1.0.0rc1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Scope Digest",
+      "type": "string"
+    },
+    "self_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Self Digest",
+      "type": "string"
+    },
+    "signature_envelope": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Signature Envelope",
+      "type": "string"
+    },
+    "snapshot_consumer_required_fields": {
+      "$ref": "#/$defs/ProductSnapshotConsumerFields"
+    },
+    "snapshot_producer_required_fields": {
+      "$ref": "#/$defs/ProductSnapshotProducerFields"
+    },
+    "source_subject_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Source Subject Digest",
+      "type": "string"
+    },
+    "target_sprint_and_train": {
+      "$ref": "#/$defs/ProductTarget"
+    },
+    "wrong_missing_or_cross_purpose_binding_disposition": {
+      "const": "invalid",
+      "title": "Wrong Missing Or Cross Purpose Binding Disposition",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract_id",
+    "artifact_kind",
+    "schema_version",
+    "self_digest",
+    "signature_envelope",
+    "gate_purpose",
+    "decision_subject_digest",
+    "target_sprint_and_train",
+    "scope_digest",
+    "producer",
+    "consumer",
+    "source_subject_digest",
+    "authority_profile",
+    "evidence_producer_identity",
+    "decision_signer_identity",
+    "snapshot_producer_required_fields",
+    "snapshot_consumer_required_fields",
+    "gate_producer_required_fields",
+    "gate_consumer_required_fields",
+    "optional_train_producer_required_fields",
+    "optional_train_consumer_required_fields",
+    "wrong_missing_or_cross_purpose_binding_disposition",
+    "consumer_registry_digest",
+    "consumer_registry"
+  ],
+  "title": "ProductGateProducerConsumerBinding",
+  "type": "object"
+}

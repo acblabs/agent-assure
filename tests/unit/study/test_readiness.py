@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import tomllib
 from pathlib import Path
+from typing import TypedDict
 
 import pytest
 from pydantic import ValidationError
@@ -13,6 +14,10 @@ from agent_assure.pilot_bundle import (
 )
 from agent_assure.reporting.study import render_real_model_study_markdown
 from agent_assure.schema.benchmark import ProcessEquivalenceBenchmarkManifest
+from agent_assure.schema.common import (
+    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
+    LegacyEmissionUnsupportedError,
+)
 from agent_assure.schema.pilot import (
     ExternalPilotEvidence,
     PilotConsentStatus,
@@ -62,6 +67,21 @@ from tests.unit.study.test_study_semantic_hardening import (
 )
 
 ROOT = Path(__file__).resolve().parents[3]
+
+
+class _HistoricalFixtureExpectation(TypedDict, total=False):
+    expected_release: str
+
+
+def _historical_fixture_expectation() -> _HistoricalFixtureExpectation:
+    # The synthetic pilot fixtures describe the pinned ADR 0016 historical
+    # release, 0.7.0. In the development package, select that historical
+    # verifier expectation explicitly; never claim that the installed package
+    # produced the fixtures or make the default current-release gate eligible.
+    # In the released package, retain the original default-path assertions.
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        return {"expected_release": "0.7.0"}
+    return {}
 
 
 def _ready_inputs() -> tuple[
@@ -306,7 +326,7 @@ def _assert_later_release_gates_closed(
 
 
 def test_readiness_without_study_or_pilot_evidence_fails_every_gate_closed() -> None:
-    assessment = assess_empirical_readiness(None, None)
+    assessment = assess_empirical_readiness(None, None, **_historical_fixture_expectation())
 
     assert assessment.study_evidence_satisfied is False
     assert assessment.study_bundle_verified is False
@@ -345,6 +365,7 @@ def test_missing_study_does_not_misreport_a_canonical_benchmark_mismatch() -> No
         None,
         fixture.benchmark,
         canonical_confirmatory_method_review=_confirmatory_review_for(fixture),
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.canonical_benchmark_satisfied is False
@@ -362,7 +383,9 @@ def test_canonical_v0_2_grid_reports_its_confirmatory_bar_without_a_bundle() -> 
         )
     )
 
-    assessment = assess_empirical_readiness(None, None, canonical_grid)
+    assessment = assess_empirical_readiness(
+        None, None, canonical_grid, **_historical_fixture_expectation()
+    )
 
     assert "real-model-study-canonical-benchmark-mismatch" not in assessment.blocking_reasons
     assert (
@@ -381,6 +404,7 @@ def test_publication_eligible_study_and_external_attempt_satisfy_checkpoint_only
         pilot,
         benchmark,
         canonical_confirmatory_method_review=approval,
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.study_evidence_satisfied is True
@@ -430,6 +454,7 @@ def test_all_absent_serving_fingerprints_remain_descriptive_but_block_confirmato
         _verified_pilot(_external_evidence()),
         fixture.benchmark,
         canonical_confirmatory_method_review=_confirmatory_review_for(fixture),
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.study_real_provider_origin_satisfied is True
@@ -476,6 +501,7 @@ def test_fixed_frame_descriptive_bundle_can_never_satisfy_sprint7_checkpoint() -
         canonical_confirmatory_method_review=_confirmatory_review_for(
             _fixture(real_provider_execution=True)
         ),
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.study_inference_scope == "fixed_frame_descriptive_conformance"
@@ -531,6 +557,7 @@ def test_repo_release_requires_consent_for_the_complete_pilot_bundle(
         _verified_pilot(_external_evidence(publication=publication)),
         benchmark,
         canonical_confirmatory_method_review=approval,
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.external_pilot_attempt_satisfied is True
@@ -546,6 +573,7 @@ def test_unverified_registration_receipt_blocks_an_otherwise_ready_study() -> No
         _verified_pilot(_external_evidence()),
         fixture.benchmark,
         canonical_confirmatory_method_review=_confirmatory_review_for(fixture),
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.study_bundle_verified is True
@@ -565,6 +593,7 @@ def test_missing_execution_review_blocks_an_otherwise_ready_study() -> None:
         _verified_pilot(_external_evidence()),
         fixture.benchmark,
         canonical_confirmatory_method_review=_confirmatory_review_for(fixture),
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.study_bundle_verified is True
@@ -585,6 +614,7 @@ def test_missing_statistical_method_review_blocks_an_otherwise_ready_study() -> 
         _verified_pilot(_external_evidence()),
         fixture.benchmark,
         canonical_confirmatory_method_review=_confirmatory_review_for(fixture),
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.study_bundle_verified is True
@@ -624,6 +654,7 @@ def test_synthetic_execution_origin_cannot_publish_or_satisfy_readiness() -> Non
         canonical_confirmatory_method_review=_confirmatory_review_for(
             _fixture(real_provider_execution=True)
         ),
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.study_real_provider_origin_satisfied is False
@@ -649,6 +680,7 @@ def test_unrelated_canonical_benchmark_is_a_stable_distinct_blocker() -> None:
         pilot,
         unrelated,
         canonical_confirmatory_method_review=approval,
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.study_evidence_satisfied is True
@@ -681,6 +713,7 @@ def test_unrelated_pilot_subject_identity_has_stable_distinct_reason(
         _pilot_with_subject(**subject_overrides),
         benchmark,
         canonical_confirmatory_method_review=approval,
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.checkpoint_ready is False
@@ -715,7 +748,16 @@ def test_pilot_subject_version_matches_rc_and_stable_within_release_line(
 
 
 def test_release_line_is_derived_from_package_version() -> None:
-    assert EMPIRICAL_CHECKPOINT_RELEASE_LINE == __version__.split("rc", 1)[0]
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        assert __version__ == "1.0.0a3.dev0"
+        assert EMPIRICAL_CHECKPOINT_RELEASE_LINE is None
+        with pytest.raises(
+            LegacyEmissionUnsupportedError,
+            match="LEGACY_EMISSION_UNSUPPORTED_FOR_DEVELOPMENT_PACKAGE: assess_empirical_readiness",
+        ):
+            assess_empirical_readiness(None, None)
+    else:
+        assert EMPIRICAL_CHECKPOINT_RELEASE_LINE == __version__.split("rc", 1)[0]
 
 
 def test_package_version_matches_project_metadata() -> None:
@@ -752,6 +794,7 @@ def test_pre_candidate_source_revision_is_not_compared_to_release_head() -> None
         pilot,
         benchmark,
         canonical_confirmatory_method_review=approval,
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.checkpoint_ready is True
@@ -772,6 +815,7 @@ def test_no_friction_assessment_counts_as_captured_learning_without_remediation(
         _verified_pilot(pilot),
         fixture.benchmark,
         canonical_confirmatory_method_review=_confirmatory_review_for(fixture),
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.external_pilot_attempt_satisfied is True
@@ -812,6 +856,7 @@ def test_observed_friction_requires_applied_onboarding_relevant_remediation(
         _verified_pilot(pilot),
         fixture.benchmark,
         canonical_confirmatory_method_review=_confirmatory_review_for(fixture),
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.external_pilot_attempt_satisfied is True
@@ -837,6 +882,7 @@ def test_applied_roadmap_remediation_counts_as_captured_learning() -> None:
         _verified_pilot(pilot),
         fixture.benchmark,
         canonical_confirmatory_method_review=_confirmatory_review_for(fixture),
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.pilot_learning_captured is True
@@ -862,6 +908,7 @@ def test_internal_attempt_captures_learning_but_cannot_satisfy_external_gate() -
         _verified_pilot(internal),
         fixture.benchmark,
         canonical_confirmatory_method_review=_confirmatory_review_for(fixture),
+        **_historical_fixture_expectation(),
     )
 
     assert assessment.study_evidence_satisfied is True
@@ -883,6 +930,7 @@ def test_readiness_revalidates_self_digests_before_using_gate_flags() -> None:
             _verified_study(fixture, report=tampered),
             _verified_pilot(_external_evidence()),
             _fixture().benchmark,
+            **_historical_fixture_expectation(),
         )
 
 
@@ -894,6 +942,7 @@ def test_bare_external_pilot_evidence_cannot_satisfy_readiness_api() -> None:
             study_bundle,
             _external_evidence(),  # type: ignore[arg-type]
             benchmark,
+            **_historical_fixture_expectation(),
         )
 
 
@@ -902,7 +951,9 @@ def test_uninitialized_verified_bundle_cannot_satisfy_readiness_api() -> None:
     malformed = object.__new__(VerifiedExternalPilotBundle)
 
     with pytest.raises(TypeError, match="VerifiedExternalPilotBundle"):
-        assess_empirical_readiness(study_bundle, malformed, benchmark)
+        assess_empirical_readiness(
+            study_bundle, malformed, benchmark, **_historical_fixture_expectation()
+        )
 
 
 def test_bare_study_report_cannot_satisfy_readiness_api() -> None:
@@ -913,6 +964,7 @@ def test_bare_study_report_cannot_satisfy_readiness_api() -> None:
             study_bundle.report,  # type: ignore[arg-type]
             pilot,
             benchmark,
+            **_historical_fixture_expectation(),
         )
 
 
@@ -921,4 +973,4 @@ def test_uninitialized_study_bundle_cannot_satisfy_readiness_api() -> None:
     malformed = object.__new__(ValidatedStudyBundle)
 
     with pytest.raises(TypeError, match="ValidatedStudyBundle"):
-        assess_empirical_readiness(malformed, pilot, benchmark)
+        assess_empirical_readiness(malformed, pilot, benchmark, **_historical_fixture_expectation())

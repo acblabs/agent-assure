@@ -1,0 +1,402 @@
+{
+  "$defs": {
+    "RollbackCommand": {
+      "additionalProperties": false,
+      "properties": {
+        "capsule_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Capsule Digest",
+          "type": "string"
+        },
+        "command_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Command Id",
+          "type": "string"
+        },
+        "exact_command_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Exact Command Digest",
+          "type": "string"
+        },
+        "idempotency_key": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "nonce": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Nonce",
+          "type": "string"
+        },
+        "operation": {
+          "const": "rollback",
+          "title": "Operation",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/RollbackScope"
+        }
+      },
+      "required": [
+        "operation",
+        "command_id",
+        "idempotency_key",
+        "scope",
+        "capsule_digest",
+        "nonce",
+        "exact_command_digest"
+      ],
+      "title": "RollbackCommand",
+      "type": "object"
+    },
+    "RollbackNonceState": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_kind": {
+          "const": "rollback-nonce-state",
+          "title": "Artifact Kind",
+          "type": "string"
+        },
+        "capsule_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Capsule Digest",
+          "type": "string"
+        },
+        "commit_tick": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Commit Tick",
+          "type": "integer"
+        },
+        "committed_at_utc": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Committed At Utc",
+          "type": "string"
+        },
+        "committed_command": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RollbackCommand"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contract_id": {
+          "const": "rollback-nonce-state/v1",
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "expected_store_version": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expected Store Version"
+        },
+        "nonce": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Nonce",
+          "type": "string"
+        },
+        "predecessor_state_digest": {
+          "anyOf": [
+            {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Predecessor State Digest"
+        },
+        "schema_version": {
+          "const": "1.0.0rc1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/RollbackScope"
+        },
+        "self_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Self Digest",
+          "type": "string"
+        },
+        "sole_authorizer_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Sole Authorizer Id",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "ISSUED",
+            "CONSUMED"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "store_descriptor_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Store Descriptor Digest",
+          "type": "string"
+        },
+        "store_version": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Store Version",
+          "type": "string"
+        },
+        "transaction_intent_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Transaction Intent Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_id",
+        "artifact_kind",
+        "schema_version",
+        "self_digest",
+        "scope",
+        "capsule_digest",
+        "nonce",
+        "store_descriptor_digest",
+        "store_version",
+        "expected_store_version",
+        "predecessor_state_digest",
+        "state",
+        "committed_command",
+        "transaction_intent_digest",
+        "committed_at_utc",
+        "commit_tick",
+        "sole_authorizer_id"
+      ],
+      "title": "RollbackNonceState",
+      "type": "object"
+    },
+    "RollbackScope": {
+      "additionalProperties": false,
+      "properties": {
+        "deployment_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Deployment Id",
+          "type": "string"
+        },
+        "deployment_scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Deployment Scope Digest",
+          "type": "string"
+        },
+        "source_candidate_manifest_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Source Candidate Manifest Digest",
+          "type": "string"
+        },
+        "target_candidate_manifest_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Target Candidate Manifest Digest",
+          "type": "string"
+        },
+        "tenant_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Tenant Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "deployment_id",
+        "deployment_scope_digest",
+        "source_candidate_manifest_digest",
+        "target_candidate_manifest_digest"
+      ],
+      "title": "RollbackScope",
+      "type": "object"
+    }
+  },
+  "$id": "https://acblabs.github.io/agent-assure/schemas/v1.0.0rc1/rollback-consumption-receipt.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_kind": {
+      "const": "rollback-consumption-receipt",
+      "title": "Artifact Kind",
+      "type": "string"
+    },
+    "capsule_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Capsule Digest",
+      "type": "string"
+    },
+    "contract_id": {
+      "const": "rollback-consumption-receipt/v1",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "exact_committed_command": {
+      "$ref": "#/$defs/RollbackCommand"
+    },
+    "expected_issued_state": {
+      "$ref": "#/$defs/RollbackNonceState"
+    },
+    "new_rollback_authorization": {
+      "title": "New Rollback Authorization",
+      "type": "boolean"
+    },
+    "nonce": {
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Nonce",
+      "type": "string"
+    },
+    "normal_authorized": {
+      "const": false,
+      "title": "Normal Authorized",
+      "type": "boolean"
+    },
+    "observed_at_utc": {
+      "format": "date-time",
+      "maxLength": 27,
+      "minLength": 20,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+      "title": "Observed At Utc",
+      "type": "string"
+    },
+    "outage_evaluation_receipt_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Outage Evaluation Receipt Digest",
+      "type": "string"
+    },
+    "outage_predicate_contract_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Outage Predicate Contract Digest",
+      "type": "string"
+    },
+    "request_disposition": {
+      "enum": [
+        "winning_commit",
+        "idempotent_replay",
+        "concurrent_loser"
+      ],
+      "title": "Request Disposition",
+      "type": "string"
+    },
+    "request_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Request Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0rc1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "$ref": "#/$defs/RollbackScope"
+    },
+    "self_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Self Digest",
+      "type": "string"
+    },
+    "verifier_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Verifier Id",
+      "type": "string"
+    },
+    "verifier_trust_snapshot_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Verifier Trust Snapshot Digest",
+      "type": "string"
+    },
+    "winning_cas_commit_evidence_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Winning Cas Commit Evidence Digest",
+      "type": "string"
+    },
+    "winning_consumed_state": {
+      "$ref": "#/$defs/RollbackNonceState"
+    }
+  },
+  "required": [
+    "contract_id",
+    "artifact_kind",
+    "schema_version",
+    "self_digest",
+    "scope",
+    "capsule_digest",
+    "nonce",
+    "expected_issued_state",
+    "winning_consumed_state",
+    "exact_committed_command",
+    "winning_cas_commit_evidence_digest",
+    "verifier_id",
+    "verifier_trust_snapshot_digest",
+    "outage_predicate_contract_digest",
+    "outage_evaluation_receipt_digest",
+    "observed_at_utc",
+    "request_id",
+    "request_disposition",
+    "new_rollback_authorization",
+    "normal_authorized"
+  ],
+  "title": "RollbackConsumptionReceipt",
+  "type": "object"
+}

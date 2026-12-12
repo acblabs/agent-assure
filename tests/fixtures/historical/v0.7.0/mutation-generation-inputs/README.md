@@ -1,0 +1,3 @@
+# Genuine historical generation inputs
+
+Exact, unmodified output bytes from genuine isolated v0.7.0 test execution on the pinned historical source. Only ordinary positive output members are retained: two valid same-operator/same-source single generations with distinct seeds, and one valid single-operator campaign generation. No lock, temporary or intentionally torn output is retained. The original passing test result XMLs and pinned source and wheel identities bind the origins. Current test copies must verify all raw hashes before use. No release, qualification, producer or verdict authority is implied.

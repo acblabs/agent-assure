@@ -1,0 +1,555 @@
+{
+  "$defs": {
+    "RollbackNonceStoreDescriptor": {
+      "additionalProperties": false,
+      "properties": {
+        "assurance_registry_failure_domain_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Assurance Registry Failure Domain Id",
+          "type": "string"
+        },
+        "backend_contract_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Backend Contract Digest",
+          "type": "string"
+        },
+        "command_outbox_contract_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Command Outbox Contract Digest",
+          "type": "string"
+        },
+        "descriptor_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Descriptor Digest",
+          "type": "string"
+        },
+        "failure_domain_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Failure Domain Id",
+          "type": "string"
+        },
+        "failure_domain_separation_evidence_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Failure Domain Separation Evidence Digest",
+          "type": "string"
+        },
+        "sole_authorizer_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Sole Authorizer Id",
+          "type": "string"
+        },
+        "store_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Store Id",
+          "type": "string"
+        },
+        "trusted_store_policy": {
+          "$ref": "#/$defs/RollbackPolicyReference"
+        },
+        "version_contract_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Version Contract Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "store_id",
+        "descriptor_digest",
+        "backend_contract_digest",
+        "version_contract_digest",
+        "trusted_store_policy",
+        "failure_domain_id",
+        "assurance_registry_failure_domain_id",
+        "failure_domain_separation_evidence_digest",
+        "sole_authorizer_id",
+        "command_outbox_contract_digest"
+      ],
+      "title": "RollbackNonceStoreDescriptor",
+      "type": "object"
+    },
+    "RollbackPolicyReference": {
+      "additionalProperties": false,
+      "description": "Pinned external policy; no producer statement makes it admitted or true.",
+      "properties": {
+        "admission_receipt_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Admission Receipt Digest",
+          "type": "string"
+        },
+        "contract_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Policy Digest",
+          "type": "string"
+        },
+        "policy_kind": {
+          "enum": [
+            "outage_predicate",
+            "nonce_store",
+            "monitoring_stop",
+            "reconciliation",
+            "capsule_freshness",
+            "nonce_generation",
+            "supersession",
+            "signature_authority"
+          ],
+          "title": "Policy Kind",
+          "type": "string"
+        },
+        "schema_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Schema Digest",
+          "type": "string"
+        },
+        "scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Scope Digest",
+          "type": "string"
+        },
+        "trust_snapshot_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Trust Snapshot Digest",
+          "type": "string"
+        },
+        "trusted_policy_index_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Trusted Policy Index Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "policy_kind",
+        "contract_id",
+        "schema_digest",
+        "policy_digest",
+        "admission_receipt_digest",
+        "trusted_policy_index_digest",
+        "trust_snapshot_digest",
+        "scope_digest"
+      ],
+      "title": "RollbackPolicyReference",
+      "type": "object"
+    },
+    "RollbackScope": {
+      "additionalProperties": false,
+      "properties": {
+        "deployment_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Deployment Id",
+          "type": "string"
+        },
+        "deployment_scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Deployment Scope Digest",
+          "type": "string"
+        },
+        "source_candidate_manifest_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Source Candidate Manifest Digest",
+          "type": "string"
+        },
+        "target_candidate_manifest_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Target Candidate Manifest Digest",
+          "type": "string"
+        },
+        "tenant_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Tenant Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "deployment_id",
+        "deployment_scope_digest",
+        "source_candidate_manifest_digest",
+        "target_candidate_manifest_digest"
+      ],
+      "title": "RollbackScope",
+      "type": "object"
+    },
+    "RollbackSigner": {
+      "additionalProperties": false,
+      "properties": {
+        "assignment_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Assignment Digest",
+          "type": "string"
+        },
+        "authority_admission_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Authority Admission Digest",
+          "type": "string"
+        },
+        "competence_receipt_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Competence Receipt Digest",
+          "type": "string"
+        },
+        "key_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Key Id",
+          "type": "string"
+        },
+        "person_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Person Id",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "release_policy_owner",
+            "independent_security"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "trusted_key_snapshot_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Trusted Key Snapshot Digest",
+          "type": "string"
+        },
+        "trusted_roster_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Trusted Roster Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "person_id",
+        "key_id",
+        "role",
+        "assignment_digest",
+        "competence_receipt_digest",
+        "authority_admission_digest",
+        "trusted_roster_digest",
+        "trusted_key_snapshot_digest"
+      ],
+      "title": "RollbackSigner",
+      "type": "object"
+    }
+  },
+  "$id": "https://acblabs.github.io/agent-assure/schemas/v1.0.0rc1/exceptional-deployment-authorization.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "alpha_allocation_record_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Alpha Allocation Record Digest",
+      "type": "string"
+    },
+    "artifact_kind": {
+      "const": "exceptional-deployment-authorization",
+      "title": "Artifact Kind",
+      "type": "string"
+    },
+    "capsule_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Capsule Id",
+      "type": "string"
+    },
+    "capsule_version": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Capsule Version",
+      "type": "integer"
+    },
+    "contract_id": {
+      "const": "exceptional-deployment-authorization/v1",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "expires_at_utc": {
+      "format": "date-time",
+      "maxLength": 27,
+      "minLength": 20,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+      "title": "Expires At Utc",
+      "type": "string"
+    },
+    "freshness_policy": {
+      "$ref": "#/$defs/RollbackPolicyReference"
+    },
+    "grants_new_statistical_pass": {
+      "const": false,
+      "title": "Grants New Statistical Pass",
+      "type": "boolean"
+    },
+    "issuance_registry_availability_receipt_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Issuance Registry Availability Receipt Digest",
+      "type": "string"
+    },
+    "issued_at_utc": {
+      "format": "date-time",
+      "maxLength": 27,
+      "minLength": 20,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+      "title": "Issued At Utc",
+      "type": "string"
+    },
+    "last_verified_assurance_head_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Last Verified Assurance Head Digest",
+      "type": "string"
+    },
+    "last_verified_at_utc": {
+      "format": "date-time",
+      "maxLength": 27,
+      "minLength": 20,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+      "title": "Last Verified At Utc",
+      "type": "string"
+    },
+    "last_verified_head_commit_proof_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Last Verified Head Commit Proof Digest",
+      "type": "string"
+    },
+    "maximum_age_basis": {
+      "enum": [
+        "capsule_issuance",
+        "last_verified_head"
+      ],
+      "title": "Maximum Age Basis",
+      "type": "string"
+    },
+    "maximum_age_seconds": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Maximum Age Seconds",
+      "type": "integer"
+    },
+    "monitoring_automatic_stop_policy": {
+      "$ref": "#/$defs/RollbackPolicyReference"
+    },
+    "nonce": {
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Nonce",
+      "type": "string"
+    },
+    "nonce_generation_policy": {
+      "$ref": "#/$defs/RollbackPolicyReference"
+    },
+    "nonce_store": {
+      "$ref": "#/$defs/RollbackNonceStoreDescriptor"
+    },
+    "normal_authorized": {
+      "const": false,
+      "title": "Normal Authorized",
+      "type": "boolean"
+    },
+    "outage_predicate": {
+      "$ref": "#/$defs/RollbackPolicyReference"
+    },
+    "permits_evidence_substitution": {
+      "const": false,
+      "title": "Permits Evidence Substitution",
+      "type": "boolean"
+    },
+    "permits_protected_ref_rewind": {
+      "const": false,
+      "title": "Permits Protected Ref Rewind",
+      "type": "boolean"
+    },
+    "permitted_operation": {
+      "const": "rollback_only",
+      "title": "Permitted Operation",
+      "type": "string"
+    },
+    "prior_normal_authorization_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Prior Normal Authorization Digest",
+      "type": "string"
+    },
+    "prior_statistical_decision_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Prior Statistical Decision Digest",
+      "type": "string"
+    },
+    "prior_successful_ordinary_release_receipt_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Prior Successful Ordinary Release Receipt Digest",
+      "type": "string"
+    },
+    "reconciliation_deadline_utc": {
+      "format": "date-time",
+      "maxLength": 27,
+      "minLength": 20,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+      "title": "Reconciliation Deadline Utc",
+      "type": "string"
+    },
+    "reconciliation_policy": {
+      "$ref": "#/$defs/RollbackPolicyReference"
+    },
+    "registration_projection_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Registration Projection Digest",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0rc1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "$ref": "#/$defs/RollbackScope"
+    },
+    "self_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Self Digest",
+      "type": "string"
+    },
+    "signature_authority_policy": {
+      "$ref": "#/$defs/RollbackPolicyReference"
+    },
+    "signers": {
+      "items": {
+        "$ref": "#/$defs/RollbackSigner"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "Signers",
+      "type": "array"
+    },
+    "subtype": {
+      "const": "last-known-good-rollback/v1",
+      "title": "Subtype",
+      "type": "string"
+    },
+    "superseded_unused_capsule_set_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Superseded Unused Capsule Set Digest",
+      "type": "string"
+    },
+    "supersession_policy": {
+      "$ref": "#/$defs/RollbackPolicyReference"
+    },
+    "trusted_registry_descriptor_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Trusted Registry Descriptor Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract_id",
+    "artifact_kind",
+    "schema_version",
+    "self_digest",
+    "scope",
+    "subtype",
+    "capsule_id",
+    "capsule_version",
+    "prior_normal_authorization_digest",
+    "prior_statistical_decision_digest",
+    "registration_projection_digest",
+    "alpha_allocation_record_digest",
+    "prior_successful_ordinary_release_receipt_digest",
+    "issuance_registry_availability_receipt_digest",
+    "last_verified_assurance_head_digest",
+    "last_verified_head_commit_proof_digest",
+    "last_verified_at_utc",
+    "trusted_registry_descriptor_digest",
+    "outage_predicate",
+    "freshness_policy",
+    "nonce_generation_policy",
+    "supersession_policy",
+    "monitoring_automatic_stop_policy",
+    "reconciliation_policy",
+    "signature_authority_policy",
+    "nonce",
+    "nonce_store",
+    "issued_at_utc",
+    "expires_at_utc",
+    "maximum_age_seconds",
+    "maximum_age_basis",
+    "reconciliation_deadline_utc",
+    "superseded_unused_capsule_set_digest",
+    "signers",
+    "permitted_operation",
+    "normal_authorized",
+    "grants_new_statistical_pass",
+    "permits_evidence_substitution",
+    "permits_protected_ref_rewind"
+  ],
+  "title": "ExceptionalDeploymentAuthorization",
+  "type": "object"
+}

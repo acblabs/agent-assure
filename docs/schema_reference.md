@@ -1,10 +1,68 @@
 # Schema Reference
 
+The prospective compatibility API and matrix values are documented in
+[Schema Evolution](schema_evolution.md#prospective-installed-reader-compatibility).
+They use exact producer/writer/artifact/reader identities and return one of
+`semantic_replay_and_authorization_eligible`, `shape_and_integrity_only` or
+`unsupported`, always with `authorization_effect="none"`. The inspection API
+checks packaged resources; actual artifact validation remains a separate step.
+New production v1 schemas and their completion receipts remain pending.
+
 Current writer schema version: `0.6.6`.
 Version-bound writer schema snapshot: `schemas/v0.6.6/`.
 The v0.7.0 package line emits this snapshot; its matching stable tag freezes
 it. Earlier released snapshots remain immutable and available for bounded
 compatibility reads.
+
+`agent-assure schema export --out <directory>` continues to export the 58
+legacy writer schemas. Development tooling can explicitly request
+`--writer-schema-version 1.0.0rc1`, or pass that exact value as
+`writer_schema_version` to `export_json_schemas()`. This profile requires the
+exact 42-contract set and each model's required literal identity. It currently
+rejects the incomplete implementation before creating or changing output.
+The provisional catalog currently contains 17 model roots: source-event
+identity, model identity, signature envelope, approval-allocation proof bundle,
+and 13 release-related data contracts. The other 25 production contracts and
+the complete resource set remain pending. These models have no SCHEMA-01D
+implementation acceptance; their declared graph and release DTO constraints
+still need the bound semantic and authenticated dependency verification route.
+Candidate resource payloads are prepared completely before persistence; this
+does not establish schema acceptance or installed-reader compatibility.
+
+The implemented `SourceEventIdentity` value has exactly `identity_contract_id`,
+`run_id`, `producer_id`, `producer_epoch` and `event_id`. All five are required;
+the discriminator is `source-event-identity/v1`, and the other fields are
+strict strings of 1 through 512 characters. The frozen value preserves case,
+whitespace and Unicode without normalization. It has no artifact envelope or
+self-digest and is not registered as a new assurance-valid artifact root.
+`source_event_identity_projection_bytes()` validates a plain five-key JSON
+object and returns its exact RFC 8785 UTF-8 bytes. It bounds strings before
+serialization, preserves the original Unicode representation and rejects
+invalid Unicode scalar values. It does not choose a hash or digest domain.
+
+The model-identity value binds an immutable candidate subject that exists
+before the release manifest, preserving the manifest-to-identity dependency
+direction. Its four identity classes and explicit attestation coverage are
+assertions for later verification; mutable aliases cannot claim eligible stable
+B1/D1 identity. Signature envelopes preserve their DSSE transport and bind the
+exact canonical claim, profile, subject, authority domain, scope and replay/time
+contexts. Parsing does not verify signatures or establish signer authority.
+
+The matching projection APIs enforce canonical vertex/pair sets and preserve
+history order. The proof-bundle value checks supplied graph/certificate data and
+its declared digest. The instance graph checks declared reference closure,
+allowed type edges, scoped historical order and cycles. Actual payload/schema
+resolution, authenticated ancestry, method truth and canonical certificate
+selection remain separate required checks. These values grant no authority.
+
+The 13 provisional release roots also have explicit domain-separated digest
+profiles through `v1_root_projection_bytes()`, `v1_root_digest()` and
+`require_v1_root_self_digest()`. Each reparses its exact closed model and excludes
+only the root `self_digest`. Nested self-digests, signature references and the
+declared `digest_graph` remain covered. Recomputing this digest does not establish
+authenticated dependency closure, ancestry, authority or the truth of release
+assertions. The complete 42-contract set and A/D implementation acceptances
+remain pending.
 
 Exported JSON Schema is a structural interoperability contract, not a complete
 trust decision. Draft 2020-12 cannot express every cross-field arithmetic,

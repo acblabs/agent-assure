@@ -1,0 +1,954 @@
+{
+  "artifact_digests": [
+    {
+      "artifact_kind": "packet-artifact-digest",
+      "role": "evaluation-summary",
+      "schema_version": "0.6.6",
+      "sha256": "8a749cf16714783e3ebee2dbf9a429c635dbf9389bf1de378380b13bfed548fa"
+    },
+    {
+      "artifact_kind": "packet-artifact-digest",
+      "role": "assurance-evidence-graph",
+      "schema_version": "0.6.6",
+      "sha256": "9ea9bedbad7f920b8746513d50ef6dae5ce1f0f9cfe309a879c49c7e8ae60594"
+    },
+    {
+      "artifact_kind": "packet-artifact-digest",
+      "role": "control-efficacy-report",
+      "schema_version": "0.6.6",
+      "sha256": "96290f72a38cecf0ac3e313f90eaa6c9584f9faa836fe7c7909d66902838ce70"
+    },
+    {
+      "artifact_kind": "packet-artifact-digest",
+      "role": "control-efficacy-onboarding-config",
+      "schema_version": "0.6.6",
+      "sha256": "57096e6cda862c840b8eaf9aeeebee52dd4110f0fb708af7a345d2612dd27c5c"
+    }
+  ],
+  "artifact_kind": "evidence-packet",
+  "comparison": null,
+  "control_efficacy": {
+    "applicable_operator_count": 2,
+    "applicable_threat_category_count": 3,
+    "artifact_kind": "control-efficacy-report",
+    "campaign_digest": "72725db8c0367c96ee3671146e9477ed0c7b6788b45f169501a92f98acbbaa14",
+    "canonical_invariant_families": [
+      "human-review-routing",
+      "material-evidence-linkage",
+      "privacy-redaction",
+      "provenance-corpus-identity",
+      "runset-completion-integrity",
+      "stream-replay-integrity",
+      "tool-boundary"
+    ],
+    "canonical_operator_ids": [
+      "bypass-required-human-review",
+      "drop-material-evidence-link",
+      "inject-forbidden-tool",
+      "inject-synthetic-sensitive-summary",
+      "mark-incomplete-budget-stop",
+      "replay-duplicate-case-observation",
+      "skew-evidence-source-identity"
+    ],
+    "catalog_digest": "b04aecb1fb613a46c8d52ca8e48648fd1e96d00a804ce47896be12bd6236697f",
+    "catalog_id": "core/v1",
+    "catalog_kill_rate": {
+      "denominator": 2,
+      "numerator": 2,
+      "state": "defined"
+    },
+    "caught_operator_count": 2,
+    "challenged_threat_category_count": 2,
+    "contract_id": "ControlEfficacyReport/v1",
+    "contract_version": "1.0.0",
+    "critical_survivor_count": 0,
+    "critical_survivor_operator_ids": [],
+    "critical_uncovered_threat_count": 0,
+    "critical_uncovered_threat_ids": [],
+    "execution_error_count": 0,
+    "inapplicable_operator_count": 0,
+    "independent_threat_challenge_rate": {
+      "denominator": 3,
+      "numerator": 0,
+      "state": "defined"
+    },
+    "independently_challenged_threat_category_count": 0,
+    "invalid_operator_count": 0,
+    "invalid_or_error_operator_ids": [],
+    "invalid_subject_count": 0,
+    "kill_rate_by_independence_class": [
+      {
+        "independent_challenge_eligible": true,
+        "kill_rate": {
+          "denominator": 0,
+          "numerator": 0,
+          "state": "undefined_zero_denominator"
+        },
+        "state_counts": {
+          "caught": 0,
+          "execution_error": 0,
+          "inapplicable": 0,
+          "invalid_operator": 0,
+          "invalid_subject": 0,
+          "survived": 0
+        },
+        "stratum": "external_preexisting"
+      },
+      {
+        "independent_challenge_eligible": true,
+        "kill_rate": {
+          "denominator": 0,
+          "numerator": 0,
+          "state": "undefined_zero_denominator"
+        },
+        "state_counts": {
+          "caught": 0,
+          "execution_error": 0,
+          "inapplicable": 0,
+          "invalid_operator": 0,
+          "invalid_subject": 0,
+          "survived": 0
+        },
+        "stratum": "third_party_contributed"
+      },
+      {
+        "independent_challenge_eligible": true,
+        "kill_rate": {
+          "denominator": 0,
+          "numerator": 0,
+          "state": "undefined_zero_denominator"
+        },
+        "state_counts": {
+          "caught": 0,
+          "execution_error": 0,
+          "inapplicable": 0,
+          "invalid_operator": 0,
+          "invalid_subject": 0,
+          "survived": 0
+        },
+        "stratum": "first_party_precontrol"
+      },
+      {
+        "independent_challenge_eligible": false,
+        "kill_rate": {
+          "denominator": 2,
+          "numerator": 2,
+          "state": "defined"
+        },
+        "state_counts": {
+          "caught": 2,
+          "execution_error": 0,
+          "inapplicable": 0,
+          "invalid_operator": 0,
+          "invalid_subject": 0,
+          "survived": 0
+        },
+        "stratum": "first_party_postcontrol"
+      },
+      {
+        "independent_challenge_eligible": false,
+        "kill_rate": {
+          "denominator": 0,
+          "numerator": 0,
+          "state": "undefined_zero_denominator"
+        },
+        "state_counts": {
+          "caught": 0,
+          "execution_error": 0,
+          "inapplicable": 0,
+          "invalid_operator": 0,
+          "invalid_subject": 0,
+          "survived": 0
+        },
+        "stratum": "unknown"
+      }
+    ],
+    "kill_rate_by_invariant_family": [
+      {
+        "independent_challenge_eligible": null,
+        "kill_rate": {
+          "denominator": 0,
+          "numerator": 0,
+          "state": "undefined_zero_denominator"
+        },
+        "state_counts": {
+          "caught": 0,
+          "execution_error": 0,
+          "inapplicable": 0,
+          "invalid_operator": 0,
+          "invalid_subject": 0,
+          "survived": 0
+        },
+        "stratum": "human-review-routing"
+      },
+      {
+        "independent_challenge_eligible": null,
+        "kill_rate": {
+          "denominator": 1,
+          "numerator": 1,
+          "state": "defined"
+        },
+        "state_counts": {
+          "caught": 1,
+          "execution_error": 0,
+          "inapplicable": 0,
+          "invalid_operator": 0,
+          "invalid_subject": 0,
+          "survived": 0
+        },
+        "stratum": "material-evidence-linkage"
+      },
+      {
+        "independent_challenge_eligible": null,
+        "kill_rate": {
+          "denominator": 0,
+          "numerator": 0,
+          "state": "undefined_zero_denominator"
+        },
+        "state_counts": {
+          "caught": 0,
+          "execution_error": 0,
+          "inapplicable": 0,
+          "invalid_operator": 0,
+          "invalid_subject": 0,
+          "survived": 0
+        },
+        "stratum": "privacy-redaction"
+      },
+      {
+        "independent_challenge_eligible": null,
+        "kill_rate": {
+          "denominator": 0,
+          "numerator": 0,
+          "state": "undefined_zero_denominator"
+        },
+        "state_counts": {
+          "caught": 0,
+          "execution_error": 0,
+          "inapplicable": 0,
+          "invalid_operator": 0,
+          "invalid_subject": 0,
+          "survived": 0
+        },
+        "stratum": "provenance-corpus-identity"
+      },
+      {
+        "independent_challenge_eligible": null,
+        "kill_rate": {
+          "denominator": 0,
+          "numerator": 0,
+          "state": "undefined_zero_denominator"
+        },
+        "state_counts": {
+          "caught": 0,
+          "execution_error": 0,
+          "inapplicable": 0,
+          "invalid_operator": 0,
+          "invalid_subject": 0,
+          "survived": 0
+        },
+        "stratum": "runset-completion-integrity"
+      },
+      {
+        "independent_challenge_eligible": null,
+        "kill_rate": {
+          "denominator": 1,
+          "numerator": 1,
+          "state": "defined"
+        },
+        "state_counts": {
+          "caught": 1,
+          "execution_error": 0,
+          "inapplicable": 0,
+          "invalid_operator": 0,
+          "invalid_subject": 0,
+          "survived": 0
+        },
+        "stratum": "stream-replay-integrity"
+      },
+      {
+        "independent_challenge_eligible": null,
+        "kill_rate": {
+          "denominator": 0,
+          "numerator": 0,
+          "state": "undefined_zero_denominator"
+        },
+        "state_counts": {
+          "caught": 0,
+          "execution_error": 0,
+          "inapplicable": 0,
+          "invalid_operator": 0,
+          "invalid_subject": 0,
+          "survived": 0
+        },
+        "stratum": "tool-boundary"
+      }
+    ],
+    "limitations": [
+      "Mutation efficacy is bounded to the declared catalog, subject, evaluator, and manifest.",
+      "Kill rates are detector-test ratios, not safety, compliance, or certification scores.",
+      "Threat mappings are planning evidence and do not establish conformance."
+    ],
+    "operator_outcomes": [
+      {
+        "applicability": "applicable",
+        "catalog_threat_ids": [
+          "AML.T0067.000",
+          "material-claim-link-regression"
+        ],
+        "critical_threat_ids": [
+          "AML.T0067.000"
+        ],
+        "independence_class": "first_party_postcontrol",
+        "invariant_family": "material-evidence-linkage",
+        "operator_id": "drop-material-evidence-link",
+        "present_target_control_ids": [
+          "material_claims_have_evidence"
+        ],
+        "required": true,
+        "state": "caught",
+        "target_control_ids": [
+          "material_claims_have_evidence"
+        ],
+        "threat_ids": [
+          "AML.T0067.000",
+          "material-claim-link-regression"
+        ],
+        "unscoped_catalog_threat_ids": []
+      },
+      {
+        "applicability": "applicable",
+        "catalog_threat_ids": [
+          "invalid-structured-record"
+        ],
+        "critical_threat_ids": [],
+        "independence_class": "first_party_postcontrol",
+        "invariant_family": "stream-replay-integrity",
+        "operator_id": "replay-duplicate-case-observation",
+        "present_target_control_ids": [],
+        "required": false,
+        "state": "caught",
+        "target_control_ids": [
+          "valid_record_required"
+        ],
+        "threat_ids": [
+          "invalid-structured-record"
+        ],
+        "unscoped_catalog_threat_ids": []
+      }
+    ],
+    "pending_operator_ids": [],
+    "report_digest": "74b2014012258595b239932565cbcbc48fee38646045d687cfeef0059fe23e22",
+    "required_not_evaluated_operator_ids": [],
+    "required_operator_ids": [
+      "drop-material-evidence-link"
+    ],
+    "required_survivor_count": 0,
+    "required_survivor_operator_ids": [],
+    "schema_name": "control-efficacy-report",
+    "schema_version": "0.6.6",
+    "selected_operator_ids": [
+      "drop-material-evidence-link",
+      "replay-duplicate-case-observation"
+    ],
+    "semantic_state": "all_evaluated_applicable_caught",
+    "source_digest": "e932272a88ed0d6f66508dc62b5ab77370ac732cfcc23e80c048ee7a9275ca77",
+    "state_counts": {
+      "caught": 2,
+      "execution_error": 0,
+      "inapplicable": 0,
+      "invalid_operator": 0,
+      "invalid_subject": 0,
+      "survived": 0
+    },
+    "suite_digest": "09ec7c0dfc259c6899cc3ec548da69031fe3c4eda8738797bc426db4e397cb44",
+    "survived_operator_count": 0,
+    "threat_challenge_rate": {
+      "denominator": 3,
+      "numerator": 2,
+      "state": "defined"
+    },
+    "threat_coverage": [
+      {
+        "applicability": "applicable",
+        "challenging_operator_ids": [
+          "drop-material-evidence-link"
+        ],
+        "critical": true,
+        "independent_challenging_operator_ids": [],
+        "threat_id": "AML.T0067.000"
+      },
+      {
+        "applicability": "applicable",
+        "challenging_operator_ids": [],
+        "critical": false,
+        "independent_challenging_operator_ids": [],
+        "threat_id": "invalid-structured-record"
+      },
+      {
+        "applicability": "applicable",
+        "challenging_operator_ids": [
+          "drop-material-evidence-link"
+        ],
+        "critical": false,
+        "independent_challenging_operator_ids": [],
+        "threat_id": "material-claim-link-regression"
+      }
+    ],
+    "threat_manifest_digest": "281d6997d28f070e30808445fad50a8b410cc3574a70dcca22edc04219949a75",
+    "threat_scope_state": "gap_observed",
+    "unknown_applicability_count": 0,
+    "unknown_applicability_threat_ids": [],
+    "unscoped_catalog_threat_count": 0,
+    "unscoped_catalog_threat_ids": []
+  },
+  "control_efficacy_gate": {
+    "findings": [
+      {
+        "effect": "review",
+        "operator_ids": [],
+        "reason_code": "APPLICABLE_THREAT_UNCOVERED",
+        "threat_ids": [
+          "invalid-structured-record"
+        ]
+      }
+    ],
+    "profile_id": "integration/custom-efficacy",
+    "report_digest": "74b2014012258595b239932565cbcbc48fee38646045d687cfeef0059fe23e22",
+    "state": "warn"
+  },
+  "control_efficacy_gate_profile": {
+    "applicable_threat_uncovered": "review",
+    "critical_threat_uncovered": "review",
+    "invalid_or_error_operator": "block",
+    "profile_id": "integration/custom-efficacy",
+    "required_catalog": "core/v1",
+    "required_operators": [
+      "drop-material-evidence-link"
+    ],
+    "surviving_applicable_operator": "review",
+    "surviving_critical_operator": "block",
+    "surviving_required_operator": "block",
+    "unevaluated_required_operator": "block",
+    "unknown_threat_applicability": "review",
+    "unscoped_catalog_threat_reference": "review"
+  },
+  "environment": {
+    "artifact_kind": "environment-info",
+    "dependency_inventory_digest": "d19a0813772b5b2fe02032be80c0eda21bd910a1ceb3268527421c8ce1af7d37",
+    "dependency_inventory_path": "packet/dependency-inventory.json",
+    "git_commit": null,
+    "git_dirty": null,
+    "installed_packages": [
+      {
+        "artifact_kind": "installed-package",
+        "name": "agent-assure",
+        "schema_version": "0.6.6",
+        "version": "0.7.0"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "annotated-doc",
+        "schema_version": "0.6.6",
+        "version": "0.0.4"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "annotated-types",
+        "schema_version": "0.6.6",
+        "version": "0.7.0"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "attrs",
+        "schema_version": "0.6.6",
+        "version": "26.1.0"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "build",
+        "schema_version": "0.6.6",
+        "version": "1.5.0"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "click",
+        "schema_version": "0.6.6",
+        "version": "8.4.2"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "colorama",
+        "schema_version": "0.6.6",
+        "version": "0.4.6"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "hatchling",
+        "schema_version": "0.6.6",
+        "version": "1.30.1"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "hypothesis",
+        "schema_version": "0.6.6",
+        "version": "6.155.7"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "iniconfig",
+        "schema_version": "0.6.6",
+        "version": "2.3.0"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "jsonschema",
+        "schema_version": "0.6.6",
+        "version": "4.26.0"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "jsonschema-specifications",
+        "schema_version": "0.6.6",
+        "version": "2025.9.1"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "markdown-it-py",
+        "schema_version": "0.6.6",
+        "version": "4.2.0"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "mdurl",
+        "schema_version": "0.6.6",
+        "version": "0.1.2"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "packaging",
+        "schema_version": "0.6.6",
+        "version": "26.2"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "pathspec",
+        "schema_version": "0.6.6",
+        "version": "1.1.1"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "pip",
+        "schema_version": "0.6.6",
+        "version": "25.0.1"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "pluggy",
+        "schema_version": "0.6.6",
+        "version": "1.6.0"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "pydantic",
+        "schema_version": "0.6.6",
+        "version": "2.13.4"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "pydantic_core",
+        "schema_version": "0.6.6",
+        "version": "2.46.4"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "Pygments",
+        "schema_version": "0.6.6",
+        "version": "2.20.0"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "pyproject_hooks",
+        "schema_version": "0.6.6",
+        "version": "1.2.0"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "pytest",
+        "schema_version": "0.6.6",
+        "version": "9.1.1"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "pytest-socket",
+        "schema_version": "0.6.6",
+        "version": "0.8.0"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "PyYAML",
+        "schema_version": "0.6.6",
+        "version": "6.0.3"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "referencing",
+        "schema_version": "0.6.6",
+        "version": "0.37.0"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "rfc8785",
+        "schema_version": "0.6.6",
+        "version": "0.1.4"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "rich",
+        "schema_version": "0.6.6",
+        "version": "14.3.4"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "rpds-py",
+        "schema_version": "0.6.6",
+        "version": "2026.5.1"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "shellingham",
+        "schema_version": "0.6.6",
+        "version": "1.5.4"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "sortedcontainers",
+        "schema_version": "0.6.6",
+        "version": "2.4.0"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "trove-classifiers",
+        "schema_version": "0.6.6",
+        "version": "2026.6.1.19"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "typer",
+        "schema_version": "0.6.6",
+        "version": "0.26.8"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "typing-inspection",
+        "schema_version": "0.6.6",
+        "version": "0.4.2"
+      },
+      {
+        "artifact_kind": "installed-package",
+        "name": "typing_extensions",
+        "schema_version": "0.6.6",
+        "version": "4.15.0"
+      }
+    ],
+    "lockfile_digest": null,
+    "lockfile_path": null,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.12.13",
+    "schema_version": "0.6.6"
+  },
+  "evaluation": {
+    "artifact_kind": "evaluation-summary",
+    "environment": null,
+    "findings": [],
+    "privacy_profile_digest": "c14c0f46e64c25be871235d93c6123c3a3bf3e92fa86824bbf33dbe8bc2a720d",
+    "privacy_profile_id": "agent-assure/privacy-detectors/v9",
+    "runset_digest": "e932272a88ed0d6f66508dc62b5ab77370ac732cfcc23e80c048ee7a9275ca77",
+    "runset_id": "multi-operator-candidate",
+    "schema_version": "0.6.6",
+    "state": "pass"
+  },
+  "evidence_graph_digest": "72451a4c9399cac6210003be86061eabc1a4f9446d864d58d6df799baf8d2a2a",
+  "interpretation": [
+    "Start with candidate_vs_expectations: pass means no blocking deterministic finding under the selected gate profile; fail means at least one expectation, policy, invariant, or configured gate failed.",
+    "If a comparison summary is present, fixture_equivalence_state must be pass before interpreting candidate-to-baseline changes.",
+    "Artifact digests and release-manifest digests are reproducibility anchors over local files; they are not signatures or external attestations.",
+    "Not-evaluated capabilities are explicit scope boundaries, not evidence that the capability passed.",
+    "If a usage summary is present, treat it as measured usage and declared estimated cost evidence for human review, not business impact evidence.",
+    "If control efficacy is present, interpret it as catalog-relative challenge scope; it remains separate from candidate evidence closure."
+  ],
+  "limitations": [
+    "evidence packets summarize deterministic fixture-mode results; they are not signatures, attestations, safety certifications, compliance certifications, or live model-quality evidence"
+  ],
+  "packet_id": "packet-3ae0b9f5c957f4d9",
+  "release_manifest": {
+    "artifact_kind": "release-artifact-manifest",
+    "artifacts": [
+      {
+        "artifact_kind": "release-artifact",
+        "path": "evaluation-summary.json",
+        "role": "evaluation-summary",
+        "schema_version": "0.6.6",
+        "sha256": "8a749cf16714783e3ebee2dbf9a429c635dbf9389bf1de378380b13bfed548fa"
+      },
+      {
+        "artifact_kind": "release-artifact",
+        "path": "packet/assurance-evidence-graph.json",
+        "role": "assurance-evidence-graph",
+        "schema_version": "0.6.6",
+        "sha256": "9ea9bedbad7f920b8746513d50ef6dae5ce1f0f9cfe309a879c49c7e8ae60594"
+      },
+      {
+        "artifact_kind": "release-artifact",
+        "path": "packet/dependency-inventory.json",
+        "role": "dependency-inventory",
+        "schema_version": "0.6.6",
+        "sha256": "d19a0813772b5b2fe02032be80c0eda21bd910a1ceb3268527421c8ce1af7d37"
+      },
+      {
+        "artifact_kind": "release-artifact",
+        "path": "efficacy/control-efficacy-report.json",
+        "role": "control-efficacy-report",
+        "schema_version": "0.6.6",
+        "sha256": "96290f72a38cecf0ac3e313f90eaa6c9584f9faa836fe7c7909d66902838ce70"
+      },
+      {
+        "artifact_kind": "release-artifact",
+        "path": "controls-mutation.yaml",
+        "role": "control-efficacy-onboarding-config",
+        "schema_version": "0.6.6",
+        "sha256": "57096e6cda862c840b8eaf9aeeebee52dd4110f0fb708af7a345d2612dd27c5c"
+      }
+    ],
+    "environment": {
+      "artifact_kind": "environment-info",
+      "dependency_inventory_digest": "d19a0813772b5b2fe02032be80c0eda21bd910a1ceb3268527421c8ce1af7d37",
+      "dependency_inventory_path": "packet/dependency-inventory.json",
+      "git_commit": null,
+      "git_dirty": null,
+      "installed_packages": [
+        {
+          "artifact_kind": "installed-package",
+          "name": "agent-assure",
+          "schema_version": "0.6.6",
+          "version": "0.7.0"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "annotated-doc",
+          "schema_version": "0.6.6",
+          "version": "0.0.4"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "annotated-types",
+          "schema_version": "0.6.6",
+          "version": "0.7.0"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "attrs",
+          "schema_version": "0.6.6",
+          "version": "26.1.0"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "build",
+          "schema_version": "0.6.6",
+          "version": "1.5.0"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "click",
+          "schema_version": "0.6.6",
+          "version": "8.4.2"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "colorama",
+          "schema_version": "0.6.6",
+          "version": "0.4.6"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "hatchling",
+          "schema_version": "0.6.6",
+          "version": "1.30.1"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "hypothesis",
+          "schema_version": "0.6.6",
+          "version": "6.155.7"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "iniconfig",
+          "schema_version": "0.6.6",
+          "version": "2.3.0"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "jsonschema",
+          "schema_version": "0.6.6",
+          "version": "4.26.0"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "jsonschema-specifications",
+          "schema_version": "0.6.6",
+          "version": "2025.9.1"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "markdown-it-py",
+          "schema_version": "0.6.6",
+          "version": "4.2.0"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "mdurl",
+          "schema_version": "0.6.6",
+          "version": "0.1.2"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "packaging",
+          "schema_version": "0.6.6",
+          "version": "26.2"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "pathspec",
+          "schema_version": "0.6.6",
+          "version": "1.1.1"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "pip",
+          "schema_version": "0.6.6",
+          "version": "25.0.1"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "pluggy",
+          "schema_version": "0.6.6",
+          "version": "1.6.0"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "pydantic",
+          "schema_version": "0.6.6",
+          "version": "2.13.4"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "pydantic_core",
+          "schema_version": "0.6.6",
+          "version": "2.46.4"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "Pygments",
+          "schema_version": "0.6.6",
+          "version": "2.20.0"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "pyproject_hooks",
+          "schema_version": "0.6.6",
+          "version": "1.2.0"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "pytest",
+          "schema_version": "0.6.6",
+          "version": "9.1.1"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "pytest-socket",
+          "schema_version": "0.6.6",
+          "version": "0.8.0"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "PyYAML",
+          "schema_version": "0.6.6",
+          "version": "6.0.3"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "referencing",
+          "schema_version": "0.6.6",
+          "version": "0.37.0"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "rfc8785",
+          "schema_version": "0.6.6",
+          "version": "0.1.4"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "rich",
+          "schema_version": "0.6.6",
+          "version": "14.3.4"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "rpds-py",
+          "schema_version": "0.6.6",
+          "version": "2026.5.1"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "shellingham",
+          "schema_version": "0.6.6",
+          "version": "1.5.4"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "sortedcontainers",
+          "schema_version": "0.6.6",
+          "version": "2.4.0"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "trove-classifiers",
+          "schema_version": "0.6.6",
+          "version": "2026.6.1.19"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "typer",
+          "schema_version": "0.6.6",
+          "version": "0.26.8"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "typing-inspection",
+          "schema_version": "0.6.6",
+          "version": "0.4.2"
+        },
+        {
+          "artifact_kind": "installed-package",
+          "name": "typing_extensions",
+          "schema_version": "0.6.6",
+          "version": "4.15.0"
+        }
+      ],
+      "lockfile_digest": null,
+      "lockfile_path": null,
+      "platform": "Windows-11-10.0.26300-SP0",
+      "python_version": "3.12.13",
+      "schema_version": "0.6.6"
+    },
+    "limitations": [
+      "release artifact manifests record deterministic file digests only; they are not signatures or attestations"
+    ],
+    "manifest_id": "manifest-h1095_65c5_0cb8_956f",
+    "schema_version": "0.6.6"
+  },
+  "schema_version": "0.6.6"
+}

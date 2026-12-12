@@ -21,6 +21,12 @@ from scripts.release_metadata import (  # noqa: E402
     readme_release_action_pin,
     require_latest_release,
 )
+from scripts.schema_versions import (  # noqa: E402
+    DEVELOPMENT_PACKAGE_VERSION,
+    PREVIEW_SCHEMA_DIRECTORY,
+    preview_writer_schema_version,
+    validate_preview_resources,
+)
 
 PYPROJECT = ROOT / "pyproject.toml"
 PACKAGE_INIT = ROOT / "src" / "agent_assure" / "__init__.py"
@@ -31,6 +37,7 @@ CHANGELOG = ROOT / "CHANGELOG.md"
 CITATION = ROOT / "CITATION.cff"
 README = ROOT / "README.md"
 VERSION_PATTERN = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:rc[1-9]\d*)?$")
+STABLE_VERSION_PATTERN = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 SECURITY_VERSION_ROW_PATTERN = re.compile(
     r"^\|\s*(?P<version>(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))"
     r"\s*\|\s*(?P<status>[^|\r\n]+?)\s*\|\s*$"
@@ -68,6 +75,8 @@ PACKAGE_SCHEMA_VERSION_OVERRIDES = {
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv if argv is not None else sys.argv[1:])
+    if args.local_development:
+        return check_local_development(args)
     try:
         tag = normalize_tag(args.tag or tag_from_environment())
         pyproject_version = read_pyproject_version(args.pyproject)
@@ -82,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     expected_schema_version = release_schema_version(pyproject_version)
     expected_schema_dir = args.schema_root / f"v{expected_schema_version}"
     failures: list[str] = []
-    if args.require_stable and "rc" in pyproject_version:
+    if args.require_stable and STABLE_VERSION_PATTERN.fullmatch(pyproject_version) is None:
         failures.append(
             f"production release requires a stable X.Y.Z version, got {pyproject_version!r}"
         )
@@ -132,6 +141,39 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def check_local_development(args: argparse.Namespace) -> int:
+    """Check the named local candidate only; never accept a release tag."""
+    if args.tag is not None or args.require_stable:
+        print("local-development: cannot be combined with a release-tag check", file=sys.stderr)
+        return 1
+    failures: list[str] = []
+    try:
+        pyproject_version = read_pyproject_version(args.pyproject, allow_development=True)
+        package_version = read_package_version(args.package_init, allow_development=True)
+        if pyproject_version != DEVELOPMENT_PACKAGE_VERSION or package_version != pyproject_version:
+            failures.append(
+                "local development package metadata does not match the selected version"
+            )
+        if read_schema_version(args.package_init) != "0.6.6":
+            failures.append("package SCHEMA_VERSION must preserve the legacy default writer")
+        if read_schema_version(args.schema_base) != "0.6.6":
+            failures.append("schema.base SCHEMA_VERSION must preserve the legacy default writer")
+        if not (args.schema_root / "v0.6.6").is_dir():
+            failures.append("frozen legacy schema directory missing")
+        writer_base = args.schema_base.with_name("v1_base.py")
+        if preview_writer_schema_version(writer_base) != PREVIEW_SCHEMA_DIRECTORY.removeprefix("v"):
+            failures.append("preview writer version differs from the exact local writer")
+        validate_preview_resources(args.schema_root, writer_base=writer_base)
+    except (OSError, ValueError) as exc:
+        failures.append(str(exc))
+    for failure in failures:
+        print(f"local-development: {bounded_text(failure)}", file=sys.stderr)
+    if failures:
+        return 1
+    print(f"local-development: ok ({DEVELOPMENT_PACKAGE_VERSION}); no release acceptance")
+    return 0
+
+
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Verify a release tag matches package version metadata."
@@ -140,6 +182,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         "tag",
         nargs="?",
         help="Release tag to check, for example v0.3.0. Defaults to GitHub ref env vars.",
+    )
+    parser.add_argument(
+        "--local-development",
+        action="store_true",
+        help="Check only the exact local development package/resources; accepts no release tag.",
     )
     parser.add_argument(
         "--pyproject",
@@ -241,7 +288,7 @@ def normalize_tag(tag: str) -> str:
     return normalized
 
 
-def read_pyproject_version(path: Path = PYPROJECT) -> str:
+def read_pyproject_version(path: Path = PYPROJECT, *, allow_development: bool = False) -> str:
     payload = tomllib.loads(path.read_text(encoding="utf-8"))
     project = payload.get("project")
     if not isinstance(project, dict):
@@ -249,13 +296,15 @@ def read_pyproject_version(path: Path = PYPROJECT) -> str:
     version = project.get("version")
     if not isinstance(version, str) or not version:
         raise ValueError(f"{path} is missing project.version")
-    validate_version(version, source=f"{path} project.version")
+    if not (allow_development and version == DEVELOPMENT_PACKAGE_VERSION):
+        validate_version(version, source=f"{path} project.version")
     return version
 
 
-def read_package_version(path: Path = PACKAGE_INIT) -> str:
+def read_package_version(path: Path = PACKAGE_INIT, *, allow_development: bool = False) -> str:
     version = read_string_assignment(path, "__version__")
-    validate_version(version, source=f"{path} __version__")
+    if not (allow_development and version == DEVELOPMENT_PACKAGE_VERSION):
+        validate_version(version, source=f"{path} __version__")
     return version
 
 

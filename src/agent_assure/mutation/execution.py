@@ -48,6 +48,7 @@ from agent_assure.schema.common import (
     PACKAGE_RELEASE_VERSION_PATTERN,
     ExecutionMode,
     ReasonCode,
+    require_legacy_emission_supported,
 )
 from agent_assure.schema.evaluation import Finding
 from agent_assure.schema.mutation import (
@@ -195,6 +196,7 @@ class MutationExecution:
 
 @lru_cache(maxsize=1)
 def _built_in_evaluator_binding() -> MutationEvaluatorBinding:
+    require_legacy_emission_supported(__version__, operation="_built_in_evaluator_binding")
     try:
         components = built_in_evaluator_implementation_components()
         implementation_digest = sha256_hexdigest(
@@ -305,6 +307,7 @@ def execute_mutation(
     evaluation_date: date | None = None,
 ) -> MutationExecution:
     """Apply and assess exactly one registered deterministic operator."""
+    require_legacy_emission_supported(__version__, operation="execute_mutation")
     if seed < 0 or seed > RFC8785_SAFE_INTEGER_MAX:
         raise ValueError(f"mutation seed must be between 0 and {RFC8785_SAFE_INTEGER_MAX}")
     input_source = deepcopy(dict(source_payload))
@@ -1239,6 +1242,7 @@ def build_evidence_descriptor(
     suite_digest: str,
     generated_at: str,
 ) -> AssuranceEvidenceDescriptor:
+    require_legacy_emission_supported(__version__, operation="build_evidence_descriptor")
     result_payload = cast(
         dict[str, object],
         result.model_dump(mode="json", warnings="error"),

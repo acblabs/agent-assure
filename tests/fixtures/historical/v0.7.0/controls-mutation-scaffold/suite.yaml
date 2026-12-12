@@ -1,0 +1,12 @@
+suite_id: controls-mutation-quickstart
+suite_version: "1.0.0"
+defaults:
+  execution_mode: fixture
+  runner_id: controls-mutation.quickstart
+  fixture_roots: []
+cases:
+  - case_id: material-evidence-case
+    title: Synthetic material evidence linkage
+    expectation:
+      material_claim_ids:
+        - material-claim
