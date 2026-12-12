@@ -53,6 +53,11 @@ def test_ci_historical_replay_is_an_explicit_separate_noncoverage_oracle() -> No
         historical_selectors.extend(selectors)
     assert len(historical_selectors) == len(set(historical_selectors))
     reviewed_job = jobs["historical-reviewed-lane-replay"]
+    assert reviewed_job["runs-on"] == "windows-2025"
+    assert (
+        "tests/unit/test_controls_mutation_onboarding.py::"
+        "test_scaffold_rejects_explicit_network_path_without_access"
+    ) in replay.s3e3_test_lanes.load_manifest(replay.ROOT).nodeids
     assert reviewed_job["steps"][0]["with"] == {
         "fetch-depth": 0,
         "persist-credentials": False,
@@ -62,6 +67,9 @@ def test_ci_historical_replay_is_an_explicit_separate_noncoverage_oracle() -> No
     args = shlex.split(commands[0])
     assert args[:2] == ["python", "scripts/replay_s3e3_historical_contracts.py"]
     assert "--reviewed-lane" in args
+    assert args[args.index("--scratch") + 1] == (
+        "${{ runner.temp }}/s3e3-reviewed-${{ github.run_id }}-${{ github.run_attempt }}"
+    )
     assert "--test-path" not in args
     assert all("continue-on-error" not in step for step in reviewed_job["steps"])
     assert not any("upload-artifact" in step.get("uses", "") for step in reviewed_job["steps"])

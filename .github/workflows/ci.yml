@@ -384,7 +384,8 @@ jobs:
           --test-path tests/unit/docs/test_evidence_carrying_releases.py
   historical-reviewed-lane-replay:
     name: exact transferred historical contracts / 0.7.0
-    runs-on: ubuntu-24.04
+    # The exact inventory includes a Windows-only UNC refusal. A skip is a failure.
+    runs-on: windows-2025
     timeout-minutes: 45
     steps:
       # actions/checkout@v7
@@ -399,7 +400,7 @@ jobs:
       - name: Replay every exact historical-only case transferred by the development lane
         run: >-
           python scripts/replay_s3e3_historical_contracts.py
-          --scratch "$RUNNER_TEMP/s3e3-reviewed-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          --scratch "${{ runner.temp }}/s3e3-reviewed-${{ github.run_id }}-${{ github.run_attempt }}"
           --allow-index
           --reviewed-lane
   coverage-shards:

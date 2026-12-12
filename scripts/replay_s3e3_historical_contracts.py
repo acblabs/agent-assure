@@ -546,6 +546,7 @@ def replay(args: argparse.Namespace, scratch: Path, evidence: dict[str, Any]) ->
     for index, group in enumerate(groups):
         suffix = f"-{index}" if lane is not None else ""
         junit = scratch / f"historical-results{suffix}.xml"
+        print(f"Historical group {index + 1}/{len(groups)}: {len(group)} selectors", flush=True)
         code, _ = step(
             [
                 str(python),
@@ -570,6 +571,7 @@ def replay(args: argparse.Namespace, scratch: Path, evidence: dict[str, Any]) ->
             expected_counts={selector: expected_counts[selector] for selector in group},
         )
         aggregate.update(counts)
+        print(f"Historical group {index + 1}: exit {code}, outcomes {dict(counts)}", flush=True)
         group_evidence.append(
             {
                 "selectors": group,
