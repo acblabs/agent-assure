@@ -153,7 +153,15 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install --require-hashes -r requirements-min.lock
-      - run: python -m pip install --no-deps --no-build-isolation .
+      - name: Install the built wheel with the minimum dependencies
+        run: |
+          set -euo pipefail
+          wheel_dir="$(mktemp -d "$RUNNER_TEMP/wheels.XXXXXXXX")"
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir "$wheel_dir" .
+          wheels=("$wheel_dir"/agent_assure-*.whl)
+          test "${#wheels[@]}" -eq 1
+          test -f "${wheels[0]}"
+          python -m pip install --no-deps "${wheels[0]}"
       - name: Verify installed direct dependencies equal their declared floors
         run: >-
           python scripts/check_dependency_lock_freshness.py
@@ -555,7 +563,37 @@ jobs:
           tests/unit/runner/test_subprocess_harness.py::test_external_script_timeout_terminates_descendant_process_tree
           tests/unit/runner/test_subprocess_harness.py::test_post_spawn_validation_failure_terminates_and_reaps_suspended_process
           tests/unit/runner/test_subprocess_harness.py::test_windows_external_script_success_kills_descendant_when_job_closes
-          tests/integration/test_evidence_sensitivity_cli.py::test_responsive_subject_emits_a_verdict_bearing_pass_and_renderings
+      - name: Require the development package to refuse legacy sensitivity emission
+        run: >-
+          python -m pytest -q -p no:cacheprovider --fail-on-skip
+          --basetemp "${{ runner.temp }}/pytest-windows-emission-boundary"
+          tests/unit/test_s3e3_development_emission_contract.py::test_unavailable_sensitivity_and_pilot_producers_do_not_read_or_create_paths
+      - name: Check out the release that owns the Windows emission contract
+        # actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3b060f4da94f4d0d80e7ae507580fce82ef9bf96
+          path: release-070
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify responsive sensitivity emission with the original Windows producer
+        working-directory: release-070
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $commit = '3b060f4da94f4d0d80e7ae507580fce82ef9bf96'
+          if ((git rev-parse --verify HEAD) -ne $commit -or
+              (git rev-parse --verify 'refs/tags/v0.7.0^{commit}') -ne $commit -or
+              (git rev-parse --verify 'refs/tags/v0.7.0^{tag}') -ne 'ea4b50bd461efd817b7dc2fa5591d06ed9599a6e') {
+            throw 'Unexpected release identity'
+          }
+          $venv = Join-Path $env:RUNNER_TEMP 'release-070-venv'
+          python -m venv $venv
+          $python = Join-Path $venv 'Scripts/python.exe'
+          & $python -m pip install --require-hashes -r requirements.lock
+          & $python -m pip install --no-deps --no-build-isolation -e .
+          & $python -I -c 'from pathlib import Path; import agent_assure as a; assert a.__version__ == "0.7.0" and Path(a.__file__).resolve() == (Path.cwd() / "src/agent_assure/__init__.py").resolve()'
+          & $python -m pytest -q -p no:cacheprovider --fail-on-skip --basetemp "$env:RUNNER_TEMP/pytest-windows-release" tests/integration/test_evidence_sensitivity_cli.py::test_responsive_subject_emits_a_verdict_bearing_pass_and_renderings
   schema-immutability:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -665,7 +703,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --require-hashes -r requirements.lock
-      - run: python -m pip install --no-deps --no-build-isolation .
+      - name: Install the built wheel for schema contract checks
+        run: |
+          set -euo pipefail
+          wheel_dir="$(mktemp -d "$RUNNER_TEMP/wheels.XXXXXXXX")"
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir "$wheel_dir" .
+          wheels=("$wheel_dir"/agent_assure-*.whl)
+          test "${#wheels[@]}" -eq 1
+          test -f "${wheels[0]}"
+          python -m pip install --no-deps "${wheels[0]}"
       - run: python -m pip check
       - name: Source job schema-contracts
         run: test "$GITHUB_JOB" = schema-contracts
