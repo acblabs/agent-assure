@@ -25,6 +25,8 @@ from agent_assure.onboarding.path_safety import (
 from agent_assure.schema.base import PersistedArtifact
 from agent_assure.schema.campaign import CORE_MUTATION_CATALOG_ID
 from agent_assure.schema.common import (
+    LEGACY_DEVELOPMENT_CONSUMER_RELEASE,
+    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
     MACHINE_IDENTIFIER_SCHEMA_VERSION,
     PACKAGE_RELEASE_VERSION_PATTERN,
     MachineIdentifier,
@@ -65,6 +67,13 @@ _WINDOWS_RESERVED_PATH_COMPONENTS = frozenset(
         *(f"LPT{index}" for index in range(1, 10)),
     }
 )
+
+
+def efficacy_consumer_config_package_version(installed_version: str) -> str:
+    """Identify the supported producer of a release-versioned efficacy config."""
+    if installed_version == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        return LEGACY_DEVELOPMENT_CONSUMER_RELEASE
+    return installed_version
 
 
 class ScaffoldConflictError(ValueError):

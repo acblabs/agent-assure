@@ -21,7 +21,7 @@ from agent_assure.io_limits import (
     read_file_bounded,
 )
 from agent_assure.mutation.campaign import MutationCampaignExecution
-from agent_assure.mutation.execution import build_evidence_descriptor
+from agent_assure.mutation.execution import evidence_descriptor_matches_result
 from agent_assure.reporting import mutation as _mutation_reporting
 from agent_assure.reporting.mutation_namespace import (
     CAMPAIGN_OPERATOR_FILENAME_INDEX_LIMIT,
@@ -245,6 +245,9 @@ def write_mutation_campaign_artifacts(
     guarded_inputs = tuple(source_inputs)
     if guarded_inputs:
         ensure_inputs_do_not_alias_mutation_campaign_output(guarded_inputs, out_dir)
+    _mutation_reporting._require_generation_writer_support(
+        out_dir, namespace="campaign", operation="write_mutation_campaign_artifacts"
+    )
     ensure_unlinked_directory(out_dir)
     # Recheck after directory creation; the lock-scoped and post-staging checks
     # below cover the remaining publication race boundaries.
@@ -465,6 +468,8 @@ def _validate_mutation_campaign_artifact_generation_unlocked(
             result,
             descriptor,
             suite_digest=campaign.suite_digest,
+            generated_at=descriptor.validity.generated_at,
+            campaign_producer_version=campaign.producer_version,
         )
 
         persisted_mutated_path: Path | None = None
@@ -529,6 +534,7 @@ def _validate_execution_coherence(execution: MutationCampaignExecution) -> None:
             operator_execution.evidence_descriptor,
             suite_digest=operator_execution.suite_digest,
             generated_at=operator_execution.generated_at,
+            campaign_producer_version=campaign.producer_version,
         )
         payload_present = operator_execution.mutated_payload is not None
         digest_present = operator_execution.result.mutated_digest is not None
@@ -578,18 +584,20 @@ def _validate_result_descriptor_coherence(
     descriptor: AssuranceEvidenceDescriptor,
     *,
     suite_digest: str,
-    generated_at: str | None = None,
+    generated_at: str,
+    campaign_producer_version: str,
 ) -> None:
     if not any(dependency.digest == result.result_digest for dependency in descriptor.dependencies):
         raise ValueError("campaign evidence descriptor does not depend on its result")
     if descriptor.subject.digest != result.source_digest:
         raise ValueError("campaign evidence descriptor is bound to another source")
-    expected = build_evidence_descriptor(
+    if not evidence_descriptor_matches_result(
         result,
+        descriptor,
         suite_digest=suite_digest,
-        generated_at=generated_at or descriptor.validity.generated_at,
-    )
-    if descriptor != expected:
+        generated_at=generated_at,
+        campaign_producer_version=campaign_producer_version,
+    ):
         raise ValueError(
             "campaign evidence descriptor does not match its mutation result projection"
         )

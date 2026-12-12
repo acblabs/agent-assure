@@ -33,6 +33,7 @@ from agent_assure.onboarding.controls_mutation import (
     DEFAULT_SCAFFOLD_DIRECTORY,
     confined_config_input_directory,
     confined_config_input_file,
+    efficacy_consumer_config_package_version,
     load_controls_mutation_config,
     load_controls_mutation_input_binding,
     read_confined_config_input_file,
@@ -64,7 +65,7 @@ from agent_assure.schema.campaign import (
     MutationApplicability,
     MutationCampaignMode,
 )
-from agent_assure.schema.common import GateState
+from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE, GateState
 from agent_assure.schema.controls import ControlFramework
 from agent_assure.schema.mutation import RFC8785_SAFE_INTEGER_MAX, MutationResultState
 from agent_assure.schema.suite import CompiledSuite
@@ -200,7 +201,7 @@ def efficacy(
             root=config_root,
         )
         report_dir = out or (config_root / "control-efficacy")
-        if onboarding.package_version != __version__:
+        if onboarding.package_version != efficacy_consumer_config_package_version(__version__):
             raise ValueError(
                 "controls-mutation package_version does not match the installed package"
             )
@@ -247,6 +248,11 @@ def efficacy(
                 AssuranceMutationCampaign,
                 kind="assurance-mutation-campaign",
             )
+        if (
+            __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE
+            and campaign_artifact.producer_version != onboarding.package_version
+        ):
+            raise ValueError("campaign producer version does not match the configuration")
         if campaign_artifact.catalog_id != onboarding.catalog_id:
             raise ValueError("campaign catalog identity does not match configuration")
         if campaign_artifact.selected_operator_order != onboarding.operator_ids:

@@ -5,12 +5,13 @@ import json
 import os
 from datetime import date
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 import pytest
 from jsonschema import Draft202012Validator
 from typer.testing import CliRunner, Result
 
+from agent_assure import __version__
 from agent_assure.artifact_io import file_sha256
 from agent_assure.authoring.compiler import compile_suite
 from agent_assure.cli import controls_cmd, packet_cmd
@@ -19,14 +20,21 @@ from agent_assure.fixtures.loader import compiled_suite_digest
 from agent_assure.io_limits import load_json_bounded
 from agent_assure.mutation.campaign import execute_mutation_campaign
 from agent_assure.onboarding import path_safety as onboarding_path_safety
-from agent_assure.onboarding.controls_mutation import scaffold_controls_mutation
+from agent_assure.onboarding.controls_mutation import (
+    load_controls_mutation_config,
+    scaffold_controls_mutation,
+)
 from agent_assure.policies.base import GateProfile
 from agent_assure.privacy.detectors import PRIVACY_PROFILE_DIGEST, PRIVACY_PROFILE_ID
 from agent_assure.reporting.campaign import write_mutation_campaign_artifacts
 from agent_assure.schema.base import SCHEMA_VERSION
-from agent_assure.schema.common import GateState, Severity
+from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE, GateState, Severity
 from agent_assure.schema.evaluation import EvaluationSummary
 from agent_assure.schema.validation import validate_artifact
+from tests.historical_efficacy_generation_support import (
+    EfficacyGeneration,
+    write_historical_efficacy_generation,
+)
 from tests.historical_scaffold_support import write_scaffold_consumer_fixture
 
 RUNNER = CliRunner()
@@ -130,7 +138,7 @@ def test_controls_efficacy_public_cli_and_ci_block_a_required_survivor(
     tmp_path: Path,
 ) -> None:
     workflow = tmp_path / "weakened-workflow"
-    scaffold_controls_mutation(workflow)
+    write_scaffold_consumer_fixture(workflow)
     _write_weakened_campaign(workflow)
     report_dir = workflow / "efficacy"
 
@@ -163,10 +171,15 @@ def test_controls_efficacy_public_cli_and_ci_block_a_required_survivor(
         ],
         terminal_width=32,
     )
-    assert ci_gate.exit_code == 1, ci_gate.output
-    assert "ci gate fail: control-efficacy-report" in ci_gate.output
-    assert "gate_state=fail" in ci_gate.output
-    assert report["report_digest"] in ci_gate.output
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        assert ci_gate.exit_code == 2, ci_gate.output
+        normalized_output = " ".join(ci_gate.output.replace("\u2502", " ").split())
+        assert "verifier policy package version does not match" in normalized_output
+    else:
+        assert ci_gate.exit_code == 1, ci_gate.output
+        assert "ci gate fail: control-efficacy-report" in ci_gate.output
+        assert "gate_state=fail" in ci_gate.output
+        assert report["report_digest"] in ci_gate.output
 
     structural_gate = RUNNER.invoke(
         app,
@@ -180,12 +193,19 @@ def test_controls_efficacy_public_cli_and_ci_block_a_required_survivor(
             "json",
         ],
     )
-    assert structural_gate.exit_code == 1, structural_gate.output
     structural_decision = json.loads(structural_gate.output)
-    assert structural_decision["outcome"] == "fail"
-    assert structural_decision["exit_code"] == 1
-    assert structural_decision["reason_code"] == "REQUIRED_OPERATOR_SURVIVED"
-    assert structural_decision["efficacy_evidence"] == "present"
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        assert structural_gate.exit_code == 2, structural_gate.output
+        assert structural_decision["outcome"] == "invalid"
+        assert structural_decision["exit_code"] == 2
+        assert "verifier policy package version does not match" in structural_decision["message"]
+        assert structural_decision["efficacy_evidence"] == "not_applicable"
+    else:
+        assert structural_gate.exit_code == 1, structural_gate.output
+        assert structural_decision["outcome"] == "fail"
+        assert structural_decision["exit_code"] == 1
+        assert structural_decision["reason_code"] == "REQUIRED_OPERATOR_SURVIVED"
+        assert structural_decision["efficacy_evidence"] == "present"
     assert structural_decision["efficacy_verification"] == "strict"
     assert structural_decision["efficacy_required"] is True
 
@@ -219,7 +239,7 @@ def test_packet_cli_binds_config_profile_and_ci_rejects_a_forged_embedded_pass(
     tmp_path: Path,
 ) -> None:
     workflow = tmp_path / "packet-workflow"
-    scaffold_controls_mutation(workflow)
+    write_scaffold_consumer_fixture(workflow)
     _write_weakened_campaign(workflow)
     report_dir = workflow / "efficacy"
     efficacy = _invoke_efficacy(workflow, report_dir)
@@ -283,25 +303,23 @@ def test_packet_cli_binds_config_profile_and_ci_rejects_a_forged_embedded_pass(
             str(workflow),
         ],
     )
-    assert original_gate.exit_code == 1, original_gate.output
-    assert "gate_state=fail" in original_gate.output
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        assert original_gate.exit_code == 2, original_gate.output
+        normalized_output = " ".join(original_gate.output.replace("\u2502", " ").split())
+        assert "verifier policy package version does not match" in normalized_output
+    else:
+        assert original_gate.exit_code == 1, original_gate.output
+        assert "gate_state=fail" in original_gate.output
 
     forged = json.loads(json.dumps(packet))
     forged["control_efficacy_gate"]["state"] = "pass"
     forged["control_efficacy_gate"]["findings"] = []
     forged_path = workflow / "forged-pass-packet.json"
     _write_json(forged_path, cast(dict[str, object], forged))
-    forged_gate = RUNNER.invoke(
-        app,
-        [
-            "ci",
-            "gate",
-            str(forged_path),
-            "--efficacy-policy",
-            str(config_path),
-        ],
-        terminal_width=240,
-    )
+    forged_args = ["ci", "gate", str(forged_path)]
+    if __version__ != LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        forged_args.extend(("--efficacy-policy", str(config_path)))
+    forged_gate = RUNNER.invoke(app, forged_args, terminal_width=240)
 
     assert forged_gate.exit_code == 2, forged_gate.output
     assert "model validation" in forged_gate.output
@@ -334,7 +352,7 @@ def test_packet_cli_hashes_and_manifests_the_exact_efficacy_snapshots(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     workflow = tmp_path / "snapshot-workflow"
-    scaffold_controls_mutation(workflow)
+    write_scaffold_consumer_fixture(workflow)
     _write_weakened_campaign(workflow)
     report_dir = workflow / "efficacy"
     efficacy = _invoke_efficacy(workflow, report_dir)
@@ -420,7 +438,7 @@ def test_packet_cli_does_not_rebind_captured_report_path_after_symlink_swap(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     workflow = tmp_path / "snapshot-path-workflow"
-    scaffold_controls_mutation(workflow)
+    write_scaffold_consumer_fixture(workflow)
     _write_weakened_campaign(workflow)
     report_dir = workflow / "efficacy"
     efficacy = _invoke_efficacy(workflow, report_dir)
@@ -491,7 +509,7 @@ def test_packet_cli_never_resolves_efficacy_path_after_snapshot(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     workflow = tmp_path / "snapshot-resolve-workflow"
-    scaffold_controls_mutation(workflow)
+    write_scaffold_consumer_fixture(workflow)
     _write_weakened_campaign(workflow)
     report_dir = workflow / "efficacy"
     efficacy = _invoke_efficacy(workflow, report_dir)
@@ -565,8 +583,8 @@ def test_packet_cli_rejects_config_with_stale_threat_manifest_before_outputs(
     tmp_path: Path,
 ) -> None:
     workflow = tmp_path / "stale-manifest-workflow"
-    scaffold_controls_mutation(workflow)
-    _run_mutation(workflow)
+    write_scaffold_consumer_fixture(workflow)
+    _write_consumer_campaign(workflow)
     report_dir = workflow / "efficacy"
     efficacy = _invoke_efficacy(workflow, report_dir)
     assert efficacy.exit_code == 0, efficacy.output
@@ -612,12 +630,57 @@ def test_packet_cli_rejects_config_with_stale_threat_manifest_before_outputs(
     assert not packet_path.parent.exists()
 
 
+def test_efficacy_consumers_reject_another_configuration_release(tmp_path: Path) -> None:
+    workflow = tmp_path / "efficacy-config-version"
+    write_scaffold_consumer_fixture(workflow)
+    _write_consumer_campaign(workflow)
+    report_out = workflow / "efficacy"
+    report = _invoke_efficacy(workflow, report_out)
+    assert report.exit_code == 0, report.output
+
+    report_path = report_out / "control-efficacy-report.json"
+    evaluation = workflow / "evaluation-summary.json"
+    _write_json(
+        evaluation,
+        EvaluationSummary(
+            runset_id="config-version-candidate",
+            runset_digest=_control_efficacy_source_digest(report_path),
+            privacy_profile_id=PRIVACY_PROFILE_ID,
+            privacy_profile_digest=PRIVACY_PROFILE_DIGEST,
+            state=GateState.pass_,
+        ).model_dump(mode="json"),
+    )
+    config = workflow / "controls-mutation.yaml"
+    version = load_controls_mutation_config(config).package_version
+    config.write_text(
+        config.read_text(encoding="utf-8").replace(
+            f'package_version: "{version}"', 'package_version: "999.0.0"'
+        ),
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    rejected_report_out = workflow / "unsupported-config-efficacy"
+    rejected_report = _invoke_efficacy(workflow, rejected_report_out)
+    assert rejected_report.exit_code == 2, rejected_report.output
+    assert "package_version does not match" in rejected_report.output
+    assert not rejected_report_out.exists()
+
+    packet_path = workflow / "packet" / "evidence-packet.json"
+    rejected_packet = _invoke_packet_build(evaluation, report_path, config, packet_path)
+    assert rejected_packet.exit_code == 2, rejected_packet.output
+    assert "configuration package version does not match" in " ".join(
+        rejected_packet.output.split()
+    )
+    assert not packet_path.parent.exists()
+
+
 def test_packet_cli_rejects_hard_linked_control_efficacy_report(
     tmp_path: Path,
 ) -> None:
     workflow = tmp_path / "hard-linked-report-workflow"
-    scaffold_controls_mutation(workflow)
-    _run_mutation(workflow)
+    write_scaffold_consumer_fixture(workflow)
+    _write_consumer_campaign(workflow)
     report_dir = workflow / "efficacy"
     efficacy = _invoke_efficacy(workflow, report_dir)
     assert efficacy.exit_code == 0, efficacy.output
@@ -801,25 +864,8 @@ def test_controls_efficacy_rejects_config_and_manifest_output_aliases(
     tmp_path: Path,
 ) -> None:
     workflow = tmp_path / "efficacy-alias-workflow"
-    scaffold_controls_mutation(workflow)
-    mutation = RUNNER.invoke(
-        app,
-        [
-            "controls",
-            "mutate",
-            "--suite",
-            str(workflow / "suite.yaml"),
-            "--runset",
-            str(workflow / "runset.json"),
-            "--catalog",
-            "core/v1",
-            "--operator",
-            OPERATOR_ID,
-            "--out",
-            str(workflow / "mutation-results"),
-        ],
-    )
-    assert mutation.exit_code == 0, mutation.output
+    write_scaffold_consumer_fixture(workflow)
+    _write_consumer_campaign(workflow)
 
     config_alias = workflow / "control-efficacy-report.json"
     config_alias.write_bytes((workflow / "controls-mutation.yaml").read_bytes())
@@ -882,9 +928,9 @@ def test_controls_efficacy_confines_explicit_campaign_unless_opted_out(
 ) -> None:
     configured = tmp_path / "configured"
     external = tmp_path / "external"
-    scaffold_controls_mutation(configured)
-    scaffold_controls_mutation(external)
-    _run_mutation(external)
+    write_scaffold_consumer_fixture(configured)
+    write_scaffold_consumer_fixture(external)
+    _write_consumer_campaign(external)
     confined_out = configured / "confined-efficacy"
 
     confined = RUNNER.invoke(
@@ -930,12 +976,12 @@ def test_controls_efficacy_confines_explicit_campaign_unless_opted_out(
 @pytest.mark.parametrize("mismatch", ("source", "suite"))
 def test_controls_efficacy_rejects_cross_context_campaign_substitution(
     tmp_path: Path,
-    mismatch: str,
+    mismatch: Literal["source", "suite"],
 ) -> None:
     configured = tmp_path / "configured"
     substituted = tmp_path / "substituted"
-    scaffold_controls_mutation(configured)
-    scaffold_controls_mutation(substituted)
+    write_scaffold_consumer_fixture(configured)
+    write_scaffold_consumer_fixture(substituted)
     runset_path = substituted / "runset.json"
     runset = _json(runset_path)
     if mismatch == "source":
@@ -954,7 +1000,7 @@ def test_controls_efficacy_rejects_cross_context_campaign_substitution(
         runset["suite_id"] = suite.suite_id
         runset["suite_digest"] = compiled_suite_digest(suite)
     _write_json(runset_path, cast(dict[str, object], runset))
-    _run_mutation(substituted)
+    _write_consumer_campaign(substituted, mismatch)
     report_dir = configured / "efficacy"
 
     result = RUNNER.invoke(
@@ -986,8 +1032,8 @@ def test_controls_efficacy_protects_configured_suite_and_runset_from_output_alia
     aliased_input: str,
 ) -> None:
     workflow = tmp_path / f"{aliased_input}-alias-workflow"
-    scaffold_controls_mutation(workflow)
-    _run_mutation(workflow)
+    write_scaffold_consumer_fixture(workflow)
+    _write_consumer_campaign(workflow)
     alias_dir = workflow / f"{aliased_input}-alias"
     alias_dir.mkdir()
     alias = alias_dir / "control-efficacy-report.json"
@@ -1021,8 +1067,8 @@ def test_controls_efficacy_rejects_hard_linked_configured_manifest(
     tmp_path: Path,
 ) -> None:
     workflow = tmp_path / "hard-linked-manifest"
-    scaffold_controls_mutation(workflow)
-    _run_mutation(workflow)
+    write_scaffold_consumer_fixture(workflow)
+    _write_consumer_campaign(workflow)
     manifest = workflow / "threat-applicability.yaml"
     peer = workflow / "manifest-peer.yaml"
     manifest.replace(peer)
@@ -1056,8 +1102,8 @@ def test_controls_efficacy_rechecks_manifest_link_policy_at_read(
     probe.unlink()
 
     workflow = tmp_path / "manifest-swap-at-read"
-    scaffold_controls_mutation(workflow)
-    _run_mutation(workflow)
+    write_scaffold_consumer_fixture(workflow)
+    _write_consumer_campaign(workflow)
     manifest = workflow / "threat-applicability.yaml"
     peer = workflow / "manifest-peer.yaml"
     real_binding_loader = controls_cmd.load_controls_mutation_input_binding
@@ -1117,8 +1163,8 @@ def test_controls_efficacy_rejects_linked_configuration_parent(
     tmp_path: Path,
 ) -> None:
     workflow = tmp_path / "linked-parent-workflow"
-    scaffold_controls_mutation(workflow)
-    _run_mutation(workflow)
+    write_scaffold_consumer_fixture(workflow)
+    _write_consumer_campaign(workflow)
     linked_workflow = tmp_path / "linked-workflow"
     try:
         linked_workflow.symlink_to(workflow, target_is_directory=True)
@@ -1164,6 +1210,16 @@ def _invoke_efficacy(
         ],
         terminal_width=terminal_width,
     )
+
+
+def _write_consumer_campaign(
+    workflow: Path,
+    selection: EfficacyGeneration = "caught",
+) -> None:
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        write_historical_efficacy_generation(selection, workflow / "mutation-results")
+    else:
+        _run_mutation(workflow)
 
 
 def _run_mutation(workflow: Path) -> None:
@@ -1212,6 +1268,9 @@ def _invoke_packet_build(
 
 
 def _write_weakened_campaign(workflow: Path) -> None:
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        _write_consumer_campaign(workflow, "survived")
+        return
     suite = compile_suite(workflow / "suite.yaml")
     source_payload = load_json_bounded(
         workflow / "runset.json",

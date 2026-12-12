@@ -1,8 +1,7 @@
 """Test-only readback of exact, genuine v0.7.0 synthetic generation inputs.
 
-These retained positive inputs are not current release artifacts and do not
-provide a legacy producer or campaign-generation reader on the development lane.
 Each caller uses a newly owned test directory or an independent typed snapshot.
+The archived artifacts retain their original producer identity.
 """
 
 from __future__ import annotations
@@ -15,6 +14,7 @@ from agent_assure import __version__
 from agent_assure.canonical.digests import sha256_hexdigest
 from agent_assure.fixtures.loader import compiled_suite_digest
 from agent_assure.io_limits import load_json_bytes_bounded, read_file_bounded_at
+from agent_assure.mutation.campaign import MutationCampaignExecution
 from agent_assure.mutation.execution import MutationExecution, validated_runset_projection
 from agent_assure.schema.campaign import AssuranceMutationCampaign, AssuranceMutationCatalog
 from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE
@@ -171,45 +171,61 @@ def load_historical_mutation_execution(
     return _single_execution(_archive_members(), label, suite, source_payload)
 
 
+def _campaign_execution(
+    members: dict[str, bytes], suite: CompiledSuite, source_payload: dict[str, object]
+) -> MutationCampaignExecution:
+    label = "campaign-seed17"
+    execution = _single_execution(members, "seed17", suite, source_payload)
+    catalog = validate_loaded_artifact_model(
+        _object(members, label, "assurance-mutation-catalog.json"),
+        AssuranceMutationCatalog,
+        kind="assurance-mutation-catalog",
+    )
+    campaign = validate_loaded_artifact_model(
+        _object(members, label, "assurance-mutation-campaign.json"),
+        AssuranceMutationCampaign,
+        kind="assurance-mutation-campaign",
+    )
+    _require(
+        campaign.producer_version == "0.7.0"
+        and campaign.campaign_seed == 17
+        and campaign.catalog_digest == catalog.catalog_digest
+        and campaign.source_digest == execution.result.source_digest
+        and campaign.suite_digest == execution.suite_digest
+        and campaign.selected_operator_order == campaign.executed_operator_order == (_OPERATOR,)
+        and not campaign.pending_operator_order
+        and len(campaign.operator_results) == 1
+        and campaign.operator_results[0].result == execution.result
+        and members[f"{label}/operator-000-evidence-descriptor.json"]
+        == members["seed17/assurance-evidence-descriptor.json"]
+        and members[f"{label}/operator-000-mutation-result.json"]
+        == members["seed17/assurance-mutation-result.json"]
+        and members[f"{label}/operator-000-mutated-runset.json"]
+        == members["seed17/mutated-runset.json"],
+        "historical campaign source and typed member identities differ",
+    )
+    return MutationCampaignExecution(
+        catalog=catalog, campaign=campaign, operator_executions=(execution,)
+    )
+
+
+def load_historical_mutation_campaign(
+    suite: CompiledSuite, source_payload: dict[str, object]
+) -> MutationCampaignExecution:
+    """Read the original campaign and its bound execution as a typed snapshot."""
+    return _campaign_execution(_archive_members(), suite, source_payload)
+
+
 def write_historical_mutation_generation(
     label: Generation, directory: Path, suite: CompiledSuite, source_payload: dict[str, object]
 ) -> None:
     """Copy only verified original members into a newly owned test directory."""
     members = _archive_members()
-    execution = _single_execution(
-        members, "seed1" if label == "seed1" else "seed17", suite, source_payload
-    )
     if label == "campaign-seed17":
-        catalog = validate_loaded_artifact_model(
-            _object(members, label, "assurance-mutation-catalog.json"),
-            AssuranceMutationCatalog,
-            kind="assurance-mutation-catalog",
-        )
-        campaign = validate_loaded_artifact_model(
-            _object(members, label, "assurance-mutation-campaign.json"),
-            AssuranceMutationCampaign,
-            kind="assurance-mutation-campaign",
-        )
-        _require(
-            campaign.producer_version == "0.7.0"
-            and campaign.campaign_seed == 17
-            and campaign.catalog_digest == catalog.catalog_digest
-            and campaign.source_digest == execution.result.source_digest
-            and campaign.suite_digest == execution.suite_digest
-            and campaign.selected_operator_order == campaign.executed_operator_order == (_OPERATOR,)
-            and not campaign.pending_operator_order
-            and len(campaign.operator_results) == 1
-            and campaign.operator_results[0].result == execution.result
-            and members[f"{label}/operator-000-evidence-descriptor.json"]
-            == members["seed17/assurance-evidence-descriptor.json"]
-            and members[f"{label}/operator-000-mutation-result.json"]
-            == members["seed17/assurance-mutation-result.json"]
-            and members[f"{label}/operator-000-mutated-runset.json"]
-            == members["seed17/mutated-runset.json"],
-            "historical campaign source and typed member identities differ",
-        )
+        _campaign_execution(members, suite, source_payload)
         names = _CAMPAIGN_FILES
     else:
+        _single_execution(members, label, suite, source_payload)
         names = _SINGLE_FILES
     directory.mkdir(exist_ok=False)
     for name in names:

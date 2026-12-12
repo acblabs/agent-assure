@@ -552,9 +552,11 @@ def test_retained_trust_seeds_are_nonauthorizing(
     assert six.signature_claim_tenant_matches_declaration is True
     assert not one.signed_subject_binding_established
     assert not six.signed_subject_binding_established
-    with pytest.raises(ValueError, match="init=False"):
+    with pytest.raises((TypeError, ValueError), match="field eligible is declared with init=False"):
         replace(six, eligible=True)  # type: ignore[arg-type]
-    with pytest.raises(ValueError, match="init=False"):
+    with pytest.raises(
+        (TypeError, ValueError), match="field authority_established is declared with init=False"
+    ):
         replace(verified, authority_established=True)  # type: ignore[arg-type]
     assert two.declared.service_name == "independent-observer"
     assert all(v.authorization_effect == "none" for v in (one, two, three, four, five, six))

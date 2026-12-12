@@ -42,6 +42,15 @@ MAX_ARCHIVE_MEMBERS = 10_000
 MAX_LOG_BYTES = 16 * 1024 * 1024
 MAX_WHEEL_BYTES = 32 * 1024 * 1024
 
+# The full release demos pass on the tag's Ubuntu integration runner. Replay
+# them there, while Windows checks the exact inventory containing the UNC case.
+UBUNTU_REVIEWED_CASES = (
+    "tests/integration/test_demo_assure_the_assurance.py::"
+    "test_assure_demo_blocks_parent_network_and_invalidates_stale_success",
+    "tests/integration/test_demo_assure_the_assurance.py::"
+    "test_assure_the_assurance_demo_is_offline_portable_and_rejects_substitution",
+)
+
 # Full files here are synthetic, local contract tests from the pinned tree.
 # The headroom check is admitted only as its exact function, not the pilot flow.
 SELECTOR_COUNTS = {
@@ -59,6 +68,11 @@ SELECTOR_COUNTS = {
     "tests/unit/docs/test_evidence_carrying_releases.py": 1,
     "tests/integration/test_external_pilot_kit.py::"
     "test_built_wheel_retains_bounded_structural_scan_headroom": 1,
+    "tests/integration/test_control_efficacy_cli.py::"
+    "test_controls_efficacy_public_cli_and_ci_block_a_required_survivor": 1,
+    "tests/integration/test_control_efficacy_cli.py::"
+    "test_packet_cli_binds_config_profile_and_ci_rejects_a_forged_embedded_pass": 1,
+    **dict.fromkeys(UBUNTU_REVIEWED_CASES, 1),
 }
 DEFAULT_SELECTORS = tuple(SELECTOR_COUNTS)[:4]
 
@@ -400,12 +414,17 @@ def junit_counts(
 
 def replay(args: argparse.Namespace, scratch: Path, evidence: dict[str, Any]) -> None:
     lane = None
-    if args.reviewed_lane:
+    if args.reviewed_lane or set(args.test_path).intersection(UBUNTU_REVIEWED_CASES):
         lane = s3e3_test_lanes.load_manifest(ROOT)
         lane.verify_source(ROOT)
-        selectors = list(lane.nodeids)
-        expected_counts = dict.fromkeys(selectors, 1)
+        require(
+            set(UBUNTU_REVIEWED_CASES) <= set(lane.nodeids),
+            "reviewed Ubuntu demo cases missing from the transfer inventory",
+        )
         evidence["lane_manifest_sha256"] = "sha256:" + lane.manifest_sha256
+    if args.reviewed_lane and lane is not None:
+        selectors = [case for case in lane.nodeids if case not in UBUNTU_REVIEWED_CASES]
+        expected_counts = dict.fromkeys(selectors, 1)
     else:
         selectors = validate_selectors(args.test_path)
         expected_counts = {selector: SELECTOR_COUNTS[selector] for selector in selectors}
@@ -533,7 +552,7 @@ def replay(args: argparse.Namespace, scratch: Path, evidence: dict[str, Any]) ->
     # module groups under separate finite test-process limits and retain every
     # exact JUnit identity. No historical result ever enters dev coverage.
     groups: list[list[str]]
-    if lane is not None:
+    if args.reviewed_lane:
         by_file: dict[str, list[str]] = {}
         for selector in selectors:
             by_file.setdefault(selector.partition("::")[0], []).append(selector)
@@ -585,7 +604,7 @@ def replay(args: argparse.Namespace, scratch: Path, evidence: dict[str, Any]) ->
             "historical test replay not completely passing",
         )
     evidence.update(test_exit=0, outcomes=dict(aggregate))
-    if lane is None:
+    if not args.reviewed_lane:
         evidence["junit_sha256"] = group_evidence[0]["junit_sha256"]
     require(
         aggregate["tests"] == sum(expected_counts.values()),
@@ -608,7 +627,7 @@ def main() -> int:
     parser.add_argument(
         "--reviewed-lane",
         action="store_true",
-        help="Replay every exact reviewed historical case transferred by the development lane",
+        help="Replay the exact Windows inventory of cases transferred by the development lane",
     )
     deps = parser.add_mutually_exclusive_group()
     deps.add_argument("--wheelhouse", type=Path, help="offline hash-locked dependency wheelhouse")

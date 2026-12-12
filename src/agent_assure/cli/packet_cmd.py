@@ -22,6 +22,7 @@ from agent_assure.io_limits import (
 )
 from agent_assure.onboarding.controls_mutation import (
     ControlsMutationOnboardingConfig,
+    efficacy_consumer_config_package_version,
     parse_controls_mutation_config,
 )
 from agent_assure.onboarding.diagnostics import bounded_error, display_path
@@ -967,7 +968,7 @@ def _validate_efficacy_config_binding(
     *,
     threat_manifest_digest: str,
 ) -> None:
-    if authored.package_version != __version__:
+    if authored.package_version != efficacy_consumer_config_package_version(__version__):
         raise ValueError(
             "efficacy configuration package version does not match the installed package"
         )

@@ -317,6 +317,8 @@ PACKAGE_RELEASE_VERSION_PATTERN = (
 # The selected local developer package is deliberately not a final/RC
 # producer identity admitted by legacy persisted wire contracts.
 LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE = "1.0.0a3.dev0"
+# The frozen public release supported by the corresponding development readers.
+LEGACY_DEVELOPMENT_CONSUMER_RELEASE = "0.7.0"
 
 
 class LegacyEmissionUnsupportedError(ValueError):

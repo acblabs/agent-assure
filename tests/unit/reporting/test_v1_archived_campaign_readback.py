@@ -1,4 +1,4 @@
-"""Read-only checks of the checked-in synthetic 0.6.6 campaign archive.
+"""Read-only checks of the checked-in synthetic v0.7.0 campaign archive.
 
 The historical archive is never regenerated, signed, or edited. Deliberately
 invalid test copies remain local to tmp_path. No mutation execution is used.
@@ -20,7 +20,6 @@ from agent_assure.reporting.campaign import (
     validate_mutation_campaign_artifact_generation,
 )
 from agent_assure.schema.campaign import AssuranceMutationCampaign, AssuranceMutationCatalog
-from agent_assure.schema.common import LegacyEmissionUnsupportedError
 from agent_assure.schema.mutation import AssuranceEvidenceDescriptor, AssuranceMutationResult
 from agent_assure.schema.validation import validate_artifact_payload
 
@@ -98,18 +97,18 @@ def test_archived_campaign_and_every_descriptor_retain_exact_bound_identities() 
         assert sha256_hexdigest(changed_payload) == result.mutated_digest
 
 
-def test_dev_generation_reader_fails_closed_when_descriptor_projection_requires_legacy_writer(
+def test_dev_generation_reader_verifies_the_supported_archive_without_rewriting_it(
     archived_copy: Path,
 ) -> None:
-    # All exact archive bytes are present, but this reader also performs a
-    # producer-side descriptor projection. That operation is unsupported in
-    # the selected dev-only wheel; do not override it to simulate acceptance.
     before = {path.name: path.read_bytes() for path in archived_copy.glob("*.json")}
-    with pytest.raises(
-        LegacyEmissionUnsupportedError,
-        match="LEGACY_EMISSION_UNSUPPORTED_FOR_DEVELOPMENT_PACKAGE: build_evidence_descriptor",
-    ):
-        validate_mutation_campaign_artifact_generation(archived_copy)
+
+    paths = validate_mutation_campaign_artifact_generation(archived_copy)
+
+    assert paths.catalog == archived_copy / _CATALOG
+    assert paths.campaign == archived_copy / _CAMPAIGN
+    assert paths.generation_manifest == archived_copy / _MANIFEST
+    assert _read(paths.campaign)["producer_version"] == "0.7.0"
+    assert len(paths.operator_artifacts) == 7
     assert {path.name: path.read_bytes() for path in archived_copy.glob("*.json")} == before
 
 

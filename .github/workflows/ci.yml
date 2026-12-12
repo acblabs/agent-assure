@@ -369,7 +369,8 @@ jobs:
       # actions/setup-python@v7
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
-          python-version: "3.11"
+          # Replay full demos on the tag's verified Ubuntu interpreter.
+          python-version: "3.11.17"
       - name: Replay original campaign and consumer contracts
         run: >-
           python scripts/replay_s3e3_historical_contracts.py
@@ -382,6 +383,10 @@ jobs:
           --test-path tests/unit/test_control_efficacy_strict_ci.py
           --test-path tests/unit/study/test_readiness.py
           --test-path tests/unit/docs/test_evidence_carrying_releases.py
+          --test-path tests/integration/test_control_efficacy_cli.py::test_controls_efficacy_public_cli_and_ci_block_a_required_survivor
+          --test-path tests/integration/test_control_efficacy_cli.py::test_packet_cli_binds_config_profile_and_ci_rejects_a_forged_embedded_pass
+          --test-path tests/integration/test_demo_assure_the_assurance.py::test_assure_demo_blocks_parent_network_and_invalidates_stale_success
+          --test-path tests/integration/test_demo_assure_the_assurance.py::test_assure_the_assurance_demo_is_offline_portable_and_rejects_substitution
   historical-reviewed-lane-replay:
     name: exact transferred historical contracts / 0.7.0
     # The exact inventory includes a Windows-only UNC refusal. A skip is a failure.
@@ -397,7 +402,7 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: "3.11"
-      - name: Replay every exact historical-only case transferred by the development lane
+      - name: Replay the exact Windows inventory transferred by the development lane
         run: >-
           python scripts/replay_s3e3_historical_contracts.py
           --scratch "${{ runner.temp }}/s3e3-reviewed-${{ github.run_id }}-${{ github.run_attempt }}"

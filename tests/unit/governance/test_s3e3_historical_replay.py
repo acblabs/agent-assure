@@ -32,9 +32,10 @@ def test_ci_historical_replay_is_an_explicit_separate_noncoverage_oracle() -> No
     )
     jobs = workflow["jobs"]
     historical_selectors: list[str] = []
+    manifest = replay.s3e3_test_lanes.load_manifest(replay.ROOT)
     for job, expected in (
         ("historical-contract-replay", 113),
-        ("historical-consumer-replay", 235),
+        ("historical-consumer-replay", 239),
     ):
         steps = jobs[job]["steps"]
         assert all("continue-on-error" not in step for step in steps)
@@ -50,14 +51,20 @@ def test_ci_historical_replay_is_an_explicit_separate_noncoverage_oracle() -> No
         assert sum(replay.SELECTOR_COUNTS[s] for s in selectors) == expected
         assert not any("upload-artifact" in step.get("uses", "") for step in steps)
         assert not any("coverage" in step.get("name", "").lower() for step in steps)
+        if job == "historical-consumer-replay":
+            assert set(manifest.nodeids).intersection(selectors) == set(
+                replay.UBUNTU_REVIEWED_CASES
+            )
         historical_selectors.extend(selectors)
     assert len(historical_selectors) == len(set(historical_selectors))
+    assert jobs["historical-consumer-replay"]["runs-on"] == "ubuntu-24.04"
+    assert jobs["historical-consumer-replay"]["steps"][1]["with"]["python-version"] == "3.11.17"
     reviewed_job = jobs["historical-reviewed-lane-replay"]
     assert reviewed_job["runs-on"] == "windows-2025"
     assert (
         "tests/unit/test_controls_mutation_onboarding.py::"
         "test_scaffold_rejects_explicit_network_path_without_access"
-    ) in replay.s3e3_test_lanes.load_manifest(replay.ROOT).nodeids
+    ) in manifest.nodeids
     assert reviewed_job["steps"][0]["with"] == {
         "fetch-depth": 0,
         "persist-credentials": False,
