@@ -369,7 +369,7 @@ jobs:
       # actions/setup-python@v7
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
-          # Replay full demos on the tag's verified Ubuntu interpreter.
+          # Replay full demos and their timing bound on the tag's verified Ubuntu interpreter.
           python-version: "3.11.17"
       - name: Replay original campaign and consumer contracts
         run: >-
@@ -387,6 +387,7 @@ jobs:
           --test-path tests/integration/test_control_efficacy_cli.py::test_packet_cli_binds_config_profile_and_ci_rejects_a_forged_embedded_pass
           --test-path tests/integration/test_demo_assure_the_assurance.py::test_assure_demo_blocks_parent_network_and_invalidates_stale_success
           --test-path tests/integration/test_demo_assure_the_assurance.py::test_assure_the_assurance_demo_is_offline_portable_and_rejects_substitution
+          --test-path tests/unit/release/test_smoke_install_wheel.py::test_installed_evidence_sensitivity_demo_assertion_validates_demo
   historical-reviewed-lane-replay:
     name: exact transferred historical contracts / 0.7.0
     # The exact inventory includes a Windows-only UNC refusal. A skip is a failure.

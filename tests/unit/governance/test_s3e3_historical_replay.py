@@ -35,7 +35,7 @@ def test_ci_historical_replay_is_an_explicit_separate_noncoverage_oracle() -> No
     manifest = replay.s3e3_test_lanes.load_manifest(replay.ROOT)
     for job, expected in (
         ("historical-contract-replay", 113),
-        ("historical-consumer-replay", 239),
+        ("historical-consumer-replay", 240),
     ):
         steps = jobs[job]["steps"]
         assert all("continue-on-error" not in step for step in steps)

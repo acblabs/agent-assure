@@ -42,13 +42,15 @@ MAX_ARCHIVE_MEMBERS = 10_000
 MAX_LOG_BYTES = 16 * 1024 * 1024
 MAX_WHEEL_BYTES = 32 * 1024 * 1024
 
-# The full release demos pass on the tag's Ubuntu integration runner. Replay
-# them there, while Windows checks the exact inventory containing the UNC case.
+# Replay the tag's full demos and installed-demo timing bound on their verified
+# Ubuntu runner. Windows checks the remaining exact inventory including UNC.
 UBUNTU_REVIEWED_CASES = (
     "tests/integration/test_demo_assure_the_assurance.py::"
     "test_assure_demo_blocks_parent_network_and_invalidates_stale_success",
     "tests/integration/test_demo_assure_the_assurance.py::"
     "test_assure_the_assurance_demo_is_offline_portable_and_rejects_substitution",
+    "tests/unit/release/test_smoke_install_wheel.py::"
+    "test_installed_evidence_sensitivity_demo_assertion_validates_demo",
 )
 
 # Full files here are synthetic, local contract tests from the pinned tree.
@@ -419,7 +421,7 @@ def replay(args: argparse.Namespace, scratch: Path, evidence: dict[str, Any]) ->
         lane.verify_source(ROOT)
         require(
             set(UBUNTU_REVIEWED_CASES) <= set(lane.nodeids),
-            "reviewed Ubuntu demo cases missing from the transfer inventory",
+            "reviewed Ubuntu cases missing from the transfer inventory",
         )
         evidence["lane_manifest_sha256"] = "sha256:" + lane.manifest_sha256
     if args.reviewed_lane and lane is not None:
