@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Literal, cast
 
 import pytest
+from click import unstyle
 from jsonschema import Draft202012Validator
 from typer.testing import CliRunner, Result
 
@@ -41,6 +42,7 @@ RUNNER = CliRunner()
 OPERATOR_ID = "drop-material-evidence-link"
 GENERATED_AT = "2026-08-08T00:00:00Z"
 EVALUATION_DATE = date(2026, 8, 8)
+_COLOR_TERMINAL = {"TERM": "xterm-256color", "TTY_COMPATIBLE": "1", "NO_COLOR": None}
 
 
 def test_controls_efficacy_public_cli_passes_and_reviews_unknown_scope(
@@ -170,10 +172,12 @@ def test_controls_efficacy_public_cli_and_ci_block_a_required_survivor(
             str(workflow / "controls-mutation.yaml"),
         ],
         terminal_width=32,
+        color=True,
+        env=_COLOR_TERMINAL,
     )
     if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
         assert ci_gate.exit_code == 2, ci_gate.output
-        normalized_output = " ".join(ci_gate.output.replace("\u2502", " ").split())
+        normalized_output = " ".join(unstyle(ci_gate.output).replace("\u2502", " ").split())
         assert "verifier policy package version does not match" in normalized_output
     else:
         assert ci_gate.exit_code == 1, ci_gate.output
@@ -302,10 +306,12 @@ def test_packet_cli_binds_config_profile_and_ci_rejects_a_forged_embedded_pass(
             "--artifact-root",
             str(workflow),
         ],
+        color=True,
+        env=_COLOR_TERMINAL,
     )
     if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
         assert original_gate.exit_code == 2, original_gate.output
-        normalized_output = " ".join(original_gate.output.replace("\u2502", " ").split())
+        normalized_output = " ".join(unstyle(original_gate.output).replace("\u2502", " ").split())
         assert "verifier policy package version does not match" in normalized_output
     else:
         assert original_gate.exit_code == 1, original_gate.output

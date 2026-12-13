@@ -3,7 +3,7 @@
   "format": "agent-assure-s3e3-test-lanes/1",
   "functions": [
     {
-      "current_file_sha256": "8b3689a60917713b407b441fd06e72367fd56cf3343a2c28c1f24d06b7386c45",
+      "current_file_sha256": "aee841596ce0257ef5322c94957841ebed543dbae158eefad217dc40ef4b9fa4",
       "function_sha256": "01476c959f03feaefc142afe9c79173e000fda759af82f4595d4d38be0210ad1",
       "historical_file_sha256": "be8847d4aabd15af3e3522a0f794641c8cf9e6471d5e6d9b79da3dfc098de7ed",
       "nodeids": [
@@ -13,7 +13,7 @@
       "selector": "tests/integration/test_control_efficacy_cli.py::test_controls_efficacy_accepts_safe_lexical_dotdot_config_spelling"
     },
     {
-      "current_file_sha256": "8b3689a60917713b407b441fd06e72367fd56cf3343a2c28c1f24d06b7386c45",
+      "current_file_sha256": "aee841596ce0257ef5322c94957841ebed543dbae158eefad217dc40ef4b9fa4",
       "function_sha256": "d39c31375fd13e13eaebdf91db70a8e7c9e203636771c00c52c9bd05a5669620",
       "historical_file_sha256": "be8847d4aabd15af3e3522a0f794641c8cf9e6471d5e6d9b79da3dfc098de7ed",
       "nodeids": [
@@ -23,7 +23,7 @@
       "selector": "tests/integration/test_control_efficacy_cli.py::test_controls_efficacy_public_cli_passes_and_reviews_unknown_scope"
     },
     {
-      "current_file_sha256": "8b3689a60917713b407b441fd06e72367fd56cf3343a2c28c1f24d06b7386c45",
+      "current_file_sha256": "aee841596ce0257ef5322c94957841ebed543dbae158eefad217dc40ef4b9fa4",
       "function_sha256": "059ac2eca45462f54810aec68070571d4934d1591b1d2993cdf0a74db4e3639c",
       "historical_file_sha256": "be8847d4aabd15af3e3522a0f794641c8cf9e6471d5e6d9b79da3dfc098de7ed",
       "nodeids": [
