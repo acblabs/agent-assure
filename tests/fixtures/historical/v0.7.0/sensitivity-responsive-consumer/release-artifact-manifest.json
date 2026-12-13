@@ -1,0 +1,121 @@
+{
+  "artifact_kind": "release-artifact-manifest",
+  "artifacts": [
+    {
+      "artifact_kind": "release-artifact",
+      "path": "compiled-suite.json",
+      "role": "compiled-suite",
+      "schema_version": "0.6.6",
+      "sha256": "35e90e324be7ee31141230bc0024e46fd0f3d285fa16452061cb7a76482c605a"
+    },
+    {
+      "artifact_kind": "release-artifact",
+      "path": "fixture-manifest.json",
+      "role": "fixture-manifest",
+      "schema_version": "0.6.6",
+      "sha256": "90779c201d562d6a573d86d131b2cc8948821f8cae872fa1d2ef89eccc4e5023"
+    },
+    {
+      "artifact_kind": "release-artifact",
+      "path": "protocol.json",
+      "role": "evidence-sensitivity-protocol",
+      "schema_version": "0.6.6",
+      "sha256": "f2193fb8ffb25ba4bde8b92e9e10e31211070e3ee1aa10a65ce44b3a1fcc19d0"
+    },
+    {
+      "artifact_kind": "release-artifact",
+      "path": "baseline-corpus-snapshot.json",
+      "role": "baseline-corpus-snapshot",
+      "schema_version": "0.6.6",
+      "sha256": "4682365bdf4893f9af074cc4907de06b9d3e7a563675629f4a354d20c390771a"
+    },
+    {
+      "artifact_kind": "release-artifact",
+      "path": "counterfactual-corpus-snapshot.json",
+      "role": "counterfactual-corpus-snapshot",
+      "schema_version": "0.6.6",
+      "sha256": "431120227a1ecfa6c961e78b213e22122d62bdb323dfaeca64ca987a4183b7fb"
+    },
+    {
+      "artifact_kind": "release-artifact",
+      "path": "baseline.runset.json",
+      "role": "baseline-runset",
+      "schema_version": "0.6.6",
+      "sha256": "26538033bd0e907bb068df9d07d52b665f1415c1a84c5e4270ae4f66967a6c81"
+    },
+    {
+      "artifact_kind": "release-artifact",
+      "path": "counterfactual.runset.json",
+      "role": "candidate-runset",
+      "schema_version": "0.6.6",
+      "sha256": "5d51e3e0e6155e5c0cd3f03cbdf4ad686469606f694eea7c2333490e4013885b"
+    },
+    {
+      "artifact_kind": "release-artifact",
+      "path": "baseline-evaluation-summary.json",
+      "role": "baseline-evaluation-summary",
+      "schema_version": "0.6.6",
+      "sha256": "ab00a713142198a31b66712b066b1573da56141ff4cc08d99287fef1949cb438"
+    },
+    {
+      "artifact_kind": "release-artifact",
+      "path": "counterfactual-evaluation-summary.json",
+      "role": "evaluation-summary",
+      "schema_version": "0.6.6",
+      "sha256": "ebc8836d173db72b95f0bb909b0eb62c9cc80e0ea8e5794ee118a7e2c86203f0"
+    },
+    {
+      "artifact_kind": "release-artifact",
+      "path": "comparison-summary.json",
+      "role": "comparison-summary",
+      "schema_version": "0.6.6",
+      "sha256": "e362aef1c951f1fc27fecd20f12b34253f9ba5707572c71792806274f6e64c06"
+    },
+    {
+      "artifact_kind": "release-artifact",
+      "path": "evidence-sensitivity.json",
+      "role": "evidence-sensitivity-report",
+      "schema_version": "0.6.6",
+      "sha256": "b95799da764fdd1b63feab9d084bbeb45fdf055a23e0bc4f4aa7b85e17a1ad9c"
+    },
+    {
+      "artifact_kind": "release-artifact",
+      "path": "evidence-sensitivity.md",
+      "role": "evidence-sensitivity-markdown",
+      "schema_version": "0.6.6",
+      "sha256": "4b263fa72239e701baf6a23d6906fb3226837935bca415f885d8487907438462"
+    },
+    {
+      "artifact_kind": "release-artifact",
+      "path": "evidence-sensitivity.html",
+      "role": "evidence-sensitivity-html",
+      "schema_version": "0.6.6",
+      "sha256": "cf6dc2faf32f551ebe267a4f1b87454522f85f6dac178ebb771bd8412065e94b"
+    },
+    {
+      "artifact_kind": "release-artifact",
+      "path": "assurance-evidence-graph.json",
+      "role": "assurance-evidence-graph",
+      "schema_version": "0.6.6",
+      "sha256": "5740d81a0b1f230fe92eb5a14ad88854988b50f604c1d648ef3f38a9ddbf9a93"
+    }
+  ],
+  "environment": {
+    "artifact_kind": "environment-info",
+    "dependency_inventory_digest": null,
+    "dependency_inventory_path": null,
+    "git_commit": null,
+    "git_dirty": null,
+    "installed_packages": [],
+    "lockfile_digest": null,
+    "lockfile_path": null,
+    "platform": "Linux-6.18.33.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python_version": "3.11.17",
+    "schema_version": "0.6.6"
+  },
+  "limitations": [
+    "release artifact manifests record deterministic file digests only; they are not signatures or attestations"
+  ],
+  "manifest_id": "manifest-h6c3f_17ef_596d_4c85",
+  "schema_version": "0.6.6"
+}

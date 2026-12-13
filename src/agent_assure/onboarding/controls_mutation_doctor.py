@@ -57,7 +57,11 @@ from agent_assure.onboarding.path_safety import (
     read_confined_file as _read_confined_file,
 )
 from agent_assure.schema.campaign import CORE_MUTATION_CATALOG_ID
-from agent_assure.schema.common import MACHINE_IDENTIFIER_SCHEMA_VERSION, ExecutionMode
+from agent_assure.schema.common import (
+    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
+    MACHINE_IDENTIFIER_SCHEMA_VERSION,
+    ExecutionMode,
+)
 from agent_assure.schema.efficacy import ThreatApplicabilityManifest
 from agent_assure.schema.run import RunSet
 from agent_assure.schema.suite import CompiledSuite
@@ -83,6 +87,19 @@ _DOCTOR_CODE_ORDER = (
 
 def diagnose_controls_mutate(config_path: Path) -> DoctorReport:
     """Perform a deterministic, read-only preflight for the offline workflow."""
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        reason = "LEGACY_EMISSION_UNSUPPORTED_FOR_DEVELOPMENT_PACKAGE"
+        unsupported_diagnostics = [
+            _skip(DoctorCode.CONFIG_PATH, reason),
+            _skip(DoctorCode.CONFIG_SCHEMA, reason),
+            _fail(
+                DoctorCode.PACKAGE_VERSION,
+                f"{reason}: controls mutation cannot emit legacy artifacts from {__version__}",
+                "use a supported released package for legacy producer operations",
+            ),
+        ]
+        _append_skips(unsupported_diagnostics, after=DoctorCode.PACKAGE_VERSION)
+        return _ordered_report(unsupported_diagnostics)
     config_path = config_path.absolute()
     diagnostics: list[DoctorDiagnostic] = []
     config: ControlsMutationOnboardingConfig | None = None

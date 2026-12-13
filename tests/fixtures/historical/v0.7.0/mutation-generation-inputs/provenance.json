@@ -1,0 +1,103 @@
+{
+  "artifact_origins": {
+    "campaign-seed17": "original-passing-size-bounds-case-valid-campaign-output",
+    "seed1": "original-passing-normal-concurrent-generation-case",
+    "seed17": "original-passing-size-bounds-case-valid-single-output"
+  },
+  "authorization_effect": "none",
+  "format": "agent-assure-s3e3-historical-normal-generation-inputs/1",
+  "historical_commit": "3b060f4da94f4d0d80e7ae507580fce82ef9bf96",
+  "historical_functions": {
+    "test_concurrent_writers_publish_only_complete_serialized_generations": "c9223b7d7600229fb5f3534ee4c7347422f5358cc53df2214c264c4b3dd3efbf",
+    "test_generation_manifest_fails_closed_on_partial_or_crash_torn_output": "8a46f610122480f71b3ec87e689925d47306c89160368b652808a5f3c08c6c51",
+    "test_generation_validators_enforce_per_file_and_aggregate_bounds": "600979166ae784dcc2c2348b4f2fd219dc8da520d5745e4889fb48f53c21556d",
+    "test_writer_rejects_individually_valid_but_mismatched_result_descriptor_pair": "4839dd13a9be28b1cea171464c4224fec55ee8aa7b66ee8cbd89f37177425006"
+  },
+  "historical_package_version": "0.7.0",
+  "historical_source_path": "tests/integration/test_controls_mutate_cli.py",
+  "historical_source_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+  "historical_tag_object": "ea4b50bd461efd817b7dc2fa5591d06ed9599a6e",
+  "historical_wheel_sha256": "sha256:d91ba532a4b8f81d8308d8988c71c71500328a87c501c234905a5a4e4e70a623",
+  "members": [
+    {
+      "path": "campaign-seed17/assurance-mutation-campaign.json",
+      "sha256": "4a008bf991f215b2fefe5f1c74e0089ab67b5cdebb552b2d76a65a34b37e61db",
+      "size_bytes": 52775
+    },
+    {
+      "path": "campaign-seed17/assurance-mutation-catalog.json",
+      "sha256": "3d7d4afb3bf86523e32358b6290f8f739b3902bf3e08e4cb80d873321a7ae520",
+      "size_bytes": 350575
+    },
+    {
+      "path": "campaign-seed17/mutation-campaign-generation-manifest.json",
+      "sha256": "9a780bf8c684d507df6edc32b07b6ba01cebffe2a6ef6b5f1f0ab74a246a7082",
+      "size_bytes": 1317
+    },
+    {
+      "path": "campaign-seed17/operator-000-evidence-descriptor.json",
+      "sha256": "3ff9b4c923fd251ee3cef0bcfd5e2b84718d58563a3f1743f9d2cfcc82d03784",
+      "size_bytes": 2793
+    },
+    {
+      "path": "campaign-seed17/operator-000-mutated-runset.json",
+      "sha256": "a305e3b2b694028550c5336fe580c58d95d3d507ec9d075a8fce49fe5fffb6be",
+      "size_bytes": 2338
+    },
+    {
+      "path": "campaign-seed17/operator-000-mutation-result.json",
+      "sha256": "5765d5d6100510614d5720b7cea8fb7ab709a20ad25f520424588246294a9570",
+      "size_bytes": 50420
+    },
+    {
+      "path": "original-results.xml",
+      "sha256": "238d8d2c2eb1ab035f03d2b0e074c4ab8c482476b15b07ec2b324cf959d02972",
+      "size_bytes": 711
+    },
+    {
+      "path": "prior-concurrency-results.xml",
+      "sha256": "0fa7f1f1ab54ffcd65f78bc5151b682216ab73e5a2b7a8c1147564a88e4f7385",
+      "size_bytes": 394
+    },
+    {
+      "path": "seed1/assurance-evidence-descriptor.json",
+      "sha256": "4dbc86f4ca0538ebf362ee7c770bbdc98dbf96709f63ec90b95645e1210dfc02",
+      "size_bytes": 2793
+    },
+    {
+      "path": "seed1/assurance-mutation-result.json",
+      "sha256": "e8a208fab554de67f932fda0b71b617743b2d1aedd74888102a7c3a1c0a7d0f6",
+      "size_bytes": 50419
+    },
+    {
+      "path": "seed1/mutated-runset.json",
+      "sha256": "a305e3b2b694028550c5336fe580c58d95d3d507ec9d075a8fce49fe5fffb6be",
+      "size_bytes": 2338
+    },
+    {
+      "path": "seed1/mutation-generation-manifest.json",
+      "sha256": "d3cbae44a1d6d2b2ca966893c80c0f753bd634f2338a2952aa96267afa74ae69",
+      "size_bytes": 561
+    },
+    {
+      "path": "seed17/assurance-evidence-descriptor.json",
+      "sha256": "3ff9b4c923fd251ee3cef0bcfd5e2b84718d58563a3f1743f9d2cfcc82d03784",
+      "size_bytes": 2793
+    },
+    {
+      "path": "seed17/assurance-mutation-result.json",
+      "sha256": "5765d5d6100510614d5720b7cea8fb7ab709a20ad25f520424588246294a9570",
+      "size_bytes": 50420
+    },
+    {
+      "path": "seed17/mutated-runset.json",
+      "sha256": "a305e3b2b694028550c5336fe580c58d95d3d507ec9d075a8fce49fe5fffb6be",
+      "size_bytes": 2338
+    },
+    {
+      "path": "seed17/mutation-generation-manifest.json",
+      "sha256": "62de6dace5c93e9218471fb27fd33c9bd8eaaf22e9d6bb43a9ac40ed6b40f20c",
+      "size_bytes": 561
+    }
+  ]
+}

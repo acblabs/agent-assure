@@ -16,6 +16,7 @@ from typer.testing import CliRunner, Result
 
 import agent_assure.rag.sensitivity as sensitivity_module
 import agent_assure.reporting.sensitivity as sensitivity_reporting_module
+from agent_assure import __version__
 from agent_assure.authoring.compiler import compile_suite
 from agent_assure.canonical.digests import sha256_hexdigest
 from agent_assure.ci import GateOutcome, gate_evidence_packet
@@ -33,6 +34,7 @@ from agent_assure.fixtures.manifest import (
 from agent_assure.io_limits import BoundedFileContents
 from agent_assure.privacy.detectors import MAX_PRIVACY_SCAN_CHARS
 from agent_assure.rag.sensitivity import (
+    SensitivityExecutionArtifacts,
     SensitivityInputError,
     execute_sensitivity_experiment,
     load_knowledge_contract,
@@ -53,7 +55,7 @@ from agent_assure.reporting.sensitivity import (
     write_sensitivity_execution_artifacts,
 )
 from agent_assure.rooted_io import RootedDirectoryDescriptor
-from agent_assure.schema.common import GateState
+from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE, GateState
 from agent_assure.schema.comparison import ComparisonSummary
 from agent_assure.schema.release import ReleaseArtifactManifest
 from agent_assure.schema.sensitivity import (
@@ -78,6 +80,7 @@ from agent_assure.sensitivity_contract import (
     SENSITIVITY_SUBJECT_EXECUTION_SCOPE,
     bundled_sensitivity_identity_set,
 )
+from tests.unit.schema.test_sensitivity_schema import _historical_sensitivity_report
 
 RUNNER = CliRunner()
 ROOT = Path(__file__).resolve().parents[2]
@@ -120,6 +123,64 @@ MANIFEST_BOUND_FILES = {
     "evidence-sensitivity-html": "evidence-sensitivity.html",
     "assurance-evidence-graph": "assurance-evidence-graph.json",
 }
+
+
+def _historical_responsive_execution_artifacts() -> SensitivityExecutionArtifacts:
+    """Read the pinned, complete historical result, not a fresh experiment.
+
+    Only consumer tests that previously used the unchanged responsive example
+    use this fixture. The report's producer identity and all exact nested
+    artifact bindings remain those of the reviewed 0.7.0 historical package.
+    """
+    report = _historical_sensitivity_report("responsive")
+    assert report.state is EvidenceSensitivityState.responsive
+    return SensitivityExecutionArtifacts(
+        compiled_suite=report.compiled_suite,
+        fixture_manifest=report.protocol.fixture_manifest,
+        protocol=report.protocol,
+        report=report,
+        baseline_runset=report.baseline_runset,
+        counterfactual_runset=report.counterfactual_runset,
+        baseline_evaluation=report.baseline_evaluation,
+        counterfactual_evaluation=report.counterfactual_evaluation,
+    )
+
+
+def _responsive_publication_artifacts() -> SensitivityExecutionArtifacts:
+    """Use exact release artifacts to exercise the applicable publication consumer.
+
+    The development identity cannot produce a legacy release-versioned record.
+    Preserve the real producer for release-package testing; only the fixture
+    setup differs in development-package consumer tests.
+    """
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        return _historical_responsive_execution_artifacts()
+    return execute_sensitivity_experiment(
+        suite_path=EXAMPLE / "responsive_suite.yaml",
+        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
+        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
+        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
+        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
+    )
+
+
+@pytest.fixture
+def responsive_cli_artifacts(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Supply authenticated producer outputs to the current CLI's publication path."""
+    if __version__ != LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        return
+
+    artifacts = _historical_responsive_execution_artifacts()
+
+    def read_responsive_example(
+        *, suite_path: Path, **_kwargs: object
+    ) -> SensitivityExecutionArtifacts:
+        compiled = compile_suite(suite_path)
+        assert compiled == artifacts.compiled_suite
+        assert build_fixture_manifest(compiled, suite_path.parent) == artifacts.fixture_manifest
+        return artifacts
+
+    monkeypatch.setattr(rag_cmd_module, "execute_sensitivity_experiment", read_responsive_example)
 
 
 def test_recorded_walkthrough_console_facts_match_actual_demo_summary(
@@ -827,6 +888,7 @@ def test_snapshot_sidecar_destination_cannot_alias_a_suite_input(tmp_path: Path)
     assert tuple(out.iterdir()) == (suite_alias,)
 
 
+@pytest.mark.usefixtures("responsive_cli_artifacts")
 def test_output_cannot_be_nested_in_an_authenticated_fixture_root(tmp_path: Path) -> None:
     example = _copy_example(tmp_path)
     out = example / "fixtures" / "responsive" / "generated-report"
@@ -842,6 +904,7 @@ def test_output_cannot_be_nested_in_an_authenticated_fixture_root(tmp_path: Path
     assert not out.exists()
 
 
+@pytest.mark.usefixtures("responsive_cli_artifacts")
 def test_output_refuses_a_packet_adjacent_artifact_namespace(tmp_path: Path) -> None:
     out = tmp_path / "mixed-output"
     out.mkdir()
@@ -899,6 +962,7 @@ def test_exact_sensitivity_generation_can_be_republished_idempotently(
     } == first_metadata
 
 
+@pytest.mark.usefixtures("responsive_cli_artifacts")
 def test_cli_strips_bidi_path_and_html_rejects_unbound_display_mutation(tmp_path: Path) -> None:
     out = tmp_path / "bidi-\u202ereport"
     result = _invoke_sensitivity(
@@ -983,13 +1047,7 @@ def test_each_arm_recompiles_suite_and_reloads_bound_fixtures(
 def test_bundle_publisher_rejects_swapped_sidecars_before_publication(
     tmp_path: Path,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _historical_responsive_execution_artifacts()
     swapped = replace(
         artifacts,
         baseline_runset=artifacts.counterfactual_runset,
@@ -1006,13 +1064,7 @@ def test_bundle_publisher_retains_failed_private_stage_and_recovers_without_dele
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _historical_responsive_execution_artifacts()
     out = tmp_path / "retained-stage-output"
     original_write = sensitivity_reporting_module._write_sensitivity_output_exclusive
 
@@ -1067,13 +1119,7 @@ def test_bundle_publisher_interrupt_leaves_only_a_nonadoptable_private_stage(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _historical_responsive_execution_artifacts()
     out = tmp_path / "interrupt-output"
     original_write = sensitivity_reporting_module._write_sensitivity_output_exclusive
     calls = 0
@@ -1111,13 +1157,7 @@ def test_bundle_publisher_rejects_staged_symlink_swap_without_touching_foreign_b
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _responsive_publication_artifacts()
     out = tmp_path / "symlink-swap-output"
     foreign = tmp_path / "foreign-target.txt"
     foreign_bytes = b"foreign bytes must survive rollback\n"
@@ -1174,13 +1214,7 @@ def test_bundle_publisher_rejects_parent_swap_after_anchored_acquisition(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _responsive_publication_artifacts()
     requested_parent = tmp_path / "requested-parent"
     moved_parent = tmp_path / "moved-parent"
     outside_parent = tmp_path / "outside-parent"
@@ -1224,13 +1258,7 @@ def test_bundle_publisher_ignores_planted_stage_and_lock_entries_without_parent_
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _responsive_publication_artifacts()
     out = tmp_path / "retained-stage-cap-output"
     target_digest = hashlib.sha256(os.path.normcase(out.name).encode("utf-8")).hexdigest()[:16]
     retained_paths = tuple(
@@ -1321,13 +1349,7 @@ def test_bundle_publisher_reopens_every_child_after_fsync_before_commit(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _responsive_publication_artifacts()
     out = tmp_path / "final-child-pin-output"
     foreign = tmp_path / "foreign.json"
     foreign_bytes = b'{"foreign":"must-not-commit"}\n'
@@ -1363,13 +1385,7 @@ def test_bundle_publisher_detects_child_swap_after_final_validation_before_insta
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _responsive_publication_artifacts()
     out = tmp_path / "post-validation-child-swap-output"
     foreign_bytes = b'{"foreign":"swapped-after-final-validation"}\n'
     original_install = sensitivity_reporting_module.RootedDirectoryClaim.install_no_replace
@@ -1407,13 +1423,7 @@ def test_bundle_publisher_rejects_postcommit_target_name_swap(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _responsive_publication_artifacts()
     out = tmp_path / "postcommit-target-swap-output"
     committed_aside = tmp_path / "committed-generation-aside"
     original_after_commit = sensitivity_reporting_module._after_sensitivity_generation_commit
@@ -1496,13 +1506,7 @@ def test_bundle_publisher_classifies_postrename_failure_as_committed(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _historical_responsive_execution_artifacts()
     out = tmp_path / "postrename-failure-output"
     original_install = sensitivity_reporting_module.RootedDirectoryClaim.install_no_replace
 
@@ -1544,13 +1548,7 @@ def test_bundle_publisher_windows_staged_reparse_swap_is_blocked_or_rejected(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _responsive_publication_artifacts()
     out = tmp_path / "windows-reparse-swap-output"
     foreign = tmp_path / "windows-foreign-target.txt"
     foreign_bytes = b"foreign bytes must survive staged validation\n"
@@ -1622,13 +1620,7 @@ def test_bundle_publisher_never_clobbers_a_concurrently_created_output(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _responsive_publication_artifacts()
     out = tmp_path / "race-output"
     original_install = sensitivity_reporting_module.RootedDirectoryClaim.install_no_replace
     foreign = b"concurrent writer owns these bytes\n"
@@ -1656,13 +1648,7 @@ def test_bundle_publisher_adopts_exact_generation_that_wins_commit_race(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _responsive_publication_artifacts()
     out = tmp_path / "exact-race-output"
     original_install = sensitivity_reporting_module.RootedDirectoryClaim.install_no_replace
 
@@ -1694,13 +1680,7 @@ def test_bundle_publisher_late_failure_does_not_block_exact_generation_adoption(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _responsive_publication_artifacts()
     out = tmp_path / "late-failure-output"
     committed = threading.Event()
     release_late_failure = threading.Event()
@@ -1772,6 +1752,7 @@ def test_bundle_publisher_late_failure_does_not_block_exact_generation_adoption(
     )
 
 
+@pytest.mark.usefixtures("responsive_cli_artifacts")
 def test_packet_gate_rejects_corruption_of_any_manifest_bound_sidecar(
     tmp_path: Path,
 ) -> None:
@@ -1801,13 +1782,7 @@ def test_packet_gate_rejects_corruption_of_any_manifest_bound_sidecar(
 def test_bundle_publisher_refuses_pii_in_any_sidecar_before_publication(
     tmp_path: Path,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _historical_responsive_execution_artifacts()
     baseline_run = artifacts.baseline_runset.runs[0].model_copy(
         update={"input_summary": "request=123-45-6789"}
     )
@@ -1899,13 +1874,7 @@ def test_bundle_publisher_refuses_sensitive_typed_path_with_escaped_manifest(
 def test_report_recomputes_evaluation_from_the_exact_nested_runset(
     tmp_path: Path,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _historical_responsive_execution_artifacts()
     forged_run = artifacts.baseline_runset.runs[0].model_copy(update={"tools": ("different-tool",)})
     forged_runset = type(artifacts.baseline_runset).model_validate(
         {
@@ -1944,13 +1913,7 @@ def test_report_recomputes_evaluation_from_the_exact_nested_runset(
 def test_report_rejects_runset_decision_detached_from_report_arm(
     tmp_path: Path,
 ) -> None:
-    artifacts = execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    )
+    artifacts = _historical_responsive_execution_artifacts()
     forged_run = artifacts.baseline_runset.runs[0].model_copy(
         update={"recommendation": "deny", "outcome": "denied"}
     )

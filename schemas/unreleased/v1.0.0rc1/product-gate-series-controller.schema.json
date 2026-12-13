@@ -1,0 +1,726 @@
+{
+  "$defs": {
+    "ProductArtifactBinding": {
+      "additionalProperties": false,
+      "description": "Typed expected immutable dependency; actual resolution remains a D/TRUST gate.",
+      "properties": {
+        "artifact_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Artifact Digest",
+          "type": "string"
+        },
+        "contract_id": {
+          "enum": [
+            "product-threshold-definition/v1",
+            "product-evidence-snapshot/v1",
+            "product-exposure-floor-evaluation/v1",
+            "optional-train-start-threshold-evaluation/v1",
+            "product-gate-record/v1",
+            "product-gate-generation/v1",
+            "product-gate-series-controller/v1",
+            "product-gate-sequence-head/v1",
+            "product-gate-trusted-time-order/v1",
+            "product-gate-producer-consumer-binding/v1",
+            "assurance-release-head/v1",
+            "assurance-head-commit-proof/v1",
+            "release-candidate-manifest/v1",
+            "qualification-bundle/v1",
+            "pilot-bundle/v1",
+            "preview-publication/v1"
+          ],
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "exact_source_sha256": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Exact Source Sha256",
+          "type": "string"
+        },
+        "projection_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Projection Digest",
+          "type": "string"
+        },
+        "schema_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Schema Digest",
+          "type": "string"
+        },
+        "scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Scope Digest",
+          "type": "string"
+        },
+        "subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Subject Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_id",
+        "artifact_digest",
+        "schema_digest",
+        "projection_digest",
+        "exact_source_sha256",
+        "subject_digest",
+        "scope_digest"
+      ],
+      "title": "ProductArtifactBinding",
+      "type": "object"
+    },
+    "ProductAtomicTransactionDescriptor": {
+      "additionalProperties": false,
+      "description": "Immutable transaction subject, not a claim that commit already succeeded.",
+      "properties": {
+        "authorization_effect": {
+          "const": "none",
+          "title": "Authorization Effect",
+          "type": "string"
+        },
+        "expected_controller_basis_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Expected Controller Basis Digest",
+          "type": "string"
+        },
+        "idempotent_command_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Idempotent Command Digest",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "publish_generation",
+            "consume",
+            "abort"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "sequence_key": {
+          "$ref": "#/$defs/ProductSequenceKey"
+        },
+        "target_generation": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Target Generation",
+          "type": "integer"
+        },
+        "transaction_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Transaction Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "transaction_id",
+        "sequence_key",
+        "expected_controller_basis_digest",
+        "target_generation",
+        "operation",
+        "idempotent_command_digest",
+        "authorization_effect"
+      ],
+      "title": "ProductAtomicTransactionDescriptor",
+      "type": "object"
+    },
+    "ProductBootstrapControllerConfiguration": {
+      "additionalProperties": false,
+      "description": "Nonauthorizing immutable G0 proposal; it is never an EMPTY/OPEN state.",
+      "properties": {
+        "atomic_generation_zero_transaction_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Atomic Generation Zero Transaction Id",
+          "type": "string"
+        },
+        "authorization_effect": {
+          "const": "none",
+          "title": "Authorization Effect",
+          "type": "string"
+        },
+        "backend_descriptor_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Backend Descriptor Digest",
+          "type": "string"
+        },
+        "basis_kind": {
+          "const": "bootstrap_configuration",
+          "title": "Basis Kind",
+          "type": "string"
+        },
+        "bootstrap_configuration_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Bootstrap Configuration Digest",
+          "type": "string"
+        },
+        "controller_authority": {
+          "$ref": "#/$defs/ProductSigningAuthority"
+        },
+        "sequence_key": {
+          "$ref": "#/$defs/ProductSequenceKey"
+        },
+        "series_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Series Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "basis_kind",
+        "bootstrap_configuration_digest",
+        "series_id",
+        "sequence_key",
+        "controller_authority",
+        "backend_descriptor_digest",
+        "atomic_generation_zero_transaction_id",
+        "authorization_effect"
+      ],
+      "title": "ProductBootstrapControllerConfiguration",
+      "type": "object"
+    },
+    "ProductControllerCoPublicationRequirement": {
+      "additionalProperties": false,
+      "properties": {
+        "idempotency": {
+          "const": "same_id_same_bytes_same_result_changed_bytes_invalid",
+          "title": "Idempotency",
+          "type": "string"
+        },
+        "independent_acceptance": {
+          "const": "exactly_one_detached_product_gate_acceptance",
+          "title": "Independent Acceptance",
+          "type": "string"
+        },
+        "sequence_head_relationship": {
+          "const": "same_committed_controller_revision",
+          "title": "Sequence Head Relationship",
+          "type": "string"
+        },
+        "transaction_visibility": {
+          "const": "all_or_nothing",
+          "title": "Transaction Visibility",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sequence_head_relationship",
+        "independent_acceptance",
+        "transaction_visibility",
+        "idempotency"
+      ],
+      "title": "ProductControllerCoPublicationRequirement",
+      "type": "object"
+    },
+    "ProductDetachedSignatureBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "authority_domain": {
+          "enum": [
+            "observation",
+            "approval",
+            "candidate",
+            "qualification",
+            "pilot",
+            "channel",
+            "aggregate_approval",
+            "release_head"
+          ],
+          "title": "Authority Domain",
+          "type": "string"
+        },
+        "signature_envelope_field": {
+          "const": "signature_envelope",
+          "title": "Signature Envelope Field",
+          "type": "string"
+        },
+        "signature_profile": {
+          "const": "signature-envelope/v1",
+          "title": "Signature Profile",
+          "type": "string"
+        }
+      },
+      "required": [
+        "signature_envelope_field",
+        "signature_profile",
+        "authority_domain"
+      ],
+      "title": "ProductDetachedSignatureBinding",
+      "type": "object"
+    },
+    "ProductEvidenceBinding": {
+      "additionalProperties": false,
+      "description": "Closed supporting evidence identity, never a producer verified=true assertion.",
+      "properties": {
+        "evidence_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Evidence Digest",
+          "type": "string"
+        },
+        "evidence_kind": {
+          "enum": [
+            "consent",
+            "reconstruction",
+            "trusted_time",
+            "signature",
+            "acceptance",
+            "source_ledger",
+            "source_metric",
+            "assumption",
+            "policy",
+            "atomic_commit",
+            "readback",
+            "incident",
+            "rehearsal",
+            "threshold_signature",
+            "observation_bundle"
+          ],
+          "title": "Evidence Kind",
+          "type": "string"
+        },
+        "exact_source_sha256": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Exact Source Sha256",
+          "type": "string"
+        },
+        "issuer_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "issuer_role": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Issuer Role",
+          "type": "string"
+        },
+        "schema_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Schema Digest",
+          "type": "string"
+        },
+        "scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Scope Digest",
+          "type": "string"
+        },
+        "signature_envelope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Signature Envelope Digest",
+          "type": "string"
+        },
+        "subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Subject Digest",
+          "type": "string"
+        },
+        "trust_snapshot_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Trust Snapshot Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_kind",
+        "evidence_digest",
+        "exact_source_sha256",
+        "schema_digest",
+        "subject_digest",
+        "scope_digest",
+        "issuer_id",
+        "issuer_role",
+        "trust_snapshot_digest",
+        "signature_envelope_digest"
+      ],
+      "title": "ProductEvidenceBinding",
+      "type": "object"
+    },
+    "ProductPriorCommittedController": {
+      "additionalProperties": false,
+      "properties": {
+        "authenticated_controller_readback": {
+          "$ref": "#/$defs/ProductEvidenceBinding"
+        },
+        "basis_kind": {
+          "const": "prior_committed_controller",
+          "title": "Basis Kind",
+          "type": "string"
+        },
+        "controller_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Controller Digest",
+          "type": "string"
+        },
+        "controller_revision": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Controller Revision",
+          "type": "integer"
+        },
+        "gate_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Gate Digest",
+          "type": "string"
+        },
+        "generation": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Generation",
+          "type": "integer"
+        },
+        "sequence_key": {
+          "$ref": "#/$defs/ProductSequenceKey"
+        },
+        "series_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Series Id",
+          "type": "string"
+        },
+        "state": {
+          "const": "OPEN",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "controller_digest",
+        "series_id",
+        "sequence_key",
+        "controller_revision",
+        "generation",
+        "gate_digest",
+        "state",
+        "basis_kind",
+        "authenticated_controller_readback"
+      ],
+      "title": "ProductPriorCommittedController",
+      "type": "object"
+    },
+    "ProductSequenceKey": {
+      "additionalProperties": false,
+      "properties": {
+        "decision_subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Decision Subject Digest",
+          "type": "string"
+        },
+        "gate_purpose": {
+          "enum": [
+            "pilot_start",
+            "ga_ship",
+            "optional_train_start"
+          ],
+          "title": "Gate Purpose",
+          "type": "string"
+        },
+        "target_sprint": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Target Sprint",
+          "type": "string"
+        },
+        "target_train": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Target Train",
+          "type": "string"
+        }
+      },
+      "required": [
+        "gate_purpose",
+        "decision_subject_digest",
+        "target_sprint",
+        "target_train"
+      ],
+      "title": "ProductSequenceKey",
+      "type": "object"
+    },
+    "ProductSigningAuthority": {
+      "additionalProperties": false,
+      "description": "Declared signer policy coordinates; authenticity is resolved independently.",
+      "properties": {
+        "authority_profile": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Authority Profile",
+          "type": "string"
+        },
+        "competence_scope": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Competence Scope",
+          "type": "string"
+        },
+        "detached_signature": {
+          "$ref": "#/$defs/ProductDetachedSignatureBinding"
+        },
+        "issuer_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "issuer_role": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Issuer Role",
+          "type": "string"
+        },
+        "roster_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Roster Digest",
+          "type": "string"
+        },
+        "trust_snapshot_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Trust Snapshot Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "issuer_role",
+        "competence_scope",
+        "authority_profile",
+        "roster_digest",
+        "trust_snapshot_digest",
+        "detached_signature"
+      ],
+      "title": "ProductSigningAuthority",
+      "type": "object"
+    },
+    "ProductTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "target_sprint": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Target Sprint",
+          "type": "string"
+        },
+        "target_train": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Target Train",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_sprint",
+        "target_train"
+      ],
+      "title": "ProductTarget",
+      "type": "object"
+    }
+  },
+  "$id": "https://acblabs.github.io/agent-assure/schemas/v1.0.0rc1/product-gate-series-controller.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "accepted_generation": {
+      "$ref": "#/$defs/ProductArtifactBinding"
+    },
+    "append_only_cas_backend_descriptor_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Append Only Cas Backend Descriptor Digest",
+      "type": "string"
+    },
+    "artifact_kind": {
+      "const": "product-gate-series-controller",
+      "title": "Artifact Kind",
+      "type": "string"
+    },
+    "bootstrap_configuration": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProductBootstrapControllerConfiguration"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "co_publication_requirement": {
+      "$ref": "#/$defs/ProductControllerCoPublicationRequirement"
+    },
+    "committed_transaction": {
+      "$ref": "#/$defs/ProductAtomicTransactionDescriptor"
+    },
+    "contract_id": {
+      "const": "product-gate-series-controller/v1",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "controller_authority": {
+      "$ref": "#/$defs/ProductSigningAuthority"
+    },
+    "controller_revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Controller Revision",
+      "type": "integer"
+    },
+    "decision_subject_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Decision Subject Digest",
+      "type": "string"
+    },
+    "expected_predecessor": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProductPriorCommittedController"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "gate_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Gate Digest",
+      "type": "string"
+    },
+    "gate_purpose": {
+      "enum": [
+        "pilot_start",
+        "ga_ship",
+        "optional_train_start"
+      ],
+      "title": "Gate Purpose",
+      "type": "string"
+    },
+    "generation": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Generation",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "1.0.0rc1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Scope Digest",
+      "type": "string"
+    },
+    "self_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Self Digest",
+      "type": "string"
+    },
+    "sequence_key": {
+      "$ref": "#/$defs/ProductSequenceKey"
+    },
+    "series_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Series Id",
+      "type": "string"
+    },
+    "signature_envelope": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Signature Envelope",
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "OPEN",
+        "CONSUMED",
+        "ABORTED"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "target_sprint_and_train": {
+      "$ref": "#/$defs/ProductTarget"
+    }
+  },
+  "required": [
+    "contract_id",
+    "artifact_kind",
+    "schema_version",
+    "self_digest",
+    "signature_envelope",
+    "gate_purpose",
+    "decision_subject_digest",
+    "target_sprint_and_train",
+    "scope_digest",
+    "series_id",
+    "sequence_key",
+    "controller_revision",
+    "state",
+    "generation",
+    "accepted_generation",
+    "gate_digest",
+    "expected_predecessor",
+    "bootstrap_configuration",
+    "controller_authority",
+    "append_only_cas_backend_descriptor_digest",
+    "committed_transaction",
+    "co_publication_requirement"
+  ],
+  "title": "ProductGateSeriesController",
+  "type": "object"
+}

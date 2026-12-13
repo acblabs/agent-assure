@@ -8,6 +8,7 @@ from collections.abc import Callable, Mapping
 from copy import deepcopy
 from dataclasses import replace
 from datetime import date
+from hashlib import sha256
 from pathlib import Path
 from typing import Any, cast
 
@@ -16,6 +17,7 @@ from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError as JsonSchemaValidationError
 from pydantic import ValidationError
 
+from agent_assure import __version__
 from agent_assure.canonical.digests import sha256_hexdigest
 from agent_assure.evaluation.evaluator import (
     EvaluationReport,
@@ -53,7 +55,11 @@ from agent_assure.schema.campaign import (
     MutationCampaignMode,
     MutationCampaignOperatorResult,
 )
-from agent_assure.schema.common import GateState, ReasonCode
+from agent_assure.schema.common import (
+    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
+    GateState,
+    ReasonCode,
+)
 from agent_assure.schema.evaluation import Finding
 from agent_assure.schema.expectation import Expectation
 from agent_assure.schema.export import writer_json_schema
@@ -74,6 +80,7 @@ from agent_assure.schema.run import (
 )
 from agent_assure.schema.suite import CompiledSuite, SuiteCase, SuiteDefaults
 from agent_assure.schema.validation import validate_artifact_payload
+from tests.historical_campaign_writer_support import load_historical_campaign_writer_execution
 
 _GENERATED_AT = "2026-07-20T00:00:00Z"
 _EVALUATION_DATE = date(2026, 7, 20)
@@ -574,8 +581,7 @@ def test_campaign_detects_mutation_of_its_isolated_source_copy(
 
 
 def test_campaign_schema_rejects_recomputed_cross_source_binding() -> None:
-    suite, source = _fixture()
-    campaign = _campaign(suite, source, seed=17).campaign
+    campaign = _campaign_for_schema_inspection()
     payload = campaign.model_dump(mode="python", exclude={"campaign_digest"})
     payload["source_digest"] = "f" * 64
 
@@ -587,15 +593,13 @@ def test_campaign_schema_rejects_recomputed_cross_source_binding() -> None:
 
 
 def test_current_campaign_rejects_v060_labels_on_nested_contract_and_result() -> None:
-    suite, source = _fixture()
-    payload = _campaign(
-        suite,
-        source,
-        seed=17,
+    payload = _campaign_for_schema_inspection(
         operator_ids=("inject-synthetic-sensitive-summary",),
-    ).campaign.model_dump(mode="json")
+    ).model_dump(mode="json")
     entries = cast(list[dict[str, Any]], payload["operator_results"])
-    entry = entries[0]
+    entry = next(
+        item for item in entries if item["operator_id"] == "inject-synthetic-sensitive-summary"
+    )
     contract = cast(dict[str, Any], entry["expected_detection_contract"])
     result = cast(dict[str, Any], entry["result"])
     contract["schema_version"] = "0.6.0"
@@ -615,14 +619,10 @@ def test_current_campaign_rejects_v060_labels_on_nested_contract_and_result() ->
 
 
 def test_frozen_v061_campaign_applies_self_digest_validation_after_shape() -> None:
-    suite, source = _fixture()
     payload = _v061_evidence_root_payload(
-        _campaign(
-            suite,
-            source,
-            seed=17,
+        _campaign_for_schema_inspection(
             operator_ids=("inject-synthetic-sensitive-summary",),
-        ).campaign.model_dump(mode="json")
+        ).model_dump(mode="json")
     )
 
     assert (
@@ -642,8 +642,7 @@ def test_frozen_v061_campaign_applies_self_digest_validation_after_shape() -> No
 
 
 def test_campaign_selected_operator_order_is_unique_and_canonical() -> None:
-    suite, source = _fixture()
-    campaign = _campaign(suite, source, seed=17).campaign
+    campaign = _campaign_for_schema_inspection()
     first, second = campaign.selected_operator_order[:2]
 
     duplicate_payload = campaign.model_dump(
@@ -670,12 +669,7 @@ def test_campaign_writer_rejects_self_valid_expected_contract_not_in_catalog(
     tmp_path: Path,
 ) -> None:
     suite, source = _fixture()
-    baseline = _campaign(
-        suite,
-        source,
-        seed=17,
-        operator_ids=("drop-material-evidence-link",),
-    )
+    baseline = _campaign_writer_preflight_baseline(suite, source)
     original_entry = baseline.campaign.operator_results[0]
     contract_payload = original_entry.expected_detection_contract.model_dump(
         mode="python",
@@ -724,12 +718,7 @@ def test_campaign_writer_rejects_invariant_family_not_in_catalog(
     tmp_path: Path,
 ) -> None:
     suite, source = _fixture()
-    baseline = _campaign(
-        suite,
-        source,
-        seed=17,
-        operator_ids=("drop-material-evidence-link",),
-    )
+    baseline = _campaign_writer_preflight_baseline(suite, source)
     original_entry = baseline.campaign.operator_results[0]
     changed_entry = original_entry.model_copy(
         update={"invariant_family": "substituted-invariant-family"}
@@ -826,11 +815,10 @@ def test_full_report_continues_after_survivor_and_fail_fast_stops() -> None:
 
 
 def test_fail_fast_campaign_cannot_claim_early_stop_after_caught() -> None:
-    suite, source = _fixture()
-    full = _campaign(suite, source, seed=17)
-    first_entry = full.campaign.operator_results[0]
-    selected = full.campaign.selected_operator_order
-    stopped_payload = full.campaign.model_dump(
+    campaign = _campaign_for_schema_inspection()
+    first_entry = campaign.operator_results[0]
+    selected = campaign.selected_operator_order
+    stopped_payload = campaign.model_dump(
         mode="python",
         exclude={"campaign_digest"},
     )
@@ -1020,13 +1008,10 @@ def test_mixed_caught_and_inapplicable_campaign_exits_successfully() -> None:
 
 
 def test_mutation_campaign_exit_code_rejects_forged_typed_campaign() -> None:
-    suite, source = _fixture(required_human_review=False)
-    campaign = _campaign(
-        suite,
-        source,
-        seed=17,
+    campaign = _campaign_for_schema_inspection(
+        required_human_review=False,
         operator_ids=("bypass-required-human-review",),
-    ).campaign.model_copy(update={"artifact_kind": "forged-campaign"})
+    ).model_copy(update={"artifact_kind": "forged-campaign"})
 
     with pytest.raises(ValidationError, match="artifact_kind"):
         mutation_campaign_exit_code(campaign)
@@ -1077,6 +1062,61 @@ def test_core_fixture_campaign_stays_within_peak_memory_budget() -> None:
 
     assert len(execution.campaign.operator_results) == _CORE_OPERATOR_COUNT
     assert peak < _CORE_PEAK_MEMORY_BUDGET_BYTES
+
+
+def _campaign_for_schema_inspection(
+    *, operator_ids: tuple[str, ...] = (), required_human_review: bool = True
+) -> AssuranceMutationCampaign:
+    """Use unchanged archival inputs for pure consumer checks in dev0.
+
+    The development package cannot generate the historical producer's wire
+    record. Its reader tests therefore inspect the genuine full archived
+    campaign; operator selection and human-review variants remain original
+    producer setup for the released-package lane. No producer or version
+    override is involved in the development lane.
+    """
+    if __version__ != LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        suite, source = _fixture(required_human_review=required_human_review)
+        return _campaign(suite, source, seed=17, operator_ids=operator_ids).campaign
+    archive = (
+        _ROOT
+        / "evidence"
+        / "synthetic"
+        / "release-control-efficacy"
+        / "mutation-results"
+        / "assurance-mutation-campaign.json"
+    )
+    raw = archive.read_bytes()
+    assert len(raw) == 360963
+    assert sha256(raw).hexdigest() == (
+        "59c0486112419cb94c98907437df59789027ba8b042c732766daa8cdff7b606d"
+    )
+    payload = json.loads(raw)
+    validate_artifact_payload(payload, "assurance-mutation-campaign")
+    archived = AssuranceMutationCampaign.model_validate(payload)
+    assert archived.producer_version == "0.7.0"
+    assert archived.campaign_digest == (
+        "f088d1944b2ce9cb23f84e24b38b68ab93e354632a34975409679328a1602f1b"
+    )
+    assert archived.mode is MutationCampaignMode.full_report
+    assert archived.completion is MutationCampaignCompletion.complete
+    assert len(archived.operator_results) == _CORE_OPERATOR_COUNT
+    assert archived.selected_operator_order == archived.executed_operator_order
+    assert all(
+        entry.result.state is MutationResultState.caught for entry in archived.operator_results
+    )
+    assert set(operator_ids).issubset(archived.selected_operator_order)
+    return archived
+
+
+def _campaign_writer_preflight_baseline(
+    suite: CompiledSuite, source: dict[str, object]
+) -> MutationCampaignExecution:
+    # Only the old producer setup is replaced. The current writer still runs
+    # its original catalog/campaign coherence checks; no descriptor is rebuilt.
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        return load_historical_campaign_writer_execution(suite, source)
+    return _campaign(suite, source, seed=17, operator_ids=("drop-material-evidence-link",))
 
 
 def _campaign(

@@ -11,6 +11,7 @@ from click import unstyle
 from typer.testing import CliRunner
 
 import agent_assure.ci as ci_module
+from agent_assure import __version__
 from agent_assure.artifact_io import file_sha256, unlink_file_if_exists
 from agent_assure.authoring.compiler import compile_suite
 from agent_assure.ci import run_ci
@@ -21,13 +22,19 @@ from agent_assure.policies.base import GateProfile, Waiver
 from agent_assure.privacy.detectors import PRIVACY_PROFILE_DIGEST, PRIVACY_PROFILE_ID
 from agent_assure.reporting.graph import write_evidence_graph
 from agent_assure.runner.fixture_runner import load_variant_config, run_suite, write_runset
-from agent_assure.schema.common import ComparisonClassification, GateState, Severity
+from agent_assure.schema.common import (
+    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
+    ComparisonClassification,
+    GateState,
+    Severity,
+)
 from agent_assure.schema.comparison import ComparisonSummary
 from agent_assure.schema.environment import EnvironmentInfo
 from agent_assure.schema.evaluation import EvaluationSummary
 from agent_assure.schema.graph import AssuranceEvidenceGraph
 from agent_assure.schema.packet import EvidencePacket, PacketArtifactDigest
 from agent_assure.schema.release import ReleaseArtifact, ReleaseArtifactManifest
+from tests.unit.schema.test_sensitivity_schema import _historical_sensitivity_report
 
 RUNNER = CliRunner()
 SUITE = Path("examples/prior_auth_synthetic/suite.yaml")
@@ -575,26 +582,60 @@ def test_ci_gate_text_sanitizes_terminal_controls_but_json_preserves_values(
 def test_ci_gate_infers_packet_local_producer_root_inside_git(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     out = repo / "sensitivity-output"
-    example = Path("examples/evidence_sensitivity")
-    produced = RUNNER.invoke(
-        app,
-        [
-            "rag",
-            "sensitivity",
-            "--suite",
-            str(example / "responsive_suite.yaml"),
-            "--baseline-corpus",
-            str(example / "corpora" / "policy_a"),
-            "--counterfactual-corpus",
-            str(example / "corpora" / "policy_b"),
-            "--knowledge-contract",
-            str(example / "knowledge-contract.yaml"),
-            "--expected-relation",
-            "decision_flip",
-            "--out",
-            str(out),
-        ],
-    )
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        # Produce the supported packet from genuine historical input bytes;
+        # preserve the packet-local root independently of the Git root.
+        report = _historical_sensitivity_report("responsive")
+        out.mkdir(parents=True)
+        evaluation_path = out / "counterfactual-evaluation-summary.json"
+        sensitivity_path = out / "evidence-sensitivity.json"
+        _write_json(evaluation_path, report.counterfactual_evaluation.model_dump(mode="json"))
+        _write_json(sensitivity_path, report.model_dump(mode="json"))
+        produced = RUNNER.invoke(
+            app,
+            [
+                "packet",
+                "build",
+                str(evaluation_path),
+                "--evidence-sensitivity",
+                str(sensitivity_path),
+                "--out",
+                str(out / "evidence-packet.json"),
+                "--project-root",
+                str(out),
+            ],
+        )
+        assert produced.exit_code == 0, produced.output
+        packet = EvidencePacket.model_validate_json((out / "evidence-packet.json").read_bytes())
+        assert packet.release_manifest is not None
+        evaluation_ref = next(
+            artifact
+            for artifact in packet.release_manifest.artifacts
+            if artifact.role == "evaluation-summary"
+        )
+        assert evaluation_ref.path == evaluation_path.name
+        assert not (repo / evaluation_ref.path).exists()
+    else:
+        example = Path("examples/evidence_sensitivity")
+        produced = RUNNER.invoke(
+            app,
+            [
+                "rag",
+                "sensitivity",
+                "--suite",
+                str(example / "responsive_suite.yaml"),
+                "--baseline-corpus",
+                str(example / "corpora" / "policy_a"),
+                "--counterfactual-corpus",
+                str(example / "corpora" / "policy_b"),
+                "--knowledge-contract",
+                str(example / "knowledge-contract.yaml"),
+                "--expected-relation",
+                "decision_flip",
+                "--out",
+                str(out),
+            ],
+        )
     assert produced.exit_code == 0, produced.output
     _init_git_repo(repo)
 

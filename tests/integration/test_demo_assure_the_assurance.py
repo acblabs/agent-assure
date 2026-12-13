@@ -16,7 +16,7 @@ from agent_assure.demo.assure_the_assurance import (
     _offline_network_guard,
     render_assure_the_assurance_text,
 )
-from agent_assure.demo.common import DemoError
+from agent_assure.demo.common import DemoError, prepare_output_dir
 from agent_assure.reporting.campaign import validate_mutation_campaign_artifact_generation
 from agent_assure.reporting.packet import (
     load_evidence_packet,
@@ -307,6 +307,37 @@ def test_assure_demo_parent_guard_blocks_udp_sendto() -> None:
                 probe.sendto(b"offline-probe", ("127.0.0.1", 9))
         finally:
             probe.close()
+
+
+def test_assure_demo_invalidates_stale_success_when_parent_network_is_blocked(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = prepare_output_dir(tmp_path / "assure-the-assurance", clean=True)
+    summary_path = out / "demo-summary.json"
+    summary_path.write_text('{"status":"success"}', encoding="utf-8")
+
+    def unguarded_network(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("parent demo network primitive was not guarded")
+
+    def attempt_network(**_kwargs: object) -> None:
+        socket.create_connection(("127.0.0.1", 9))
+
+    monkeypatch.setattr(socket, "create_connection", unguarded_network)
+    monkeypatch.setattr(
+        "agent_assure.demo.assure_the_assurance._run_baseline_commands",
+        attempt_network,
+    )
+    result = RUNNER.invoke(
+        app,
+        ["demo", "assure-the-assurance", "--out", str(out), "--no-clean", "--format", "json"],
+    )
+
+    assert result.exit_code == 1
+    payload = cast(dict[str, Any], json.loads(result.output))
+    assert payload["status"] == "failure"
+    assert "network access is disabled" in cast(str, payload["error"])
+    assert not summary_path.exists()
 
 
 @pytest.mark.parametrize(

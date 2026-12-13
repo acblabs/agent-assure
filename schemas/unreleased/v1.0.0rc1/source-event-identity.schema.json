@@ -1,0 +1,46 @@
+{
+  "$id": "https://acblabs.github.io/agent-assure/schemas/v1.0.0rc1/source-event-identity.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The exact five-field identity defined by ADR-V1-SCHEMA.\n\nComponents retain their original Unicode, case and whitespace. This value\nhas no persisted-artifact envelope, implicit discriminator or self-digest;\na consumer must bind all components rather than concatenate delimiters.",
+  "properties": {
+    "event_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "identity_contract_id": {
+      "const": "source-event-identity/v1",
+      "title": "Identity Contract Id",
+      "type": "string"
+    },
+    "producer_epoch": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Producer Epoch",
+      "type": "string"
+    },
+    "producer_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Producer Id",
+      "type": "string"
+    },
+    "run_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "identity_contract_id",
+    "run_id",
+    "producer_id",
+    "producer_epoch",
+    "event_id"
+  ],
+  "title": "SourceEventIdentity",
+  "type": "object"
+}

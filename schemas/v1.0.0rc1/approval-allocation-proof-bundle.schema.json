@@ -1,0 +1,1711 @@
+{
+  "$defs": {
+    "CompletePairUniverseProjection": {
+      "additionalProperties": false,
+      "description": "ADR0017's exact projection, not proof that a caller's facts are eligible.",
+      "properties": {
+        "action_vertex_keys": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "const": "action",
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/SourceEventIdentity"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 128,
+          "title": "Action Vertex Keys",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "approval_use_semantics": {
+          "const": "allocation_feasibility",
+          "title": "Approval Use Semantics",
+          "type": "string"
+        },
+        "approval_vertex_keys": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "const": "approval",
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/SourceEventIdentity"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 128,
+          "title": "Approval Vertex Keys",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "contract_id": {
+          "const": "complete-pair-universe/v1",
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "edge_uncertainty_contract_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Edge Uncertainty Contract Id",
+          "type": "string"
+        },
+        "fixed_non_order_eligible_pairs": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "const": "approval",
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/SourceEventIdentity"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "const": "action",
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/SourceEventIdentity"
+                  }
+                ],
+                "type": "array"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 16384,
+          "title": "Fixed Non Order Eligible Pairs",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "fixed_pair_universe_complete": {
+          "const": true,
+          "title": "Fixed Pair Universe Complete",
+          "type": "boolean"
+        },
+        "omitted_pairs_semantics": {
+          "const": "fixed_ineligible",
+          "title": "Omitted Pairs Semantics",
+          "type": "string"
+        },
+        "vertex_identity_contract_id": {
+          "const": "source-event-identity/v1",
+          "title": "Vertex Identity Contract Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_id",
+        "approval_use_semantics",
+        "edge_uncertainty_contract_id",
+        "vertex_identity_contract_id",
+        "approval_vertex_keys",
+        "action_vertex_keys",
+        "fixed_non_order_eligible_pairs",
+        "omitted_pairs_semantics",
+        "fixed_pair_universe_complete"
+      ],
+      "title": "CompletePairUniverseProjection",
+      "type": "object"
+    },
+    "HallDeficiencyData": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "const": "action",
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/SourceEventIdentity"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 128,
+          "title": "Actions",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "deficiency": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Deficiency",
+          "type": "integer"
+        },
+        "graph_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Graph Digest",
+          "type": "string"
+        },
+        "graph_role": {
+          "enum": [
+            "must",
+            "may"
+          ],
+          "title": "Graph Role",
+          "type": "string"
+        },
+        "neighbors": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "const": "approval",
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/SourceEventIdentity"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 128,
+          "title": "Neighbors",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "graph_role",
+        "graph_digest",
+        "actions",
+        "neighbors",
+        "deficiency"
+      ],
+      "title": "HallDeficiencyData",
+      "type": "object"
+    },
+    "ImpossibilityCycleData": {
+      "additionalProperties": false,
+      "properties": {
+        "graph_role": {
+          "enum": [
+            "must",
+            "may"
+          ],
+          "title": "Graph Role",
+          "type": "string"
+        },
+        "vertices": {
+          "items": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "const": "approval",
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/SourceEventIdentity"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "const": "action",
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/SourceEventIdentity"
+                  }
+                ],
+                "type": "array"
+              }
+            ]
+          },
+          "maxItems": 257,
+          "minItems": 3,
+          "title": "Vertices",
+          "type": "array"
+        }
+      },
+      "required": [
+        "graph_role",
+        "vertices"
+      ],
+      "title": "ImpossibilityCycleData",
+      "type": "object"
+    },
+    "MatchingGraphProjection": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted_facts_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Accepted Facts Digest",
+          "type": "string"
+        },
+        "action_vertex_keys": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "const": "action",
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/SourceEventIdentity"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 128,
+          "title": "Action Vertex Keys",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "approval_vertex_keys": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "const": "approval",
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/SourceEventIdentity"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 128,
+          "title": "Approval Vertex Keys",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "contract_id": {
+          "const": "matching-graph/v1",
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "edges": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "const": "approval",
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/SourceEventIdentity"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "const": "action",
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/SourceEventIdentity"
+                  }
+                ],
+                "type": "array"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 16384,
+          "title": "Edges",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "fixed_pair_universe_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Fixed Pair Universe Digest",
+          "type": "string"
+        },
+        "graph_role": {
+          "enum": [
+            "must",
+            "may"
+          ],
+          "title": "Graph Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_id",
+        "graph_role",
+        "accepted_facts_digest",
+        "fixed_pair_universe_digest",
+        "approval_vertex_keys",
+        "action_vertex_keys",
+        "edges"
+      ],
+      "title": "MatchingGraphProjection",
+      "type": "object"
+    },
+    "MatchingHistoryProjection": {
+      "additionalProperties": false,
+      "description": "The discriminator is intentionally different from its hash domain.",
+      "properties": {
+        "accepted_facts_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Accepted Facts Digest",
+          "type": "string"
+        },
+        "completion_domain_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Completion Domain Id",
+          "type": "string"
+        },
+        "contract_id": {
+          "const": "matching-history-projection/v1",
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "fixed_pair_universe_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Fixed Pair Universe Digest",
+          "type": "string"
+        },
+        "ordered_vertex_keys": {
+          "items": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "const": "approval",
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/SourceEventIdentity"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "const": "action",
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/SourceEventIdentity"
+                  }
+                ],
+                "type": "array"
+              }
+            ]
+          },
+          "maxItems": 256,
+          "title": "Ordered Vertex Keys",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "contract_id",
+        "completion_domain_id",
+        "accepted_facts_digest",
+        "fixed_pair_universe_digest",
+        "ordered_vertex_keys"
+      ],
+      "title": "MatchingHistoryProjection",
+      "type": "object"
+    },
+    "MatchingWitnessCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "history_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "History Digest",
+          "type": "string"
+        },
+        "history_projection": {
+          "$ref": "#/$defs/MatchingHistoryProjection"
+        },
+        "witness_class": {
+          "enum": [
+            "failing",
+            "passing"
+          ],
+          "title": "Witness Class",
+          "type": "string"
+        }
+      },
+      "required": [
+        "witness_class",
+        "history_projection",
+        "history_digest"
+      ],
+      "title": "MatchingWitnessCandidate",
+      "type": "object"
+    },
+    "MatchingWitnessCandidateSetProjection": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted_facts_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Accepted Facts Digest",
+          "type": "string"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/MatchingWitnessCandidate"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "title": "Candidates",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "completion_domain_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Completion Domain Id",
+          "type": "string"
+        },
+        "contract_id": {
+          "const": "matching-witness-candidate-set/v1",
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "fixed_pair_universe_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Fixed Pair Universe Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_id",
+        "completion_domain_id",
+        "accepted_facts_digest",
+        "fixed_pair_universe_digest",
+        "candidates"
+      ],
+      "title": "MatchingWitnessCandidateSetProjection",
+      "type": "object"
+    },
+    "MayDeficiencyCertificate": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "may-deficiency",
+          "title": "Kind",
+          "type": "string"
+        },
+        "may_deficiency": {
+          "$ref": "#/$defs/HallDeficiencyData"
+        }
+      },
+      "required": [
+        "kind",
+        "may_deficiency"
+      ],
+      "title": "MayDeficiencyCertificate",
+      "type": "object"
+    },
+    "MiddleCaseCertificate": {
+      "additionalProperties": false,
+      "properties": {
+        "cycles": {
+          "items": {
+            "$ref": "#/$defs/ImpossibilityCycleData"
+          },
+          "maxItems": 2,
+          "title": "Cycles",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "failing_witness": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MatchingWitnessCandidate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fallback_candidate_set_digest": {
+          "anyOf": [
+            {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fallback Candidate Set Digest"
+        },
+        "fallback_candidates": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MatchingWitnessCandidateSetProjection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "const": "unresolved-middle",
+          "title": "Kind",
+          "type": "string"
+        },
+        "may_matching": {
+          "$ref": "#/$defs/SaturatingMatchingData"
+        },
+        "method_completeness": {
+          "enum": [
+            "complete",
+            "incomplete"
+          ],
+          "title": "Method Completeness",
+          "type": "string"
+        },
+        "must_deficiency": {
+          "$ref": "#/$defs/HallDeficiencyData"
+        },
+        "passing_witness": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MatchingWitnessCandidate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "const": "PARTIAL_MATCHING_DOMAIN_UNSUPPORTED",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason Code"
+        },
+        "unresolved_pairs": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "const": "approval",
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/SourceEventIdentity"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "const": "action",
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/SourceEventIdentity"
+                  }
+                ],
+                "type": "array"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 16384,
+          "title": "Unresolved Pairs",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "must_deficiency",
+        "may_matching",
+        "unresolved_pairs",
+        "failing_witness",
+        "passing_witness",
+        "cycles",
+        "fallback_candidates",
+        "fallback_candidate_set_digest",
+        "method_completeness",
+        "reason_code"
+      ],
+      "title": "MiddleCaseCertificate",
+      "type": "object"
+    },
+    "MustSaturationCertificate": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "must-saturation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "must_matching": {
+          "$ref": "#/$defs/SaturatingMatchingData"
+        }
+      },
+      "required": [
+        "kind",
+        "must_matching"
+      ],
+      "title": "MustSaturationCertificate",
+      "type": "object"
+    },
+    "SaturatingMatchingData": {
+      "additionalProperties": false,
+      "description": "A supplied matching certificate, not a matching solver or authority claim.",
+      "properties": {
+        "graph_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Graph Digest",
+          "type": "string"
+        },
+        "graph_role": {
+          "enum": [
+            "must",
+            "may"
+          ],
+          "title": "Graph Role",
+          "type": "string"
+        },
+        "matching": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "const": "approval",
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/SourceEventIdentity"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "const": "action",
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/SourceEventIdentity"
+                  }
+                ],
+                "type": "array"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 16384,
+          "title": "Matching",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "graph_role",
+        "graph_digest",
+        "matching"
+      ],
+      "title": "SaturatingMatchingData",
+      "type": "object"
+    },
+    "SourceEventIdentity": {
+      "additionalProperties": false,
+      "description": "The exact five-field identity defined by ADR-V1-SCHEMA.\n\nComponents retain their original Unicode, case and whitespace. This value\nhas no persisted-artifact envelope, implicit discriminator or self-digest;\na consumer must bind all components rather than concatenate delimiters.",
+      "properties": {
+        "event_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Event Id",
+          "type": "string"
+        },
+        "identity_contract_id": {
+          "const": "source-event-identity/v1",
+          "title": "Identity Contract Id",
+          "type": "string"
+        },
+        "producer_epoch": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Producer Epoch",
+          "type": "string"
+        },
+        "producer_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Producer Id",
+          "type": "string"
+        },
+        "run_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "identity_contract_id",
+        "run_id",
+        "producer_id",
+        "producer_epoch",
+        "event_id"
+      ],
+      "title": "SourceEventIdentity",
+      "type": "object"
+    },
+    "V1ContractReference": {
+      "additionalProperties": false,
+      "properties": {
+        "contract_id": {
+          "enum": [
+            "approval-allocation-proof-bundle/v1",
+            "approval-receipt/v1",
+            "assurance-head-commit-proof/v1",
+            "assurance-registry-descriptor/v1",
+            "assurance-release-head/v1",
+            "authorization-artifact/v1",
+            "authorization-capability-preflight/v1",
+            "candidate-equivalence-transfer/v1",
+            "candidate-install-verification/v1",
+            "channel-artifact-manifest/v1",
+            "channel-publication-receipt/v1",
+            "dispatch-context/v1",
+            "evidence-consumer-disposition/v1",
+            "evidence-consumer-drain-completion/v1",
+            "exceptional-deployment-authorization/v1",
+            "model-identity/v1",
+            "optional-train-start-threshold-evaluation/v1",
+            "pilot-bundle/v1",
+            "pilot-readiness/v1",
+            "preview-publication/v1",
+            "product-evidence-snapshot/v1",
+            "product-exposure-floor-evaluation/v1",
+            "product-gate-generation/v1",
+            "product-gate-producer-consumer-binding/v1",
+            "product-gate-record/v1",
+            "product-gate-sequence-head/v1",
+            "product-gate-series-controller/v1",
+            "product-gate-trusted-time-order/v1",
+            "product-threshold-definition/v1",
+            "profile-lifecycle-transition/v1",
+            "qualification-bundle/v1",
+            "release-candidate-manifest/v1",
+            "required-claim-manifest/v1",
+            "rollback-consumption-receipt/v1",
+            "rollback-nonce-state/v1",
+            "signature-envelope/v1",
+            "source-event-identity/v1",
+            "statistical-bundle-close-receipt/v1",
+            "statistical-checkpoint/v1",
+            "statistical-registration/v1",
+            "structural-exploratory-topology-report/v1",
+            "veto-record/v1"
+          ],
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Digest",
+          "type": "string"
+        },
+        "instance_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Instance Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "contract",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "contract_id",
+        "instance_id",
+        "digest"
+      ],
+      "title": "V1ContractReference",
+      "type": "object"
+    },
+    "V1CurrentDependency": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "current",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/V1ContractReference"
+        }
+      },
+      "required": [
+        "kind",
+        "target"
+      ],
+      "title": "V1CurrentDependency",
+      "type": "object"
+    },
+    "V1CurrentSubjectReference": {
+      "additionalProperties": false,
+      "description": "The current subject has no own digest inside its embedded graph.",
+      "properties": {
+        "kind": {
+          "const": "subject",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "V1CurrentSubjectReference",
+      "type": "object"
+    },
+    "V1DependencyEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "dependency": {
+          "discriminator": {
+            "mapping": {
+              "current": "#/$defs/V1CurrentDependency",
+              "external": "#/$defs/V1ExternalDependency",
+              "historical": "#/$defs/V1HistoricalDependency",
+              "projection": "#/$defs/V1ProjectionDependency"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/V1CurrentDependency"
+            },
+            {
+              "$ref": "#/$defs/V1ProjectionDependency"
+            },
+            {
+              "$ref": "#/$defs/V1ExternalDependency"
+            },
+            {
+              "$ref": "#/$defs/V1HistoricalDependency"
+            }
+          ],
+          "title": "Dependency"
+        },
+        "source": {
+          "discriminator": {
+            "mapping": {
+              "contract": "#/$defs/V1ContractReference",
+              "external": "#/$defs/V1ExternalReference",
+              "projection": "#/$defs/V1ProjectionReference",
+              "subject": "#/$defs/V1CurrentSubjectReference"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/V1CurrentSubjectReference"
+            },
+            {
+              "$ref": "#/$defs/V1ContractReference"
+            },
+            {
+              "$ref": "#/$defs/V1ProjectionReference"
+            },
+            {
+              "$ref": "#/$defs/V1ExternalReference"
+            }
+          ],
+          "title": "Source"
+        }
+      },
+      "required": [
+        "source",
+        "dependency"
+      ],
+      "title": "V1DependencyEdge",
+      "type": "object"
+    },
+    "V1DigestGraph": {
+      "additionalProperties": false,
+      "description": "Complete declared instance graph; structural validity is not authentication.",
+      "properties": {
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/V1DependencyEdge"
+          },
+          "maxItems": 8192,
+          "title": "Edges",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/V1DigestNode"
+          },
+          "maxItems": 1024,
+          "title": "Nodes",
+          "type": "array"
+        },
+        "subject": {
+          "$ref": "#/$defs/V1DigestSubject"
+        }
+      },
+      "required": [
+        "subject",
+        "nodes",
+        "edges"
+      ],
+      "title": "V1DigestGraph",
+      "type": "object"
+    },
+    "V1DigestNode": {
+      "additionalProperties": false,
+      "properties": {
+        "dependencies": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "current": "#/$defs/V1CurrentDependency",
+                "external": "#/$defs/V1ExternalDependency",
+                "historical": "#/$defs/V1HistoricalDependency",
+                "projection": "#/$defs/V1ProjectionDependency"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/V1CurrentDependency"
+              },
+              {
+                "$ref": "#/$defs/V1ProjectionDependency"
+              },
+              {
+                "$ref": "#/$defs/V1ExternalDependency"
+              },
+              {
+                "$ref": "#/$defs/V1HistoricalDependency"
+              }
+            ]
+          },
+          "maxItems": 2048,
+          "title": "Dependencies",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "lineage_positions": {
+          "items": {
+            "$ref": "#/$defs/V1LineagePosition"
+          },
+          "maxItems": 16,
+          "title": "Lineage Positions",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "reference": {
+          "discriminator": {
+            "mapping": {
+              "contract": "#/$defs/V1ContractReference",
+              "external": "#/$defs/V1ExternalReference",
+              "projection": "#/$defs/V1ProjectionReference"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/V1ContractReference"
+            },
+            {
+              "$ref": "#/$defs/V1ProjectionReference"
+            },
+            {
+              "$ref": "#/$defs/V1ExternalReference"
+            }
+          ],
+          "title": "Reference"
+        },
+        "scope_digest": {
+          "anyOf": [
+            {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Scope Digest"
+        }
+      },
+      "required": [
+        "reference",
+        "scope_digest",
+        "lineage_positions",
+        "dependencies"
+      ],
+      "title": "V1DigestNode",
+      "type": "object"
+    },
+    "V1DigestSubject": {
+      "additionalProperties": false,
+      "properties": {
+        "contract_id": {
+          "enum": [
+            "approval-allocation-proof-bundle/v1",
+            "approval-receipt/v1",
+            "assurance-head-commit-proof/v1",
+            "assurance-registry-descriptor/v1",
+            "assurance-release-head/v1",
+            "authorization-artifact/v1",
+            "authorization-capability-preflight/v1",
+            "candidate-equivalence-transfer/v1",
+            "candidate-install-verification/v1",
+            "channel-artifact-manifest/v1",
+            "channel-publication-receipt/v1",
+            "dispatch-context/v1",
+            "evidence-consumer-disposition/v1",
+            "evidence-consumer-drain-completion/v1",
+            "exceptional-deployment-authorization/v1",
+            "model-identity/v1",
+            "optional-train-start-threshold-evaluation/v1",
+            "pilot-bundle/v1",
+            "pilot-readiness/v1",
+            "preview-publication/v1",
+            "product-evidence-snapshot/v1",
+            "product-exposure-floor-evaluation/v1",
+            "product-gate-generation/v1",
+            "product-gate-producer-consumer-binding/v1",
+            "product-gate-record/v1",
+            "product-gate-sequence-head/v1",
+            "product-gate-series-controller/v1",
+            "product-gate-trusted-time-order/v1",
+            "product-threshold-definition/v1",
+            "profile-lifecycle-transition/v1",
+            "qualification-bundle/v1",
+            "release-candidate-manifest/v1",
+            "required-claim-manifest/v1",
+            "rollback-consumption-receipt/v1",
+            "rollback-nonce-state/v1",
+            "signature-envelope/v1",
+            "source-event-identity/v1",
+            "statistical-bundle-close-receipt/v1",
+            "statistical-checkpoint/v1",
+            "statistical-registration/v1",
+            "structural-exploratory-topology-report/v1",
+            "veto-record/v1"
+          ],
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "dependencies": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "current": "#/$defs/V1CurrentDependency",
+                "external": "#/$defs/V1ExternalDependency",
+                "historical": "#/$defs/V1HistoricalDependency",
+                "projection": "#/$defs/V1ProjectionDependency"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/V1CurrentDependency"
+              },
+              {
+                "$ref": "#/$defs/V1ProjectionDependency"
+              },
+              {
+                "$ref": "#/$defs/V1ExternalDependency"
+              },
+              {
+                "$ref": "#/$defs/V1HistoricalDependency"
+              }
+            ]
+          },
+          "maxItems": 2048,
+          "title": "Dependencies",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "instance_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Instance Id",
+          "type": "string"
+        },
+        "lineage_positions": {
+          "items": {
+            "$ref": "#/$defs/V1LineagePosition"
+          },
+          "maxItems": 16,
+          "title": "Lineage Positions",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Scope Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_id",
+        "instance_id",
+        "scope_digest",
+        "lineage_positions",
+        "dependencies"
+      ],
+      "title": "V1DigestSubject",
+      "type": "object"
+    },
+    "V1ExternalDependency": {
+      "additionalProperties": false,
+      "properties": {
+        "binding_role": {
+          "enum": [
+            "policy",
+            "trust",
+            "schema",
+            "build",
+            "method",
+            "source-ledger"
+          ],
+          "title": "Binding Role",
+          "type": "string"
+        },
+        "kind": {
+          "const": "external",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/V1ExternalReference"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "binding_role"
+      ],
+      "title": "V1ExternalDependency",
+      "type": "object"
+    },
+    "V1ExternalReference": {
+      "additionalProperties": false,
+      "properties": {
+        "dependency_kind": {
+          "enum": [
+            "policy",
+            "trust",
+            "schema",
+            "build",
+            "method",
+            "source-ledger"
+          ],
+          "title": "Dependency Kind",
+          "type": "string"
+        },
+        "digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Digest",
+          "type": "string"
+        },
+        "digest_basis": {
+          "enum": [
+            "exact-file-bytes",
+            "domain-separated-projection"
+          ],
+          "title": "Digest Basis",
+          "type": "string"
+        },
+        "instance_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Instance Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "external",
+          "title": "Kind",
+          "type": "string"
+        },
+        "projection_domain": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Projection Domain"
+        }
+      },
+      "required": [
+        "kind",
+        "dependency_kind",
+        "instance_id",
+        "digest",
+        "digest_basis",
+        "projection_domain"
+      ],
+      "title": "V1ExternalReference",
+      "type": "object"
+    },
+    "V1HistoricalDependency": {
+      "additionalProperties": false,
+      "properties": {
+        "ancestry_proof": {
+          "$ref": "#/$defs/V1ExternalReference"
+        },
+        "binding_role": {
+          "enum": [
+            "source_candidate",
+            "expected_predecessor",
+            "committed_predecessor_release_basis",
+            "parent_generation",
+            "already_committed_basis_time",
+            "signed_predecessor_state",
+            "expected_store_predecessor",
+            "accepted_predecessor_checkpoint"
+          ],
+          "title": "Binding Role",
+          "type": "string"
+        },
+        "kind": {
+          "const": "historical",
+          "title": "Kind",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/V1LineageScope"
+        },
+        "source_index": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Source Index",
+          "type": "integer"
+        },
+        "target": {
+          "$ref": "#/$defs/V1ContractReference"
+        },
+        "target_index": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Target Index",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "binding_role",
+        "scope",
+        "source_index",
+        "target_index",
+        "ancestry_proof"
+      ],
+      "title": "V1HistoricalDependency",
+      "type": "object"
+    },
+    "V1LineagePosition": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "scope": {
+          "$ref": "#/$defs/V1LineageScope"
+        }
+      },
+      "required": [
+        "scope",
+        "index"
+      ],
+      "title": "V1LineagePosition",
+      "type": "object"
+    },
+    "V1LineageScope": {
+      "additionalProperties": false,
+      "properties": {
+        "scope_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Scope Id",
+          "type": "string"
+        },
+        "scope_kind": {
+          "enum": [
+            "series",
+            "family",
+            "registry"
+          ],
+          "title": "Scope Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope_kind",
+        "scope_id"
+      ],
+      "title": "V1LineageScope",
+      "type": "object"
+    },
+    "V1ProjectionDependency": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "projection",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "discriminator": {
+            "mapping": {
+              "contract": "#/$defs/V1ContractReference",
+              "projection": "#/$defs/V1ProjectionReference"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/V1ContractReference"
+            },
+            {
+              "$ref": "#/$defs/V1ProjectionReference"
+            }
+          ],
+          "title": "Target"
+        }
+      },
+      "required": [
+        "kind",
+        "target"
+      ],
+      "title": "V1ProjectionDependency",
+      "type": "object"
+    },
+    "V1ProjectionReference": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Digest",
+          "type": "string"
+        },
+        "kind": {
+          "const": "projection",
+          "title": "Kind",
+          "type": "string"
+        },
+        "projection_id": {
+          "enum": [
+            "complete-pair-universe/v1",
+            "matching-graph/v1",
+            "matching-history-projection/v1",
+            "matching-witness-candidate-set/v1"
+          ],
+          "title": "Projection Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "projection_id",
+        "digest"
+      ],
+      "title": "V1ProjectionReference",
+      "type": "object"
+    }
+  },
+  "$id": "https://acblabs.github.io/agent-assure/schemas/v1.0.0rc1/approval-allocation-proof-bundle.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Production subject with its exact self-digest; detached signatures stay external.",
+  "properties": {
+    "accepted_facts_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Accepted Facts Digest",
+      "type": "string"
+    },
+    "accepted_facts_reference": {
+      "$ref": "#/$defs/V1ExternalReference"
+    },
+    "artifact_kind": {
+      "const": "approval-allocation-proof-bundle",
+      "title": "Artifact Kind",
+      "type": "string"
+    },
+    "bundle_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Bundle Id",
+      "type": "string"
+    },
+    "canonical_certificate": {
+      "discriminator": {
+        "mapping": {
+          "may-deficiency": "#/$defs/MayDeficiencyCertificate",
+          "must-saturation": "#/$defs/MustSaturationCertificate",
+          "unresolved-middle": "#/$defs/MiddleCaseCertificate"
+        },
+        "propertyName": "kind"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/MustSaturationCertificate"
+        },
+        {
+          "$ref": "#/$defs/MayDeficiencyCertificate"
+        },
+        {
+          "$ref": "#/$defs/MiddleCaseCertificate"
+        }
+      ],
+      "title": "Canonical Certificate"
+    },
+    "certificate_algorithm_id": {
+      "const": "approval-allocation-proof-bundle/v1",
+      "title": "Certificate Algorithm Id",
+      "type": "string"
+    },
+    "classification_basis": {
+      "enum": [
+        "must-saturation",
+        "may-deficiency",
+        "unresolved-middle"
+      ],
+      "title": "Classification Basis",
+      "type": "string"
+    },
+    "completion_domain_id": {
+      "const": "strict-precedence-only/v1",
+      "title": "Completion Domain Id",
+      "type": "string"
+    },
+    "contract_id": {
+      "const": "approval-allocation-proof-bundle/v1",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "cycle_algorithm_id": {
+      "const": "ordered-dfs-cycle/v1",
+      "title": "Cycle Algorithm Id",
+      "type": "string"
+    },
+    "dependency_graph": {
+      "$ref": "#/$defs/V1DigestGraph"
+    },
+    "fixed_pair_universe_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Fixed Pair Universe Digest",
+      "type": "string"
+    },
+    "may_graph": {
+      "$ref": "#/$defs/MatchingGraphProjection"
+    },
+    "may_graph_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "May Graph Digest",
+      "type": "string"
+    },
+    "method_id": {
+      "const": "edge-monotone-box/v1",
+      "title": "Method Id",
+      "type": "string"
+    },
+    "method_profile_reference": {
+      "$ref": "#/$defs/V1ExternalReference"
+    },
+    "must_graph": {
+      "$ref": "#/$defs/MatchingGraphProjection"
+    },
+    "must_graph_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Must Graph Digest",
+      "type": "string"
+    },
+    "order_algorithm_id": {
+      "const": "lexicographic-kahn/v1",
+      "title": "Order Algorithm Id",
+      "type": "string"
+    },
+    "pair_universe": {
+      "$ref": "#/$defs/CompletePairUniverseProjection"
+    },
+    "proof_bundle_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Proof Bundle Digest",
+      "type": "string"
+    },
+    "schema_reference": {
+      "$ref": "#/$defs/V1ExternalReference"
+    },
+    "schema_version": {
+      "const": "1.0.0rc1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Scope Digest",
+      "type": "string"
+    },
+    "subject_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Subject Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract_id",
+    "artifact_kind",
+    "schema_version",
+    "bundle_id",
+    "subject_id",
+    "scope_digest",
+    "method_id",
+    "completion_domain_id",
+    "order_algorithm_id",
+    "cycle_algorithm_id",
+    "certificate_algorithm_id",
+    "accepted_facts_digest",
+    "accepted_facts_reference",
+    "method_profile_reference",
+    "schema_reference",
+    "pair_universe",
+    "fixed_pair_universe_digest",
+    "must_graph",
+    "must_graph_digest",
+    "may_graph",
+    "may_graph_digest",
+    "classification_basis",
+    "canonical_certificate",
+    "dependency_graph",
+    "proof_bundle_digest"
+  ],
+  "title": "AuthorizationProofBundle",
+  "type": "object"
+}

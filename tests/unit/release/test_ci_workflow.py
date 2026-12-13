@@ -7,50 +7,166 @@ from pathlib import Path
 import yaml
 from packaging.version import Version
 
+from tests.release_identity_support import release_contract_package_version
+
 ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_release_validating_ci_job_fetches_full_history() -> None:
-    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    test_job = workflow.split("  test:\n", maxsplit=1)[1].split(
-        "  schema-immutability:\n", maxsplit=1
-    )[0]
+    workflow = yaml.safe_load(
+        (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    )
+    jobs = workflow["jobs"]
+    expected_matrix = {
+        "fail-fast": False,
+        "matrix": {"python-version": ["3.11", "3.12", "3.13", "3.14"]},
+    }
+    for name in ("test", "historical-release-gate"):
+        job = jobs[name]
+        assert job["strategy"] == expected_matrix
+        checkout = next(
+            step
+            for step in job["steps"]
+            if str(step.get("uses", "")).startswith("actions/checkout@")
+        )
+        assert checkout["with"] == {"fetch-depth": 0, "persist-credentials": False}
+        assert job["timeout-minutes"] == 180
+    current = "\n".join(str(step.get("run", "")) for step in jobs["test"]["steps"])
+    historical = "\n".join(
+        str(step.get("run", "")) for step in jobs["historical-release-gate"]["steps"]
+    )
+    assert "make release-check" not in current
+    assert "scripts/update_golden.py" not in current
+    assert "python scripts/replay_s3e3_release_gate.py" in historical
+    assert '--python-version "${{ matrix.python-version }}" --hosted-ci --allow-index' in historical
+    assert '--scratch "$RUNNER_TEMP/s3e3-release-${{ matrix.python-version }}"' in historical
+    assert "1.0.0a3.dev0" not in historical
 
-    assert "fetch-depth: 0" in test_job
-    assert "make release-check" in test_job
+
+def test_current_development_matrix_preserves_applicable_engineering_obligations() -> None:
+    workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+    steps = workflow["jobs"]["test"]["steps"]
+    commands = "\n".join(str(step.get("run", "")) for step in steps)
+    assert "python -m pip install --require-hashes -r requirements.lock" in commands
+    assert "make lint type dependency-lock-freshness" in commands
+    assert "python -m pytest -p no:cacheprovider --s3e3-development-lane" in commands
+    assert (
+        "make docs-align claim-boundary examples-parity reproduction-index-check build schema-check"
+        in commands
+    )
+    assert "python -m twine check dist/*" in commands
+    assert "python scripts/check_wheel_contents.py" in commands
+    assert "check_frozen_schemas.py --writer-schema-version 1.0.0rc1" in commands
+    assert "check_schema_staging.py --writer-schema-version 1.0.0rc1" in commands
+    assert '"$installed_python" -m pip check' in commands
+    assert 'test "$("$cli" --version)" = "1.0.0a3.dev0"' in commands
+    assert 'cd "$RUNNER_TEMP"' in commands
+    assert "resolve().is_relative_to(pathlib.Path(sys.prefix).resolve())" in commands
+    assert "len(actual) == len(expected) == 42 and actual == expected" in commands
+    for probe in ("schema_migration", "numeric", "temporal"):
+        assert f"tests/integration/test_v1_{probe}_wheel.py" in commands
+    for operation in ("suite compile", "suite run", "ci", "validate"):
+        assert f'"$cli" {operation}' in commands
+    assert "--allow-missing-efficacy-for-migration" in commands
+
+
+def _assert_installed_wheel(commands: str) -> None:
+    build = 'python -m pip wheel --no-deps --no-build-isolation --wheel-dir "$wheel_dir" .'
+    install = 'python -m pip install --no-deps "${wheels[0]}"'
+    assert 'wheel_dir="$(mktemp -d "$RUNNER_TEMP/wheels.XXXXXXXX")"' in commands
+    assert 'wheels=("$wheel_dir"/agent_assure-*.whl)' in commands
+    assert 'test "${#wheels[@]}" -eq 1' in commands
+    assert 'test -f "${wheels[0]}"' in commands
+    assert commands.index(build) < commands.index(install) < commands.index("python -m pip check")
+    assert "python -m pip install --no-deps --no-build-isolation ." not in commands
+    assert "python -m pip install --no-deps --no-build-isolation -e ." not in commands
+
+
+def test_ci_requires_installed_schema_and_native_windows_contracts() -> None:
+    workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_bytes())
+    jobs = workflow["jobs"]
+    gate = jobs["engineering-checks"]
+    for key, runner, target in (
+        ("schema-contracts", "ubuntu-24.04", "tests/unit/schema/test_v1_schema_compatibility.py"),
+        ("windows-governance", "windows-2025", "tests/unit/governance"),
+    ):
+        job = jobs[key]
+        assert key in gate["needs"]
+        assert f"needs.{key}.result != 'success'" in gate["steps"][0]["if"]
+        assert job["runs-on"] == runner
+        assert "if" not in job and "continue-on-error" not in job
+        (step,) = [step for step in job["steps"] if target in step.get("run", "").split()]
+        assert "if" not in step and "continue-on-error" not in step
+        assert "--fail-on-skip" in step["run"]
+    commands = [step.get("run", "") for step in jobs["schema-contracts"]["steps"]]
+    _assert_installed_wheel("\n".join(commands))
+    assert "python -m pip check" in commands
+    assert any(
+        "agent-assure schema export --writer-schema-version 1.0.0rc1" in cmd for cmd in commands
+    )
+    assert all(
+        "PYTHONPATH" not in step.get("env", {}) for step in jobs["schema-contracts"]["steps"]
+    )
 
 
 def test_windows_containment_ci_covers_native_boundaries_without_full_release_matrix() -> None:
     workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    job = workflow.split("  windows-containment:\n", maxsplit=1)[1].split(
-        "  schema-immutability:\n", maxsplit=1
-    )[0]
-
-    assert "runs-on: windows-2025" in job
+    job = yaml.safe_load(workflow)["jobs"]["windows-containment"]
+    assert job["runs-on"] == "windows-2025"
     assert "windows-latest" not in workflow
-    assert 'python-version: ["3.11", "3.14"]' in job
-    assert "tests/unit/runner" in job
-    assert "tests/unit/test_rooted_io.py" in job
-    assert job.count("python -m pytest") == 2
-    assert job.count("--fail-on-skip") == 1
-    assert "test_rooted_read_rejects_linked_parent_escape" in job
-    assert "test_rooted_directory_lease_blocks_lexical_rename_until_close" in job
+    assert job["strategy"]["matrix"]["python-version"] == ["3.11", "3.14"]
+    assert "if" not in job and "continue-on-error" not in job
+    steps = job["steps"]
+    assert all("if" not in step and "continue-on-error" not in step for step in steps)
+    checks = [step for step in steps if "-m pytest" in step.get("run", "")]
+    suites, containment, refusal, historical = checks
+    assert "tests/unit/runner" in suites["run"]
+    assert "tests/unit/test_rooted_io.py" in suites["run"]
+    for step in (containment, refusal, historical):
+        assert "--fail-on-skip" in step["run"]
+    native = containment["run"]
+    assert "test_rooted_read_rejects_linked_parent_escape" in native
+    assert "test_rooted_directory_lease_blocks_lexical_rename_until_close" in native
     assert (
         "tests/unit/test_rooted_io.py::"
         "test_rooted_directory_claim_owns_independent_pins_and_writer_operations"
-    ) in job
+    ) in native
     assert (
         "tests/unit/test_rooted_io.py::"
         "test_windows_rooted_directory_claim_blocks_rename_until_close"
-    ) in job
+    ) in native
+    assert "test_external_script_timeout_terminates_descendant_process_tree" in native
+    assert "test_post_spawn_validation_failure_terminates_and_reaps_suspended_process" in native
+    assert "test_windows_external_script_success_kills_descendant_when_job_closes" in native
     assert (
+        "tests/unit/test_s3e3_development_emission_contract.py::"
+        "test_unavailable_sensitivity_and_pilot_producers_do_not_read_or_create_paths"
+    ) in refusal["run"]
+    assert "working-directory" not in refusal
+    checkout = steps[-2]
+    commit = "3b060f4da94f4d0d80e7ae507580fce82ef9bf96"
+    assert checkout["uses"].startswith("actions/checkout@")
+    assert checkout["with"] == {
+        "ref": commit,
+        "path": "release-070",
+        "fetch-depth": 0,
+        "persist-credentials": False,
+    }
+    assert historical["working-directory"] == checkout["with"]["path"]
+    replay = historical["run"]
+    assert commit in replay and "ea4b50bd461efd817b7dc2fa5591d06ed9599a6e" in replay
+    assert "python -m venv" in replay and "Scripts/python.exe" in replay
+    assert "& $python -m pip install --require-hashes -r requirements.lock" in replay
+    assert "& $python -m pip install --no-deps --no-build-isolation -e ." in replay
+    assert 'a.__version__ == "0.7.0"' in replay
+    assert "& $python -m pytest" in replay
+    emission = (
         "tests/integration/test_evidence_sensitivity_cli.py::"
         "test_responsive_subject_emits_a_verdict_bearing_pass_and_renderings"
-    ) in job
-    assert "test_external_script_timeout_terminates_descendant_process_tree" in job
-    assert "test_post_spawn_validation_failure_terminates_and_reaps_suspended_process" in job
-    assert "test_windows_external_script_success_kills_descendant_when_job_closes" in job
-    assert "make release-check" not in job
+    )
+    assert emission in replay
+    assert all(emission not in step["run"] for step in checks[:-1])
+    assert all("make release-check" not in step.get("run", "") for step in steps)
 
 
 def test_ci_qualifies_declared_dependency_lower_bounds_on_supported_python_edges() -> None:
@@ -72,27 +188,30 @@ def test_ci_qualifies_declared_dependency_lower_bounds_on_supported_python_edges
     setup = next(
         step for step in steps if str(step.get("uses", "")).startswith("actions/setup-python@")
     )
-    assert setup["with"]["python-version"] == (
-        "${{ matrix.python-version == '3.11' && '3.11.17' || matrix.python-version }}"
-    )
+    assert setup["with"]["python-version"] == "${{ matrix.python-version }}"
 
     commands = "\n".join(str(step.get("run", "")) for step in steps)
     assert "python -m pip install --require-hashes -r requirements-min.lock" in commands
-    assert "python -m pip install --no-deps --no-build-isolation ." in commands
-    assert "python -m pip install --no-deps --no-build-isolation -e ." not in commands
+    _assert_installed_wheel(commands)
     assert (
         "python scripts/check_dependency_lock_freshness.py --verify-installed-minimums"
     ) in commands
     assert "python -m pip check" in commands
     assert "python -m pytest -q -p no:cacheprovider" in commands
     assert "$RUNNER_TEMP/pytest-dependency-lower-bounds" in commands
-    assert commands.index(
-        "python -m pip install --no-deps --no-build-isolation ."
-    ) < commands.index("python scripts/check_dependency_lock_freshness.py")
+    assert commands.index('python -m pip install --no-deps "${wheels[0]}"') < commands.index(
+        "python scripts/check_dependency_lock_freshness.py"
+    )
     assert commands.index("python scripts/check_dependency_lock_freshness.py") < commands.index(
         "python -m pip check"
     )
     assert commands.index("python -m pip check") < commands.index("python -m pytest")
+    (installed,) = [step for step in steps if "python -I " in step.get("run", "")]
+    assert installed["working-directory"] == "${{ runner.temp }}"
+    assert "schema_migration numeric temporal" in installed["run"]
+    assert "PYTHONPATH" not in installed.get("env", {})
+    (source,) = [step for step in steps if "python -m pytest" in step.get("run", "")]
+    assert source["env"]["PYTHONPATH"] == "${{ github.workspace }}/src"
     for forbidden in (
         "make check",
         "make release-check",
@@ -114,6 +233,14 @@ def test_ci_runs_local_composite_action_migration_profile_on_a_real_runner() -> 
     assert job["runs-on"] == "ubuntu-24.04"
     assert 0 < job["timeout-minutes"] <= 30
     steps = job["steps"]
+    checkout = next(
+        step for step in steps if str(step.get("uses", "")).startswith("actions/checkout@")
+    )
+    assert checkout["with"] == {
+        "fetch-depth": 0,
+        "persist-credentials": False,
+        "ref": "3b060f4da94f4d0d80e7ae507580fce82ef9bf96",
+    }
     action_step = next(
         step for step in steps if step.get("uses") == "./.github/actions/agent-assure"
     )
@@ -129,6 +256,8 @@ def test_ci_runs_local_composite_action_migration_profile_on_a_real_runner() -> 
     }
     commands = "\n".join(str(step.get("run", "")) for step in steps)
     assert "pip install --require-hashes -r requirements.lock" in commands
+    assert "ea4b50bd461efd817b7dc2fa5591d06ed9599a6e" in commands
+    assert 'test "$(agent-assure --version)" = "0.7.0"' in commands
     assert "reports/evidence-packet.json" in commands
     assert "reports/release-artifact-manifest.json" in commands
     assert "agent-assure validate" in commands
@@ -146,6 +275,14 @@ def test_ci_runs_local_composite_action_strict_profile_on_a_real_runner() -> Non
     assert job["runs-on"] == "ubuntu-24.04"
     assert 0 < job["timeout-minutes"] <= 30
     steps = job["steps"]
+    checkout = next(
+        step for step in steps if str(step.get("uses", "")).startswith("actions/checkout@")
+    )
+    assert checkout["with"] == {
+        "fetch-depth": 0,
+        "persist-credentials": False,
+        "ref": "3b060f4da94f4d0d80e7ae507580fce82ef9bf96",
+    }
     action_step = next(
         step for step in steps if step.get("uses") == "./.github/actions/agent-assure"
     )
@@ -181,6 +318,8 @@ def test_ci_runs_local_composite_action_strict_profile_on_a_real_runner() -> Non
     assert "--suite .tmp/composite-strict-efficacy/suite.yaml" not in strict_input_commands
 
     commands = "\n".join(str(step.get("run", "")) for step in steps)
+    assert "ea4b50bd461efd817b7dc2fa5591d06ed9599a6e" in commands
+    assert 'test "$(agent-assure --version)" = "0.7.0"' in commands
     assert "agent-assure init controls-mutation" in commands
     assert "agent-assure controls mutate" in commands
     assert "agent-assure controls efficacy" in commands
@@ -1739,8 +1878,7 @@ def test_composite_action_binds_the_installed_cli_to_its_release_version() -> No
     action = (ROOT / ".github" / "actions" / "agent-assure" / "action.yml").read_text(
         encoding="utf-8"
     )
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    expected_version = Version(project["project"]["version"]).base_version
+    expected_version = Version(release_contract_package_version(ROOT)).base_version
     verify = action.split(
         "    - name: Verify action and CLI version binding\n",
         maxsplit=1,

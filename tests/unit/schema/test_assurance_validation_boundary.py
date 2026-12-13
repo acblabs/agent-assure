@@ -30,6 +30,7 @@ from agent_assure.schema.validation import (
     validate_artifact_payload,
     validate_historical_artifact_payload_for_release_replay,
 )
+from scripts import schema_versions
 
 _HISTORICAL_SCHEMA_VERSIONS = (
     "0.1.0",
@@ -95,6 +96,9 @@ _NON_DISPATCH_SCHEMA_DIRECTORY_EXCEPTIONS = {
     # Development exports are disposable smoke-test output, never frozen replay
     # inputs and therefore never members of FROZEN_SCHEMA_VERSIONS.
     "unreleased": "non-gating development schema export staging directory",
+    # The one accepted v1 writer preview has its own exact resource registry;
+    # it is not a historical root dispatch/semantic-replay version.
+    "v1.0.0rc1": "separately validated development writer preview",
 }
 _SEMVER_SCHEMA_DIRECTORY = re.compile(r"^v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)$")
 
@@ -259,19 +263,37 @@ def _assert_schema_directory_registry(
         f"{sorted(unexpected)!r}, missing registered directories={sorted(missing)!r}"
     )
     assert all(
-        _SEMVER_SCHEMA_DIRECTORY.fullmatch(name) for name in directory_names - {"unreleased"}
+        _SEMVER_SCHEMA_DIRECTORY.fullmatch(name)
+        for name in directory_names - {"unreleased", "v1.0.0rc1"}
     )
 
 
-def test_schema_directory_registry_rejects_unregistered_semver_directory() -> None:
+@pytest.mark.parametrize("unexpected_directory", ("v9.9.9", "v1.0.0rc2"))
+def test_schema_directory_registry_rejects_unregistered_semver_directory(
+    unexpected_directory: str,
+) -> None:
     schema_root = Path(__file__).resolve().parents[3] / "schemas"
     directory_names = {path.name for path in schema_root.iterdir() if path.is_dir()}
-    directory_names.add("v9.9.9")
+    directory_names.add(unexpected_directory)
 
     with pytest.raises(AssertionError, match="unregistered schema directories"):
         _assert_schema_directory_registry(
             directory_names,
             frozen_versions=set(artifact_validation.FROZEN_SCHEMA_VERSIONS),
+        )
+
+
+def test_registered_preview_is_separately_validated_not_a_frozen_dispatch_root() -> None:
+    schema_root = Path(__file__).resolve().parents[3] / "schemas"
+    assert schema_versions.PREVIEW_SCHEMA_DIRECTORY == "v1.0.0rc1"
+    assert len(schema_versions.validate_preview_resources(schema_root)) == 43
+    assert "1.0.0rc1" not in artifact_validation.FROZEN_SCHEMA_VERSIONS
+    assert all(
+        version != "1.0.0rc1" for _, version in artifact_validation.FROZEN_ROOT_VALIDATION_POLICY
+    )
+    with pytest.raises(ValueError, match="unsupported frozen schema_version"):
+        artifact_validation._validate_legacy_frozen_schema(
+            {"schema_version": "1.0.0rc1"}, "run-set"
         )
 
 

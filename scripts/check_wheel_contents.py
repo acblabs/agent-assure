@@ -38,8 +38,12 @@ from scripts.example_resource_manifest import (  # noqa: E402
     PROCESS_EQUIVALENCE_BENCHMARK_REQUIRED_RESOURCE_PATHS,
 )
 from scripts.schema_versions import (  # noqa: E402
+    DEVELOPMENT_PACKAGE_VERSION,
+    PREVIEW_MATRIX_FILENAME,
+    PREVIEW_SCHEMA_DIRECTORY,
     SCHEMA_ROOT,
     frozen_schema_versions,
+    preview_resource_archive_paths,
     schema_resource_archive_paths,
 )
 
@@ -122,6 +126,7 @@ SDIST_REVIEWED_SENSITIVE_PYTHON_STRING_TOKEN_SHA256_COUNTS = {
         "077244c46e1bb12d01ca4114d5c9b3d5bf5e3332ee0cf463c5b1892f95f136c5": 3,
         "8c26c86892dbbde264a25af7accd7eab357bf7e12b27fce6a69a043af4713b4e": 1,
         "977adbbdc310d3eec375fce3b54399f4a152f28a4d73e898e0388a50af22c4dd": 3,
+        "aa3e9f09b87d9d817aab8c8585ea0bd37d50afe93e0680ba8ce1b442e214057c": 1,
     },
     "tests/unit/schema/test_pilot_evidence.py": {
         "64b05836c8d265895de27f93e7dcbab9ce8bbe70d7b3d88e4c6f9903c22ecf05": 1,
@@ -366,6 +371,17 @@ FORBIDDEN_SDIST_PREFIXES = (
 )
 
 FORBIDDEN_SDIST_EXACT_PATHS = ("schemas/unreleased",)
+SDIST_STRUCTURED_SOURCE_INPUTS = frozenset(
+    {
+        ".gitattributes",
+        "requirements.lock",
+        "requirements-min.lock",
+        "requirements-min.constraints.txt",
+        "requirements-adk.lock",
+        "requirements-langgraph.lock",
+        "requirements-otel.lock",
+    }
+)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -648,13 +664,26 @@ def inspect_wheel(wheel: Path) -> tuple[list[str], list[str]]:
         _validate_wheel_record(archive, regular_names)
         if not unsafe:
             _validate_wheel_privacy(archive, regular_names)
+    preview_archive = _wheel_filename_identity(wheel)[1] == DEVELOPMENT_PACKAGE_VERSION
     required_paths = required_archive_paths()
+    if preview_archive:
+        required_paths = (
+            *required_paths,
+            f"agent_assure/schema_resources/{PREVIEW_SCHEMA_DIRECTORY}/",
+            *preview_resource_archive_paths(),
+        )
     missing = [
         required
         for required in required_paths
         if not _archive_contains(names, regular_names, required)
     ]
-    forbidden = [*unsafe, *(name for name in names if _is_forbidden_archive_path(name))]
+    forbidden = [
+        *unsafe,
+        *(name for name in names if _is_forbidden_archive_path(name)),
+        *_unexpected_preview_resources(
+            names, required_paths, source=False, preview_archive=preview_archive
+        ),
+    ]
     return missing, forbidden
 
 
@@ -666,13 +695,60 @@ def inspect_sdist(sdist: Path) -> tuple[list[str], list[str]]:
         _validate_sdist_privacy(sdist)
     stripped_names = tuple(sorted(_strip_sdist_root(name) for name in names))
     stripped_regular_names = frozenset(_strip_sdist_root(name) for name in regular_names)
+    preview_archive = _sdist_filename_identity(sdist)[1] == DEVELOPMENT_PACKAGE_VERSION
+    required_paths = required_sdist_paths()
+    if preview_archive:
+        required_paths = (
+            *required_paths,
+            f"schemas/{PREVIEW_SCHEMA_DIRECTORY}/",
+            *preview_resource_archive_paths(source=True),
+            "docs/governance/v1/sprint2/wire-contract-inventory.json",
+            ".github/workflows/ci.yml",
+            "Makefile",
+            "mkdocs.yml",
+            "scripts/check_wheel_contents.py",
+            *sorted(SDIST_STRUCTURED_SOURCE_INPUTS),
+        )
     missing = [
         required
-        for required in required_sdist_paths()
+        for required in required_paths
         if not _archive_contains(stripped_names, stripped_regular_names, required)
     ]
-    forbidden = [*unsafe, *(name for name in names if _is_forbidden_sdist_path(name))]
+    forbidden = [
+        *unsafe,
+        *(name for name in names if _is_forbidden_sdist_path(name)),
+        *_unexpected_preview_resources(
+            stripped_names, required_paths, source=True, preview_archive=preview_archive
+        ),
+    ]
     return missing, forbidden
+
+
+def _unexpected_preview_resources(
+    names: tuple[str, ...],
+    required_paths: tuple[str, ...],
+    *,
+    source: bool,
+    preview_archive: bool,
+) -> list[str]:
+    root = "schemas" if source else "agent_assure/schema_resources"
+    prefix = f"{root}/{PREVIEW_SCHEMA_DIRECTORY}/"
+    stem = prefix.removesuffix("/")
+    expected: set[str] = set()
+    if preview_archive:
+        expected.update(path for path in required_paths if path.startswith(prefix))
+    # tarfile presents a directory entry without its trailing slash; the
+    # exact required source directory is the only admitted stem alias.
+    if source and preview_archive and prefix in expected:
+        expected.add(stem)
+    unexpected: list[str] = []
+    for name in names:
+        if name in expected:
+            continue
+        portable_name = _portable_collision_key(name)
+        if portable_name == stem or portable_name.startswith(prefix):
+            unexpected.append(f"{name} (unexpected preview resource)")
+    return unexpected
 
 
 def _validate_wheel_privacy(
@@ -694,6 +770,16 @@ def _validate_wheel_privacy(
         remaining_lines -= scanned_lines
 
 
+def _sdist_privacy_scan_name(name: str) -> str:
+    """Apply structured scanning to exact public source-check inputs only.
+
+    The existing INI text classifier retains UTF-8, literal, structural and
+    resource checks. Only the scanner receives this name; archive membership,
+    content, signature probes and identity checks retain the original name.
+    """
+    return name + ".ini" if name in SDIST_STRUCTURED_SOURCE_INPUTS else name
+
+
 def _validate_sdist_privacy(sdist: Path) -> None:
     remaining_lines = MAX_DISTRIBUTION_PRIVACY_SCAN_LINES
     expanded_bytes = 0
@@ -713,7 +799,7 @@ def _validate_sdist_privacy(sdist: Path) -> None:
             data = _read_tar_member_bytes(archive, member)
             name = _strip_sdist_root(member.name)
             scanned_lines = validate_distribution_member_privacy(
-                name,
+                _sdist_privacy_scan_name(name),
                 data,
                 max_structural_scan_lines=remaining_lines,
                 max_python_member_bytes=MAX_DISTRIBUTION_PYTHON_MEMBER_BYTES,
@@ -754,12 +840,26 @@ def _required_archive_paths(
     schema_versions: tuple[str, ...] | None,
     release_trust_filenames: tuple[str, ...],
 ) -> tuple[str, ...]:
-    versions = schema_versions or frozen_schema_versions(schema_root)
+    versions = (
+        tuple(
+            version
+            for version in frozen_schema_versions(schema_root)
+            if version != PREVIEW_SCHEMA_DIRECTORY
+        )
+        if schema_versions is None
+        else schema_versions
+    )
     schema_dirs = tuple(f"agent_assure/schema_resources/{version}/" for version in versions)
     schema_paths = schema_resource_archive_paths(
         schema_root=schema_root,
         schema_versions=versions,
     )
+    if PREVIEW_SCHEMA_DIRECTORY in versions:
+        required_matrix = (
+            f"agent_assure/schema_resources/{PREVIEW_SCHEMA_DIRECTORY}/{PREVIEW_MATRIX_FILENAME}"
+        )
+        if schema_paths.count(required_matrix) != 1:
+            raise ValueError("preview compatibility matrix is absent from the resource inventory")
     trust_paths = tuple(
         f"{RELEASE_TRUST_WHEEL_ROOT}/{filename}" for filename in release_trust_filenames
     )
@@ -791,7 +891,15 @@ def required_sdist_paths(
     release_trust_source_root: Path | None = None,
 ) -> tuple[str, ...]:
     """Return source-tree paths that must back every required installed resource."""
-    versions = schema_versions or frozen_schema_versions(schema_root)
+    versions = (
+        tuple(
+            version
+            for version in frozen_schema_versions(schema_root)
+            if version != PREVIEW_SCHEMA_DIRECTORY
+        )
+        if schema_versions is None
+        else schema_versions
+    )
     trust_source_root = (
         RELEASE_TRUST_SOURCE_ROOT
         if release_trust_source_root is None

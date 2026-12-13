@@ -1,0 +1,13 @@
+[run]
+branch = True
+# A source directory makes discovery independent of which modules a shard
+# imports. Namespace-package modules remain part of the full denominator.
+source = src/agent_assure
+relative_files = True
+
+[report]
+include_namespace_packages = True
+fail_under = 80
+precision = 2
+show_missing = True
+skip_covered = True

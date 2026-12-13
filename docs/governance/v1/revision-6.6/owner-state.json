@@ -1,0 +1,14 @@
+{
+  "format": "agent-assure-development-authority/1",
+  "revision": "6.6",
+  "status": "proposed",
+  "owner": null,
+  "owner_control_verified": false,
+  "policy_digest": null,
+  "isolated_policy_digest": null,
+  "effective_at": null,
+  "schema_competence_evidence": null,
+  "writer_contracts": [],
+  "accepted_writer_digests": [],
+  "batches": []
+}

@@ -4,3 +4,8 @@
 *.yml text eol=lf
 *.md text eol=lf
 *.py text eol=lf
+
+# Historical evidence records bind the original bytes of these files.
+tests/fixtures/v1/schema/wave2/historical-migration-cases.json -text whitespace=cr-at-eol
+tests/fixtures/v1/schema/wave2/ordering-terminal-count-cases.json -text whitespace=cr-at-eol
+tests/fixtures/historical/v0.7.0/sensitivity-nonverdict-consumer/original-test.log -text whitespace=cr-at-eol

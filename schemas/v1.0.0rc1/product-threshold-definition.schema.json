@@ -1,0 +1,678 @@
+{
+  "$defs": {
+    "ProductArtifactBinding": {
+      "additionalProperties": false,
+      "description": "Typed expected immutable dependency; actual resolution remains a D/TRUST gate.",
+      "properties": {
+        "artifact_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Artifact Digest",
+          "type": "string"
+        },
+        "contract_id": {
+          "enum": [
+            "product-threshold-definition/v1",
+            "product-evidence-snapshot/v1",
+            "product-exposure-floor-evaluation/v1",
+            "optional-train-start-threshold-evaluation/v1",
+            "product-gate-record/v1",
+            "product-gate-generation/v1",
+            "product-gate-series-controller/v1",
+            "product-gate-sequence-head/v1",
+            "product-gate-trusted-time-order/v1",
+            "product-gate-producer-consumer-binding/v1",
+            "assurance-release-head/v1",
+            "assurance-head-commit-proof/v1",
+            "release-candidate-manifest/v1",
+            "qualification-bundle/v1",
+            "pilot-bundle/v1",
+            "preview-publication/v1"
+          ],
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "exact_source_sha256": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Exact Source Sha256",
+          "type": "string"
+        },
+        "projection_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Projection Digest",
+          "type": "string"
+        },
+        "schema_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Schema Digest",
+          "type": "string"
+        },
+        "scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Scope Digest",
+          "type": "string"
+        },
+        "subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Subject Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_id",
+        "artifact_digest",
+        "schema_digest",
+        "projection_digest",
+        "exact_source_sha256",
+        "subject_digest",
+        "scope_digest"
+      ],
+      "title": "ProductArtifactBinding",
+      "type": "object"
+    },
+    "ProductDetachedSignatureBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "authority_domain": {
+          "enum": [
+            "observation",
+            "approval",
+            "candidate",
+            "qualification",
+            "pilot",
+            "channel",
+            "aggregate_approval",
+            "release_head"
+          ],
+          "title": "Authority Domain",
+          "type": "string"
+        },
+        "signature_envelope_field": {
+          "const": "signature_envelope",
+          "title": "Signature Envelope Field",
+          "type": "string"
+        },
+        "signature_profile": {
+          "const": "signature-envelope/v1",
+          "title": "Signature Profile",
+          "type": "string"
+        }
+      },
+      "required": [
+        "signature_envelope_field",
+        "signature_profile",
+        "authority_domain"
+      ],
+      "title": "ProductDetachedSignatureBinding",
+      "type": "object"
+    },
+    "ProductEvidenceBinding": {
+      "additionalProperties": false,
+      "description": "Closed supporting evidence identity, never a producer verified=true assertion.",
+      "properties": {
+        "evidence_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Evidence Digest",
+          "type": "string"
+        },
+        "evidence_kind": {
+          "enum": [
+            "consent",
+            "reconstruction",
+            "trusted_time",
+            "signature",
+            "acceptance",
+            "source_ledger",
+            "source_metric",
+            "assumption",
+            "policy",
+            "atomic_commit",
+            "readback",
+            "incident",
+            "rehearsal",
+            "threshold_signature",
+            "observation_bundle"
+          ],
+          "title": "Evidence Kind",
+          "type": "string"
+        },
+        "exact_source_sha256": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Exact Source Sha256",
+          "type": "string"
+        },
+        "issuer_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "issuer_role": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Issuer Role",
+          "type": "string"
+        },
+        "schema_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Schema Digest",
+          "type": "string"
+        },
+        "scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Scope Digest",
+          "type": "string"
+        },
+        "signature_envelope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Signature Envelope Digest",
+          "type": "string"
+        },
+        "subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Subject Digest",
+          "type": "string"
+        },
+        "trust_snapshot_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Trust Snapshot Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_kind",
+        "evidence_digest",
+        "exact_source_sha256",
+        "schema_digest",
+        "subject_digest",
+        "scope_digest",
+        "issuer_id",
+        "issuer_role",
+        "trust_snapshot_digest",
+        "signature_envelope_digest"
+      ],
+      "title": "ProductEvidenceBinding",
+      "type": "object"
+    },
+    "ProductHardThreshold": {
+      "additionalProperties": false,
+      "properties": {
+        "comparison": {
+          "enum": [
+            "at_least",
+            "at_most",
+            "strictly_greater",
+            "strictly_less",
+            "equal"
+          ],
+          "title": "Comparison",
+          "type": "string"
+        },
+        "criterion_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "metric": {
+          "$ref": "#/$defs/ProductMetricDefinition"
+        },
+        "required": {
+          "const": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "threshold": {
+          "$ref": "#/$defs/V1ExactRational"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "metric",
+        "comparison",
+        "threshold",
+        "required"
+      ],
+      "title": "ProductHardThreshold",
+      "type": "object"
+    },
+    "ProductMetricDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "censoring_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Censoring Policy Digest",
+          "type": "string"
+        },
+        "denominator_definition_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Denominator Definition Digest",
+          "type": "string"
+        },
+        "eligibility_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Eligibility Policy Digest",
+          "type": "string"
+        },
+        "metric_definition_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Metric Definition Digest",
+          "type": "string"
+        },
+        "metric_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "numerator_definition_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Numerator Definition Digest",
+          "type": "string"
+        },
+        "required_segment_ids": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "title": "Required Segment Ids",
+          "type": "array"
+        },
+        "unit_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Unit Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "metric_id",
+        "metric_definition_digest",
+        "numerator_definition_digest",
+        "denominator_definition_digest",
+        "unit_id",
+        "required_segment_ids",
+        "eligibility_policy_digest",
+        "censoring_policy_digest"
+      ],
+      "title": "ProductMetricDefinition",
+      "type": "object"
+    },
+    "ProductMinimumWindowPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "definition_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Definition Digest",
+          "type": "string"
+        },
+        "floor_seconds": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Floor Seconds",
+          "type": "integer"
+        },
+        "policy_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Policy Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "policy_id",
+        "definition_digest",
+        "floor_seconds"
+      ],
+      "title": "ProductMinimumWindowPolicy",
+      "type": "object"
+    },
+    "ProductPublishedBasis": {
+      "additionalProperties": false,
+      "properties": {
+        "basis_assurance_head": {
+          "$ref": "#/$defs/ProductArtifactBinding"
+        },
+        "external_commit_proof": {
+          "$ref": "#/$defs/ProductArtifactBinding"
+        },
+        "trusted_commit_or_readback_at": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Trusted Commit Or Readback At",
+          "type": "string"
+        },
+        "trusted_time_evidence": {
+          "$ref": "#/$defs/ProductEvidenceBinding"
+        }
+      },
+      "required": [
+        "basis_assurance_head",
+        "external_commit_proof",
+        "trusted_commit_or_readback_at",
+        "trusted_time_evidence"
+      ],
+      "title": "ProductPublishedBasis",
+      "type": "object"
+    },
+    "ProductSigningAuthority": {
+      "additionalProperties": false,
+      "description": "Declared signer policy coordinates; authenticity is resolved independently.",
+      "properties": {
+        "authority_profile": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Authority Profile",
+          "type": "string"
+        },
+        "competence_scope": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Competence Scope",
+          "type": "string"
+        },
+        "detached_signature": {
+          "$ref": "#/$defs/ProductDetachedSignatureBinding"
+        },
+        "issuer_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "issuer_role": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Issuer Role",
+          "type": "string"
+        },
+        "roster_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Roster Digest",
+          "type": "string"
+        },
+        "trust_snapshot_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Trust Snapshot Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "issuer_role",
+        "competence_scope",
+        "authority_profile",
+        "roster_digest",
+        "trust_snapshot_digest",
+        "detached_signature"
+      ],
+      "title": "ProductSigningAuthority",
+      "type": "object"
+    },
+    "ProductTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "target_sprint": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Target Sprint",
+          "type": "string"
+        },
+        "target_train": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Target Train",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_sprint",
+        "target_train"
+      ],
+      "title": "ProductTarget",
+      "type": "object"
+    },
+    "V1ExactRational": {
+      "additionalProperties": false,
+      "description": "One bounded reduced arithmetic representation, without result assurance.\n\nAn exact representation of an approximate result remains an approximation.\nConsumers must separately verify the result's assurance and work profile.",
+      "properties": {
+        "denominator": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "pattern": "^[1-9][0-9]{0,1023}(?![\\s\\S])",
+          "title": "Denominator",
+          "type": "string"
+        },
+        "numerator": {
+          "maxLength": 1025,
+          "minLength": 1,
+          "pattern": "^(?:0|-?[1-9][0-9]{0,1023})(?![\\s\\S])",
+          "title": "Numerator",
+          "type": "string"
+        },
+        "representation": {
+          "const": "rational",
+          "title": "Representation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "representation",
+        "numerator",
+        "denominator"
+      ],
+      "title": "V1ExactRational",
+      "type": "object"
+    }
+  },
+  "$id": "https://acblabs.github.io/agent-assure/schemas/v1.0.0rc1/product-threshold-definition.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_kind": {
+      "const": "product-threshold-definition",
+      "title": "Artifact Kind",
+      "type": "string"
+    },
+    "authorization_effect": {
+      "const": "none",
+      "title": "Authorization Effect",
+      "type": "string"
+    },
+    "basis_assurance_head_and_external_commit_proof_digests": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProductPublishedBasis"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "change_control_identity": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Change Control Identity",
+      "type": "string"
+    },
+    "change_control_policy_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Change Control Policy Digest",
+      "type": "string"
+    },
+    "contract_id": {
+      "const": "product-threshold-definition/v1",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "decision_subject_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Decision Subject Digest",
+      "type": "string"
+    },
+    "evidence_producer_identity": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Evidence Producer Identity",
+      "type": "string"
+    },
+    "gate_purpose": {
+      "enum": [
+        "pilot_start",
+        "ga_ship",
+        "optional_train_start"
+      ],
+      "title": "Gate Purpose",
+      "type": "string"
+    },
+    "hard_thresholds": {
+      "items": {
+        "$ref": "#/$defs/ProductHardThreshold"
+      },
+      "maxItems": 256,
+      "minItems": 1,
+      "title": "Hard Thresholds",
+      "type": "array"
+    },
+    "issuer_authority_and_signature": {
+      "$ref": "#/$defs/ProductSigningAuthority"
+    },
+    "metric_and_denominator_definition_digests": {
+      "items": {
+        "$ref": "#/$defs/ProductMetricDefinition"
+      },
+      "maxItems": 256,
+      "minItems": 1,
+      "title": "Metric And Denominator Definition Digests",
+      "type": "array"
+    },
+    "minimum_observation_window_policy_id_and_floor_seconds": {
+      "$ref": "#/$defs/ProductMinimumWindowPolicy"
+    },
+    "minimum_observation_window_seconds": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Minimum Observation Window Seconds",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "1.0.0rc1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Scope Digest",
+      "type": "string"
+    },
+    "self_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Self Digest",
+      "type": "string"
+    },
+    "signature_envelope": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Signature Envelope",
+      "type": "string"
+    },
+    "signed_at": {
+      "format": "date-time",
+      "maxLength": 27,
+      "minLength": 20,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+      "title": "Signed At",
+      "type": "string"
+    },
+    "source_ledger_namespace_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Source Ledger Namespace Digest",
+      "type": "string"
+    },
+    "target_sprint_and_train": {
+      "$ref": "#/$defs/ProductTarget"
+    }
+  },
+  "required": [
+    "contract_id",
+    "artifact_kind",
+    "schema_version",
+    "self_digest",
+    "signature_envelope",
+    "gate_purpose",
+    "decision_subject_digest",
+    "target_sprint_and_train",
+    "scope_digest",
+    "authorization_effect",
+    "basis_assurance_head_and_external_commit_proof_digests",
+    "metric_and_denominator_definition_digests",
+    "hard_thresholds",
+    "minimum_observation_window_policy_id_and_floor_seconds",
+    "minimum_observation_window_seconds",
+    "source_ledger_namespace_digest",
+    "signed_at",
+    "issuer_authority_and_signature",
+    "evidence_producer_identity",
+    "change_control_identity",
+    "change_control_policy_digest"
+  ],
+  "title": "ProductThresholdDefinition",
+  "type": "object"
+}

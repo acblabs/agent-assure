@@ -11,6 +11,7 @@ from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
 import agent_assure.reporting.efficacy as efficacy_reporting
+from agent_assure import __version__
 from agent_assure.canonical.digests import sha256_hexdigest
 from agent_assure.controls import efficacy as control_efficacy
 from agent_assure.controls.efficacy import (
@@ -19,7 +20,7 @@ from agent_assure.controls.efficacy import (
     load_threat_applicability_manifest,
 )
 from agent_assure.fixtures.loader import compiled_suite_digest
-from agent_assure.mutation.campaign import execute_mutation_campaign
+from agent_assure.mutation.campaign import MutationCampaignExecution, execute_mutation_campaign
 from agent_assure.privacy.detectors import PRIVACY_PROFILE_DIGEST, PRIVACY_PROFILE_ID
 from agent_assure.reporting.efficacy import (
     load_control_efficacy_report,
@@ -32,7 +33,7 @@ from agent_assure.schema.campaign import (
     MutationCampaignMode,
     MutationCampaignOperatorResult,
 )
-from agent_assure.schema.common import GateState
+from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE, GateState
 from agent_assure.schema.efficacy import (
     CONTROL_EFFICACY_GATE_REASON_ORDER,
     MAX_CATALOG_THREAT_REFERENCES,
@@ -65,6 +66,10 @@ from agent_assure.schema.run import (
     RunSet,
 )
 from agent_assure.schema.suite import CompiledSuite, SuiteCase, SuiteDefaults
+from tests.historical_control_efficacy_support import (
+    HistoricalControlEfficacyInputs,
+    load_historical_control_efficacy_inputs,
+)
 
 _GENERATED_AT = "2026-08-08T00:00:00Z"
 _EVALUATION_DATE = date(2026, 8, 8)
@@ -1091,8 +1096,12 @@ def _profile() -> ControlEfficacyGateProfile:
     )
 
 
-def _campaign(*, operator_ids: tuple[str, ...] = ()) -> Any:
+def _campaign(
+    *, operator_ids: tuple[str, ...] = ()
+) -> MutationCampaignExecution | HistoricalControlEfficacyInputs:
     suite, source = _fixture()
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        return load_historical_control_efficacy_inputs(suite, source, operator_ids=operator_ids)
     return execute_mutation_campaign(
         suite,
         source,

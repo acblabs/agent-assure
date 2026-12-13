@@ -515,6 +515,46 @@ def test_required_sdist_paths_cover_installed_sources_and_resources() -> None:
         assert governance_path in required
 
 
+@pytest.mark.parametrize("version", ["0.7.0", "1.0.0a3.dev0"])
+def test_development_package_requires_its_own_source_and_schema_inputs(
+    tmp_path: Path, version: str
+) -> None:
+    wheel = tmp_path / f"agent_assure-{version}-py3-none-any.whl"
+    sdist = tmp_path / f"agent_assure-{version}.tar.gz"
+    schema = "v1.0.0rc1/approval-receipt.schema.json"
+    with zipfile.ZipFile(wheel, "w") as archive:
+        archive.writestr(f"agent_assure/schema_resources/{schema}", "{}\n")
+    with tarfile.open(sdist, "w:gz") as source:
+        _write_tar_member(source, f"agent_assure-{version}/schemas/{schema}", "{}\n")
+
+    wheel_missing, wheel_forbidden = inspect_wheel(wheel)
+    source_missing, source_forbidden = inspect_sdist(sdist)
+    development_inputs = {
+        ".gitattributes",
+        ".github/workflows/ci.yml",
+        "Makefile",
+        "mkdocs.yml",
+        "requirements.lock",
+        "requirements-min.lock",
+        "requirements-min.constraints.txt",
+        "requirements-adk.lock",
+        "requirements-langgraph.lock",
+        "requirements-otel.lock",
+        "docs/governance/v1/sprint2/wire-contract-inventory.json",
+        "schemas/v1.0.0rc1/compatibility-matrix.json",
+    }
+    wheel_matrix = "agent_assure/schema_resources/v1.0.0rc1/compatibility-matrix.json"
+    if version == "0.7.0":
+        assert development_inputs.isdisjoint(source_missing)
+        assert wheel_matrix not in wheel_missing
+        assert any(schema in name for name in wheel_forbidden)
+        assert any(schema in name for name in source_forbidden)
+    else:
+        assert development_inputs.issubset(source_missing)
+        assert wheel_matrix in wheel_missing
+        assert wheel_forbidden == source_forbidden == []
+
+
 def test_mitre_atlas_catalog_has_packaged_attribution_and_upstream_license() -> None:
     notice = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
     normalized_notice = " ".join(notice.split())
@@ -937,6 +977,96 @@ def test_sdist_privacy_scan_applies_structural_checks_to_citation_cff(tmp_path: 
     )
 
     with pytest.raises(ValueError, match="structural privacy review"):
+        inspect_sdist(sdist)
+
+
+@pytest.mark.parametrize(
+    "member",
+    (
+        ".gitattributes",
+        "requirements.lock",
+        "requirements-min.lock",
+        "requirements-min.constraints.txt",
+        "requirements-adk.lock",
+        "requirements-langgraph.lock",
+        "requirements-otel.lock",
+    ),
+)
+def test_sdist_accepts_actual_public_attribute_and_dependency_inputs(
+    tmp_path: Path, member: str
+) -> None:
+    data = (ROOT / member).read_bytes()
+    _wheel, sdist = _write_payload_pair(tmp_path, extra_sdist={member: data})
+    inspect_sdist(sdist)
+    with tarfile.open(sdist, "r:gz") as archive:
+        path = "agent_assure-0.6.4/" + member
+        extracted = archive.extractfile(path)
+        assert extracted is not None and extracted.read() == data
+        assert path + ".ini" not in archive.getnames()
+
+
+@pytest.mark.parametrize(
+    "member",
+    (
+        ".gitattributes",
+        "requirements.lock",
+        "requirements-min.lock",
+        "requirements-min.constraints.txt",
+        "requirements-adk.lock",
+        "requirements-langgraph.lock",
+        "requirements-otel.lock",
+    ),
+)
+@pytest.mark.parametrize("payload", [b"api_key=opaque-credential-value\n", b"\xff\xfe\n"])
+def test_new_source_input_types_retain_structural_and_utf8_privacy_checks(
+    tmp_path: Path, member: str, payload: bytes
+) -> None:
+    _wheel, sdist = _write_payload_pair(tmp_path, extra_sdist={member: payload})
+    with pytest.raises(ValueError, match="structural privacy review|not UTF-8"):
+        inspect_sdist(sdist)
+
+
+@pytest.mark.parametrize("member", [".gitattributes", "requirements.lock"])
+def test_new_source_input_types_reject_private_key_literals(tmp_path: Path, member: str) -> None:
+    # A header-only detector vector, with no private-key material.
+    header = b"-----BEGIN PRIVATE KEY-----\n"
+    _wheel, sdist = _write_payload_pair(tmp_path, extra_sdist={member: header})
+    with pytest.raises(ValueError, match="credential-literal privacy review"):
+        inspect_sdist(sdist)
+
+
+@pytest.mark.parametrize("member", [".gitattributes", "requirements.lock"])
+@pytest.mark.parametrize("prefix", ["docs/", "src/agent_assure/"])
+def test_sdist_source_type_allowance_does_not_follow_moved_members(
+    tmp_path: Path, member: str, prefix: str
+) -> None:
+    _wheel, sdist = _write_payload_pair(
+        tmp_path, extra_sdist={prefix + member: b"dependency==1.0\n"}
+    )
+    with pytest.raises(ValueError, match="outside the closed text inventory"):
+        inspect_sdist(sdist)
+
+
+@pytest.mark.parametrize("member", [".gitattributes", "requirements.lock"])
+def test_sdist_source_type_allowance_does_not_apply_to_wheels(tmp_path: Path, member: str) -> None:
+    wheel, _sdist = _write_payload_pair(tmp_path, extra_wheel={member: b"dependency==1.0\n"})
+    with pytest.raises(ValueError, match="outside the closed text inventory"):
+        inspect_wheel(wheel)
+
+
+def test_sdist_source_type_allowance_requires_exact_member_spelling(tmp_path: Path) -> None:
+    _wheel, sdist = _write_payload_pair(
+        tmp_path, extra_sdist={"Requirements.lock": b"dependency==1.0\n"}
+    )
+    with pytest.raises(ValueError, match="outside the closed text inventory"):
+        inspect_sdist(sdist)
+
+
+def test_source_input_inventory_does_not_admit_other_lock_files(tmp_path: Path) -> None:
+    _wheel, sdist = _write_payload_pair(
+        tmp_path, extra_sdist={"unreviewed.lock": b"dependency==1.0\n"}
+    )
+    with pytest.raises(ValueError, match="outside the closed text inventory"):
         inspect_sdist(sdist)
 
 

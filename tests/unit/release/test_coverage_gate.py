@@ -4,6 +4,7 @@ import json
 import re
 import shutil
 import tomllib
+from configparser import ConfigParser
 from pathlib import Path
 
 import coverage
@@ -564,6 +565,15 @@ def test_branch_gate_rejects_duplicate_or_excessive_critical_prefixes(
 
 
 def test_ci_coverage_gate_is_complete_branch_enabled_and_fail_closed() -> None:
+    # The source directory, not an opportunistically imported package, defines
+    # the per-shard denominator. Keep namespace modules even when unimported.
+    config = ConfigParser()
+    assert config.read(ROOT / ".coveragerc", encoding="utf-8")
+    assert config.get("run", "source") == "src/agent_assure"
+    assert config.getboolean("run", "branch")
+    assert config.getboolean("run", "relative_files")
+    assert config.getboolean("report", "include_namespace_packages")
+    assert config.getint("report", "fail_under") == 80
     workflow = yaml.safe_load(
         (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     )
@@ -574,7 +584,7 @@ def test_ci_coverage_gate_is_complete_branch_enabled_and_fail_closed() -> None:
             "tests/unit/adapters tests/unit/authoring tests/unit/canonical "
             "tests/unit/compare tests/unit/controls tests/unit/demo tests/unit/docs "
             "tests/unit/evaluation tests/unit/examples tests/unit/fixtures "
-            "tests/unit/graph tests/unit/mutation"
+            "tests/unit/governance tests/unit/graph tests/unit/mutation"
         ),
         "unit-b1": (
             "tests/unit/policies tests/unit/privacy tests/unit/rag "
@@ -638,8 +648,9 @@ def test_ci_coverage_gate_is_complete_branch_enabled_and_fail_closed() -> None:
     run_step = next(
         step for step in shards["steps"] if step.get("name") == "Run branch-coverage shard"
     )
-    assert "--cov=agent_assure --cov-branch --cov-report=" in run_step["run"]
+    assert "--cov=src/agent_assure --cov-branch --cov-report=" in run_step["run"]
     assert run_step["run"].count("--cov-fail-under=0") == 1
+    assert "--s3e3-development-lane" in run_step["run"]
     upload = next(
         step
         for step in shards["steps"]
@@ -656,12 +667,21 @@ def test_ci_coverage_gate_is_complete_branch_enabled_and_fail_closed() -> None:
     gate = jobs["coverage-gate"]
     assert gate["runs-on"] == "ubuntu-24.04"
     assert gate["timeout-minutes"] == 15
-    assert gate["needs"] == "coverage-shards"
+    assert set(gate["needs"]) == {
+        "coverage-shards",
+        "historical-contract-replay",
+        "historical-consumer-replay",
+        "historical-reviewed-lane-replay",
+    }
     assert gate["if"] == "${{ always() }}"
     assert all("continue-on-error" not in step for step in gate["steps"])
     require = gate["steps"][0]
     assert require["if"] == "${{ needs.coverage-shards.result != 'success' }}"
     assert require["run"] == "exit 1"
+    historical_require = gate["steps"][1]
+    assert historical_require["run"] == "exit 1"
+    for replay_job in set(gate["needs"]) - {"coverage-shards"}:
+        assert f"needs.{replay_job}.result != 'success'" in historical_require["if"]
     download = next(
         step
         for step in gate["steps"]

@@ -28,8 +28,112 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install --require-hashes -r requirements.lock
       - run: python -m pip install --no-deps --no-build-isolation -e .
-      - run: make release-check
-      - run: python scripts/update_golden.py
+      - name: Source job test
+        run: test "$GITHUB_JOB" = test
+      - name: Check current development static and dependency contracts
+        run: make lint type dependency-lock-freshness
+      - name: Run every applicable development test at this Python version
+        run: >-
+          python -m pytest -p no:cacheprovider --s3e3-development-lane
+          --basetemp "$RUNNER_TEMP/pytest-development-${{ matrix.python-version }}"
+      - name: Check current docs, claims, examples, reproduction and archives
+        run: make docs-align claim-boundary examples-parity reproduction-index-check build schema-check
+      - run: python -m twine check dist/*
+      - run: python scripts/check_wheel_contents.py
+      - name: Check the exact development writer's frozen and staged schemas
+        run: |
+          python scripts/check_frozen_schemas.py --writer-schema-version 1.0.0rc1
+          python scripts/check_schema_staging.py --writer-schema-version 1.0.0rc1 --out "$RUNNER_TEMP/s3e3-staged-${{ matrix.python-version }}"
+      - name: Verify a fresh installed development wheel outside the source tree
+        run: |
+          set -euo pipefail
+          repo="$PWD"
+          target="$RUNNER_TEMP/s3e3-dev-wheel-${{ matrix.python-version }}"
+          python -m venv "$target"
+          installed_python="$target/bin/python"
+          cli="$target/bin/agent-assure"
+          "$installed_python" -m pip install --require-hashes -r requirements.lock
+          wheels=(dist/agent_assure-1.0.0a3.dev0-*.whl)
+          test "${#wheels[@]}" -eq 1
+          test -f "${wheels[0]}"
+          "$installed_python" -m pip install --no-deps "${wheels[0]}" --report "$target/wheel-install.json"
+          "$installed_python" -m pip check
+          test "$("$cli" --version)" = "1.0.0a3.dev0"
+          cd "$RUNNER_TEMP"
+          "$installed_python" -I -c 'import pathlib, sys, agent_assure, importlib.metadata as m; assert m.version("agent-assure") == "1.0.0a3.dev0"; assert pathlib.Path(agent_assure.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve())'
+          "$cli" schema export --writer-schema-version 1.0.0rc1 --out "$target/installed-schemas"
+          "$installed_python" -I -c 'from pathlib import Path; import sys; actual={p.name:p.read_bytes() for p in Path(sys.argv[1]).glob("*.schema.json")}; expected={p.name:p.read_bytes() for p in Path(sys.argv[2]).glob("*.schema.json")}; assert len(actual) == len(expected) == 42 and actual == expected' "$target/installed-schemas" "$repo/schemas/v1.0.0rc1"
+          "$installed_python" -I "$repo/tests/integration/test_v1_schema_migration_wheel.py" "$repo"
+          "$installed_python" -I "$repo/tests/integration/test_v1_numeric_wheel.py" "$repo"
+          "$installed_python" -I "$repo/tests/integration/test_v1_temporal_wheel.py" "$repo"
+          # Exercise the supported non-assurance migration CLI path under the
+          # true installed dev identity, without invoking the release-bound action.
+          smoke="$RUNNER_TEMP/s3e3-dev-cli-${{ matrix.python-version }}"
+          mkdir "$smoke"
+          cp -R "$repo/examples/prior_auth_synthetic" "$smoke/example"
+          "$cli" suite compile "$smoke/example/suite.yaml" --out "$smoke/suite.compiled.json" --manifest "$smoke/fixtures.json"
+          "$cli" suite run "$smoke/suite.compiled.json" --variant "$smoke/example/variants/baseline.yaml" --manifest "$smoke/fixtures.json" --out "$smoke/candidate.runset.json"
+          "$cli" ci "$smoke/candidate.runset.json" --suite "$smoke/suite.compiled.json" --out-dir "$smoke/reports" --report-mode full --fail-on-warn --allow-missing-efficacy-for-migration
+          "$cli" validate "$smoke/reports/evidence-packet.json" --kind evidence-packet
+          test -s "$smoke/reports/release-artifact-manifest.json"
+          if [[ "${{ matrix.python-version }}" == "3.11" ]]; then
+            install -d "$RUNNER_TEMP/development-inputs"
+            cp "$repo/${wheels[0]}" "$RUNNER_TEMP/development-inputs/installed.whl"
+            "$installed_python" -I - "$target/wheel-install.json" "$RUNNER_TEMP/development-inputs/installed.whl" <<'PY'
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path
+
+          installed, = json.loads(Path(sys.argv[1]).read_bytes())["install"]
+          expected = installed["download_info"]["archive_info"]["hashes"]["sha256"]
+          with Path(sys.argv[2]).open("rb") as retained:
+              if hashlib.file_digest(retained, "sha256").hexdigest() != expected:
+                  raise SystemExit("retained wheel differs from the wheel pip installed")
+          PY
+            "$installed_python" -I -m pip inspect > "$RUNNER_TEMP/development-inputs/toolchain.json"
+          fi
+      - name: Retain the wheel used by the installed checks
+        if: matrix.python-version == '3.11'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: development-inputs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/development-inputs/
+          if-no-files-found: error
+  historical-release-gate:
+    name: original release engineering checks / Python ${{ matrix.python-version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      # actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # actions/setup-python@v7
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run the unchanged historical release and golden checks on their genuine identity
+        run: >-
+          python scripts/replay_s3e3_release_gate.py
+          --scratch "$RUNNER_TEMP/s3e3-release-${{ matrix.python-version }}"
+          --python-version "${{ matrix.python-version }}" --hosted-ci --allow-index
+      - name: Retain historical release engineering evidence only
+        if: ${{ always() }}
+        # actions/upload-artifact@v7
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: s3e3-historical-release-${{ matrix.python-version }}
+          path: |
+            ${{ runner.temp }}/s3e3-release-${{ matrix.python-version }}/result.json
+            ${{ runner.temp }}/s3e3-release-${{ matrix.python-version }}/*.log
+          if-no-files-found: error
+          retention-days: 1
   dependency-lower-bounds:
     name: dependency lower bounds / Python ${{ matrix.python-version }}
     runs-on: ubuntu-24.04
@@ -47,19 +151,37 @@ jobs:
       # actions/setup-python@v7
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
-          # Use the tagged release's verified minimum-dependency interpreter.
-          python-version: ${{ matrix.python-version == '3.11' && '3.11.17' || matrix.python-version }}
+          python-version: ${{ matrix.python-version }}
       - run: python -m pip install --require-hashes -r requirements-min.lock
-      - run: python -m pip install --no-deps --no-build-isolation .
+      - name: Install the built wheel with the minimum dependencies
+        run: |
+          set -euo pipefail
+          wheel_dir="$(mktemp -d "$RUNNER_TEMP/wheels.XXXXXXXX")"
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir "$wheel_dir" .
+          wheels=("$wheel_dir"/agent_assure-*.whl)
+          test "${#wheels[@]}" -eq 1
+          test -f "${wheels[0]}"
+          python -m pip install --no-deps "${wheels[0]}"
       - name: Verify installed direct dependencies equal their declared floors
         run: >-
           python scripts/check_dependency_lock_freshness.py
           --verify-installed-minimums
       - name: Verify the installed minimum dependency graph is compatible
         run: python -m pip check
-      - name: Run the full suite against declared dependency lower bounds
+      - name: Check the installed wheel with minimum dependencies outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          for probe in schema_migration numeric temporal; do
+            python -I "$GITHUB_WORKSPACE/tests/integration/test_v1_${probe}_wheel.py" "$GITHUB_WORKSPACE"
+          done
+      - name: Run the applicable development suite against declared dependency lower bounds
+        # Source validation checks that imported schema models belong to this checkout.
+        env:
+          PYTHONPATH: ${{ github.workspace }}/src
         run: >-
           python -m pytest -q -p no:cacheprovider
+          --s3e3-development-lane
           --basetemp "$RUNNER_TEMP/pytest-dependency-lower-bounds"
   composite-action-smoke:
     runs-on: ubuntu-24.04
@@ -68,13 +190,22 @@ jobs:
       # actions/checkout@v7
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          fetch-depth: 0
           persist-credentials: false
+          ref: 3b060f4da94f4d0d80e7ae507580fce82ef9bf96
       # actions/setup-python@v7
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: "3.11"
       - run: python -m pip install --require-hashes -r requirements.lock
       - run: python -m pip install --no-deps --no-build-isolation -e .
+      - name: Require the exact historical action and installed release identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --verify 'refs/tags/v0.7.0^{tag}')" = "ea4b50bd461efd817b7dc2fa5591d06ed9599a6e"
+          test "$(git rev-parse --verify 'refs/tags/v0.7.0^{commit}')" = "3b060f4da94f4d0d80e7ae507580fce82ef9bf96"
+          test "$(git rev-parse HEAD)" = "3b060f4da94f4d0d80e7ae507580fce82ef9bf96"
+          test "$(agent-assure --version)" = "0.7.0"
       - name: Exercise the local composite action migration profile on a real runner
         uses: ./.github/actions/agent-assure
         with:
@@ -112,13 +243,22 @@ jobs:
       # actions/checkout@v7
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          fetch-depth: 0
           persist-credentials: false
+          ref: 3b060f4da94f4d0d80e7ae507580fce82ef9bf96
       # actions/setup-python@v7
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: "3.11"
       - run: python -m pip install --require-hashes -r requirements.lock
       - run: python -m pip install --no-deps --no-build-isolation -e .
+      - name: Require the exact historical action and installed release identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --verify 'refs/tags/v0.7.0^{tag}')" = "ea4b50bd461efd817b7dc2fa5591d06ed9599a6e"
+          test "$(git rev-parse --verify 'refs/tags/v0.7.0^{commit}')" = "3b060f4da94f4d0d80e7ae507580fce82ef9bf96"
+          test "$(git rev-parse HEAD)" = "3b060f4da94f4d0d80e7ae507580fce82ef9bf96"
+          test "$(agent-assure --version)" = "0.7.0"
       - name: Build deterministic strict-efficacy inputs
         run: |
           set -euo pipefail
@@ -190,6 +330,85 @@ jobs:
             --require-efficacy \
             --fail-on-warn \
             --fail-on-not-evaluated
+  historical-contract-replay:
+    name: pinned historical producer contracts / 0.7.0
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      # actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # actions/setup-python@v7
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+      # This separate historical oracle never contributes to development
+      # coverage. The development coverage gates below remain unchanged.
+      - name: Replay original contracts on the exact historical package
+        run: >-
+          python scripts/replay_s3e3_historical_contracts.py
+          --scratch "$RUNNER_TEMP/s3e3-historical-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          --allow-index
+          --test-path tests/unit/schema/test_sensitivity_schema.py
+          --test-path tests/unit/test_sensitivity_comparison.py
+          --test-path tests/unit/controls/test_control_efficacy.py
+          --test-path tests/integration/test_mutation_campaign_goldens.py
+          --test-path tests/integration/test_external_pilot_kit.py::test_built_wheel_retains_bounded_structural_scan_headroom
+  historical-consumer-replay:
+    name: pinned historical consumer and campaign contracts / 0.7.0
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      # actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # actions/setup-python@v7
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          # Replay full demos and their timing bound on the tag's verified Ubuntu interpreter.
+          python-version: "3.11.17"
+      - name: Replay original campaign and consumer contracts
+        run: >-
+          python scripts/replay_s3e3_historical_contracts.py
+          --scratch "$RUNNER_TEMP/s3e3-historical-consumers-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          --allow-index
+          --test-path tests/unit/mutation/test_campaign.py
+          --test-path tests/unit/graph/test_graph_projection.py
+          --test-path tests/unit/schema/test_v062_semantic_validation.py
+          --test-path tests/unit/test_control_efficacy_packet_ci.py
+          --test-path tests/unit/test_control_efficacy_strict_ci.py
+          --test-path tests/unit/study/test_readiness.py
+          --test-path tests/unit/docs/test_evidence_carrying_releases.py
+          --test-path tests/integration/test_control_efficacy_cli.py::test_controls_efficacy_public_cli_and_ci_block_a_required_survivor
+          --test-path tests/integration/test_control_efficacy_cli.py::test_packet_cli_binds_config_profile_and_ci_rejects_a_forged_embedded_pass
+          --test-path tests/integration/test_demo_assure_the_assurance.py::test_assure_demo_blocks_parent_network_and_invalidates_stale_success
+          --test-path tests/integration/test_demo_assure_the_assurance.py::test_assure_the_assurance_demo_is_offline_portable_and_rejects_substitution
+          --test-path tests/unit/release/test_smoke_install_wheel.py::test_installed_evidence_sensitivity_demo_assertion_validates_demo
+  historical-reviewed-lane-replay:
+    name: exact transferred historical contracts / 0.7.0
+    # The exact inventory includes a Windows-only UNC refusal. A skip is a failure.
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      # actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # actions/setup-python@v7
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+      - name: Replay the exact Windows inventory transferred by the development lane
+        run: >-
+          python scripts/replay_s3e3_historical_contracts.py
+          --scratch "${{ runner.temp }}/s3e3-reviewed-${{ github.run_id }}-${{ github.run_attempt }}"
+          --allow-index
+          --reviewed-lane
   coverage-shards:
     name: coverage / ${{ matrix.shard }}
     runs-on: ubuntu-24.04
@@ -206,7 +425,7 @@ jobs:
               tests/unit/adapters tests/unit/authoring tests/unit/canonical
               tests/unit/compare tests/unit/controls tests/unit/demo tests/unit/docs
               tests/unit/evaluation tests/unit/examples tests/unit/fixtures
-              tests/unit/graph tests/unit/mutation
+              tests/unit/governance tests/unit/graph tests/unit/mutation
           - shard: unit-b1
             test_paths: >-
               tests/unit/policies tests/unit/privacy tests/unit/rag
@@ -233,11 +452,18 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install --require-hashes -r requirements.lock
       - run: python -m pip install --no-deps --no-build-isolation -e .
+      - name: Compile the governance validator at the declared Python floor
+        if: matrix.shard == 'unit-a'
+        run: >-
+          python -c "from pathlib import Path;
+          paths = sorted(Path('scripts').glob('v1_*.py'));
+          [compile(path.read_text(encoding='utf-8'), str(path), 'exec') for path in paths]"
       - name: Run branch-coverage shard
         run: >-
           python -m pytest -p no:cacheprovider
+          --s3e3-development-lane
           --basetemp "$RUNNER_TEMP/pytest-${{ matrix.shard }}"
-          --cov=agent_assure --cov-branch --cov-report= --cov-fail-under=0
+          --cov=src/agent_assure --cov-branch --cov-report= --cov-fail-under=0
           ${{ matrix.test_paths }}
       - name: Upload exact coverage database
         if: ${{ always() }}
@@ -252,11 +478,14 @@ jobs:
   coverage-gate:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    needs: coverage-shards
+    needs: [coverage-shards, historical-contract-replay, historical-consumer-replay, historical-reviewed-lane-replay]
     if: ${{ always() }}
     steps:
       - name: Require every coverage shard to succeed
         if: ${{ needs.coverage-shards.result != 'success' }}
+        run: exit 1
+      - name: Require all separate historical replays to succeed
+        if: ${{ needs.historical-contract-replay.result != 'success' || needs.historical-consumer-replay.result != 'success' || needs.historical-reviewed-lane-replay.result != 'success' }}
         run: exit 1
       # actions/checkout@v7
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -341,7 +570,37 @@ jobs:
           tests/unit/runner/test_subprocess_harness.py::test_external_script_timeout_terminates_descendant_process_tree
           tests/unit/runner/test_subprocess_harness.py::test_post_spawn_validation_failure_terminates_and_reaps_suspended_process
           tests/unit/runner/test_subprocess_harness.py::test_windows_external_script_success_kills_descendant_when_job_closes
-          tests/integration/test_evidence_sensitivity_cli.py::test_responsive_subject_emits_a_verdict_bearing_pass_and_renderings
+      - name: Require the development package to refuse legacy sensitivity emission
+        run: >-
+          python -m pytest -q -p no:cacheprovider --fail-on-skip
+          --basetemp "${{ runner.temp }}/pytest-windows-emission-boundary"
+          tests/unit/test_s3e3_development_emission_contract.py::test_unavailable_sensitivity_and_pilot_producers_do_not_read_or_create_paths
+      - name: Check out the release that owns the Windows emission contract
+        # actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3b060f4da94f4d0d80e7ae507580fce82ef9bf96
+          path: release-070
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify responsive sensitivity emission with the original Windows producer
+        working-directory: release-070
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $commit = '3b060f4da94f4d0d80e7ae507580fce82ef9bf96'
+          if ((git rev-parse --verify HEAD) -ne $commit -or
+              (git rev-parse --verify 'refs/tags/v0.7.0^{commit}') -ne $commit -or
+              (git rev-parse --verify 'refs/tags/v0.7.0^{tag}') -ne 'ea4b50bd461efd817b7dc2fa5591d06ed9599a6e') {
+            throw 'Unexpected release identity'
+          }
+          $venv = Join-Path $env:RUNNER_TEMP 'release-070-venv'
+          python -m venv $venv
+          $python = Join-Path $venv 'Scripts/python.exe'
+          & $python -m pip install --require-hashes -r requirements.lock
+          & $python -m pip install --no-deps --no-build-isolation -e .
+          & $python -I -c 'from pathlib import Path; import agent_assure as a; assert a.__version__ == "0.7.0" and Path(a.__file__).resolve() == (Path.cwd() / "src/agent_assure/__init__.py").resolve()'
+          & $python -m pytest -q -p no:cacheprovider --fail-on-skip --basetemp "$env:RUNNER_TEMP/pytest-windows-release" tests/integration/test_evidence_sensitivity_cli.py::test_responsive_subject_emits_a_verdict_bearing_pass_and_renderings
   schema-immutability:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -356,6 +615,30 @@ jobs:
         with:
           python-version: "3.11"
       - run: python scripts/check_tagged_schema_immutability.py --require-release-tags
+  windows-governance:
+    name: Windows governance / Python 3.12
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      # actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # actions/setup-python@v7
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --require-hashes -r requirements.lock
+      - run: python -m pip install --no-deps --no-build-isolation -e .
+      - name: Source job windows-governance
+        run: |
+          if ($env:GITHUB_JOB -ne 'windows-governance') { throw 'Unexpected workflow job' }
+      - name: Verify development controls on native Windows
+        run: >-
+          python -m pytest -q -p no:cacheprovider --fail-on-skip
+          --basetemp "${{ runner.temp }}/pytest-windows-governance"
+          tests/unit/governance
   langgraph-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -412,50 +695,142 @@ jobs:
           --basetemp "$RUNNER_TEMP/pytest-otel-contract"
           tests/unit/telemetry/test_otel_sdk.py
           tests/unit/test_otel_cli.py
-  development-policy:
+  schema-contracts:
+    name: Installed schema contracts / Python 3.12
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 45
     steps:
+      # actions/checkout@v7
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          fetch-depth: 0
           persist-credentials: false
+      # actions/setup-python@v7
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --require-hashes -r requirements.lock
+      - name: Install the built wheel for schema contract checks
+        run: |
+          set -euo pipefail
+          wheel_dir="$(mktemp -d "$RUNNER_TEMP/wheels.XXXXXXXX")"
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir "$wheel_dir" .
+          wheels=("$wheel_dir"/agent_assure-*.whl)
+          test "${#wheels[@]}" -eq 1
+          test -f "${wheels[0]}"
+          python -m pip install --no-deps "${wheels[0]}"
+      - run: python -m pip check
+      - name: Source job schema-contracts
+        run: test "$GITHUB_JOB" = schema-contracts
+      - name: Compare the installed schema export with the frozen schema files
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          agent-assure schema export --writer-schema-version 1.0.0rc1 --out exported
+          for schema in "$GITHUB_WORKSPACE"/schemas/v1.0.0rc1/*.schema.json; do
+            cmp "$schema" "exported/${schema##*/}"
+          done
+      - name: Check installed schema identity, compatibility and digest dependencies
+        run: >-
+          python -m pytest -q -p no:cacheprovider --fail-on-skip
+          --basetemp "$RUNNER_TEMP/pytest-schema-contracts"
+          tests/unit/schema/test_v1_schema_compatibility.py
+          tests/unit/schema/test_v1_digest_graph.py
+          tests/unit/schema/test_v1_digest_projections.py
+          tests/unit/schema/test_v1_migration.py
+          tests/unit/schema/test_v1_ordering.py
+          tests/unit/schema/test_v1_wire_contracts.py
+  development-policy:
+    name: Revision 6.6 development contract checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # actions/setup-python@v7
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: "3.11"
-      - name: Test observation boundaries
-        run: python -I -m unittest discover -s .github/ci -v
+      - run: python -m pip install --require-hashes -r requirements.lock
+      - run: python -m pip install --no-deps --no-build-isolation -e .
+      - name: Source job development-policy
+        run: test "$GITHUB_JOB" = development-policy
+      - name: Validate development eligibility
+        run: python scripts/v1_development_eligibility.py check
+      - name: Test development dispatch, writer scope and workflow routing
+        run: >-
+          python -m pytest -p no:cacheprovider --fail-on-skip
+          tests/unit/governance/test_v1_development_policy.py
+          tests/unit/governance/test_v1_development_eligibility.py
+          tests/unit/governance/test_v1_development_writer.py
+          tests/unit/governance/test_v1_development_ci.py
+          tests/unit/governance/test_v1_development_report.py
+          tests/unit/governance/test_v1_development_recipe.py
+          tests/unit/governance/test_v1_development_owner_access.py
   engineering-checks:
     name: engineering checks
-    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     needs:
       - test
+      - historical-release-gate
       - dependency-lower-bounds
       - composite-action-smoke
       - composite-action-strict-smoke
+      - historical-contract-replay
+      - historical-consumer-replay
+      - historical-reviewed-lane-replay
       - coverage-shards
       - coverage-gate
       - windows-containment
       - schema-immutability
+      - windows-governance
       - langgraph-smoke
       - adk-smoke
       - otel-contract
+      - schema-contracts
       - development-policy
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    if: ${{ always() }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Require each engineering job to succeed
+        if: >-
+          ${{ needs.test.result != 'success' ||
+          needs.historical-release-gate.result != 'success' ||
+          needs.dependency-lower-bounds.result != 'success' ||
+          needs.composite-action-smoke.result != 'success' ||
+          needs.composite-action-strict-smoke.result != 'success' ||
+          needs.historical-contract-replay.result != 'success' ||
+          needs.historical-consumer-replay.result != 'success' ||
+          needs.historical-reviewed-lane-replay.result != 'success' ||
+          needs.coverage-shards.result != 'success' ||
+          needs.coverage-gate.result != 'success' ||
+          needs.windows-containment.result != 'success' ||
+          needs.schema-immutability.result != 'success' ||
+          needs.windows-governance.result != 'success' ||
+          needs.langgraph-smoke.result != 'success' ||
+          needs.adk-smoke.result != 'success' ||
+          needs.otel-contract.result != 'success' ||
+          needs.schema-contracts.result != 'success' ||
+          needs.development-policy.result != 'success' }}
+        run: exit 1
+      - name: Check out the tested source and workflow objects
+        # actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: "3.11"
-      - name: Export observations
+      - name: Record engineering CI observations
         env:
-          JOB_RESULTS: ${{ toJSON(needs) }}
-        run: python -I .github/ci/observations.py export
-      - name: Upload observations
+          ENGINEERING_JOB_RESULTS: ${{ toJSON(needs) }}
+        run: python -I scripts/export_engineering_ci.py
+      - name: Retain engineering observations for this run attempt
+        # actions/upload-artifact@v7
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: ci-rehearsal-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/source.json
+          name: engineering-checks-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/engineering-checks.json
           if-no-files-found: error

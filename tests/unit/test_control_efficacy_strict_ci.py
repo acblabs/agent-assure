@@ -10,6 +10,7 @@ import pytest
 from click import unstyle
 from typer.testing import CliRunner
 
+from agent_assure import __version__
 from agent_assure.ci import (
     GateOutcome,
     VerifierEfficacyPolicy,
@@ -30,11 +31,12 @@ from agent_assure.onboarding.controls_mutation import (
     CONFIG_FILENAME,
     THREAT_MANIFEST_FILENAME,
     expected_scaffold_files,
+    parse_controls_mutation_config,
 )
 from agent_assure.privacy.detectors import PRIVACY_PROFILE_DIGEST, PRIVACY_PROFILE_ID
 from agent_assure.reporting.efficacy import write_control_efficacy_report
 from agent_assure.reporting.packet import build_evidence_packet, write_evidence_packet
-from agent_assure.schema.common import GateState
+from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE, GateState
 from agent_assure.schema.efficacy import (
     ControlEfficacyGateProfile,
     ControlEfficacyReport,
@@ -45,6 +47,7 @@ from agent_assure.schema.efficacy import (
 from agent_assure.schema.evaluation import EvaluationSummary
 from agent_assure.schema.mutation import GateEffect, MutationResultState
 from agent_assure.schema.packet import PacketArtifactDigest
+from tests.historical_scaffold_support import scaffold_consumer_fixture_files
 from tests.unit.controls.test_control_efficacy import (
     _DROP_OPERATOR,
     _campaign,
@@ -59,6 +62,28 @@ _RUNNER = CliRunner()
 
 def _plain_cli_output(output: str) -> str:
     return " ".join(unstyle(output).split())
+
+
+def _write_generic_cli_verifier_policy(directory: Path) -> Path:
+    directory.mkdir()
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        # These callers check generic CLI policy-option preflight, not the
+        # version-bound YAML loader. Use its supported profile-only JSON form
+        # with exactly the genuine archived profile; no producer version is
+        # rewritten and the installed-catalog loader remains unchanged.
+        files = scaffold_consumer_fixture_files()
+        config = parse_controls_mutation_config(files[CONFIG_FILENAME])
+        path = directory / "efficacy-policy.json"
+        path.write_text(
+            json.dumps(config.control_efficacy.model_dump(mode="json"), sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        return path
+    files = expected_scaffold_files()
+    path = directory / CONFIG_FILENAME
+    path.write_bytes(files[CONFIG_FILENAME])
+    (directory / THREAT_MANIFEST_FILENAME).write_bytes(files[THREAT_MANIFEST_FILENAME])
+    return path
 
 
 def test_library_entrypoints_default_to_strict_efficacy() -> None:
@@ -587,6 +612,33 @@ def test_successful_efficacy_records_distinguish_strict_from_advisory() -> None:
     assert strict.message != advisory.message
 
 
+def test_actual_installed_catalog_does_not_accept_a_different_historical_catalog() -> None:
+    report = _passing_report()
+    historical_policy = _verifier_policy(report)
+    installed_catalog = build_core_catalog()
+    installed_policy = replace(
+        historical_policy,
+        expected_catalog=installed_catalog,
+        expected_catalog_digest=installed_catalog.catalog_digest,
+    )
+    decision = gate_artifact(
+        report,
+        verifier_efficacy_policy=installed_policy,
+        strict_efficacy=True,
+    )
+
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        assert report.catalog_digest == historical_policy.expected_catalog_digest
+        assert installed_catalog.catalog_digest != report.catalog_digest
+        assert decision.exit_code == 2
+        assert decision.outcome is GateOutcome.invalid
+        assert "catalog_digest" in decision.message
+    else:
+        assert installed_catalog.catalog_digest == report.catalog_digest
+        assert decision.exit_code == 0
+        assert decision.outcome is GateOutcome.pass_
+
+
 def test_ci_command_defaults_to_strict_efficacy_for_reports(tmp_path: Path) -> None:
     report_path = write_control_efficacy_report(
         _passing_report(),
@@ -616,12 +668,7 @@ def test_ci_packet_efficacy_is_required_by_default_with_migration_opt_out(
     packet = _packet_without_efficacy()
     packet_path = tmp_path / "packet.json"
     write_evidence_packet(packet, packet_path)
-    files = expected_scaffold_files()
-    policy_dir = tmp_path / "policy"
-    policy_dir.mkdir()
-    config_path = policy_dir / CONFIG_FILENAME
-    config_path.write_bytes(files[CONFIG_FILENAME])
-    (policy_dir / THREAT_MANIFEST_FILENAME).write_bytes(files[THREAT_MANIFEST_FILENAME])
+    config_path = _write_generic_cli_verifier_policy(tmp_path / "policy")
 
     default = _RUNNER.invoke(
         app,
@@ -748,12 +795,7 @@ def test_ci_release_profile_requires_policy_and_rejects_non_packet(tmp_path: Pat
         without_policy.output
     )
 
-    files = expected_scaffold_files()
-    policy_dir = tmp_path / "policy"
-    policy_dir.mkdir()
-    policy_path = policy_dir / CONFIG_FILENAME
-    policy_path.write_bytes(files[CONFIG_FILENAME])
-    (policy_dir / THREAT_MANIFEST_FILENAME).write_bytes(files[THREAT_MANIFEST_FILENAME])
+    policy_path = _write_generic_cli_verifier_policy(tmp_path / "policy")
     non_packet = _RUNNER.invoke(
         app,
         [
@@ -784,7 +826,7 @@ def test_ci_release_profile_rejects_weakening_flags(
     tmp_path: Path,
     weakening_flag: str,
 ) -> None:
-    files = expected_scaffold_files()
+    files = scaffold_consumer_fixture_files()
     policy_dir = tmp_path / "policy"
     policy_dir.mkdir()
     policy_path = policy_dir / CONFIG_FILENAME
@@ -814,12 +856,7 @@ def test_ci_release_profile_rejects_weakening_flags(
 
 
 def test_ci_release_profile_requires_present_strict_efficacy(tmp_path: Path) -> None:
-    files = expected_scaffold_files()
-    policy_dir = tmp_path / "policy"
-    policy_dir.mkdir()
-    policy_path = policy_dir / CONFIG_FILENAME
-    policy_path.write_bytes(files[CONFIG_FILENAME])
-    (policy_dir / THREAT_MANIFEST_FILENAME).write_bytes(files[THREAT_MANIFEST_FILENAME])
+    policy_path = _write_generic_cli_verifier_policy(tmp_path / "policy")
     packet_path = tmp_path / "packet.json"
     write_evidence_packet(_packet_without_efficacy(), packet_path)
 
@@ -844,11 +881,20 @@ def test_ci_release_profile_requires_present_strict_efficacy(tmp_path: Path) -> 
 
 
 def test_yaml_policy_loader_pins_config_catalog_and_threat_scope(tmp_path: Path) -> None:
-    files = expected_scaffold_files()
+    # The exact historical policy keeps its genuine producer identity. The dev
+    # package must reject it rather than relabel it as an installed policy.
+    files = scaffold_consumer_fixture_files()
     config_path = tmp_path / CONFIG_FILENAME
     manifest_path = tmp_path / THREAT_MANIFEST_FILENAME
     config_path.write_bytes(files[CONFIG_FILENAME])
     manifest_path.write_bytes(files[THREAT_MANIFEST_FILENAME])
+
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        with pytest.raises(ValueError, match="verifier policy package version does not match"):
+            load_control_efficacy_verifier_policy(config_path)
+        assert config_path.read_bytes() == files[CONFIG_FILENAME]
+        assert manifest_path.read_bytes() == files[THREAT_MANIFEST_FILENAME]
+        return
 
     policy = load_control_efficacy_verifier_policy(config_path)
     manifest = load_threat_applicability_manifest(manifest_path)
@@ -889,7 +935,15 @@ def test_json_policy_loader_is_profile_only_and_advisory_compatible(
     assert policy.scope_source_sha256 is None
     assert policy.expected_catalog == build_core_catalog()
     assert policy.expected_threat_scope is None
-    assert advisory.outcome is GateOutcome.pass_
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        # The default JSON loader binds the actual installed catalog. It must
+        # not silently accept the independently pinned historical catalog.
+        assert policy.expected_catalog_digest != report.catalog_digest
+        assert advisory.exit_code == 2
+        assert advisory.outcome is GateOutcome.invalid
+        assert "catalog_digest" in advisory.message
+    else:
+        assert advisory.outcome is GateOutcome.pass_
     assert strict.exit_code == 2
     assert strict.outcome is GateOutcome.invalid
 
@@ -1048,16 +1102,26 @@ def _verifier_policy(
             else _threat_scope_projection_from_report(report)
         )
     )
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        # Independently pin the genuine historical verifier catalog; do not
+        # derive its identity from the report under verification. These tests
+        # explicitly replay historical policy semantics, not today's installed
+        # catalog, whose distinct digest must still reject a historical report.
+        catalog = _campaign().catalog
+        catalog_digest = catalog.catalog_digest
+    else:
+        catalog = build_core_catalog()
+        catalog_digest = report.catalog_digest
     return VerifierEfficacyPolicy(
         profile=profile or _permissive_profile(report),
         expected_selected_operator_ids=report.selected_operator_ids,
-        expected_catalog_digest=report.catalog_digest,
+        expected_catalog_digest=catalog_digest,
         source_sha256=_POLICY_SHA256,
         expected_threat_manifest_digest=(
             threat_scope.manifest_digest if threat_scope is not None else None
         ),
         scope_source_sha256=_SCOPE_SHA256 if pin_threat_scope else None,
-        expected_catalog=build_core_catalog(),
+        expected_catalog=catalog,
         expected_threat_scope=threat_scope,
     )
 

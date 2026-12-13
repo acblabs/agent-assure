@@ -1,40 +1,26 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 from pydantic import ValidationError
 
 from agent_assure.ci import GateOutcome, gate_evidence_sensitivity_report
-from agent_assure.rag.sensitivity import execute_sensitivity_experiment
 from agent_assure.reporting.sensitivity import (
     render_sensitivity_html,
     render_sensitivity_markdown,
     sensitivity_report_json_text,
 )
 from agent_assure.schema.comparison import ComparisonSummary
-from agent_assure.schema.sensitivity import (
-    EvidenceSensitivityExpectedRelation,
-    RAGSensitivityReport,
-)
+from agent_assure.schema.sensitivity import RAGSensitivityReport
 from agent_assure.sensitivity_comparison import (
     derive_sensitivity_comparison,
     sensitivity_comparison_binding_error,
 )
-
-ROOT = Path(__file__).resolve().parents[2]
-EXAMPLE = ROOT / "examples" / "evidence_sensitivity"
+from tests.unit.schema.test_sensitivity_schema import _historical_sensitivity_report
 
 
 @pytest.fixture(scope="module")
 def responsive_report() -> RAGSensitivityReport:
-    return execute_sensitivity_experiment(
-        suite_path=EXAMPLE / "responsive_suite.yaml",
-        baseline_corpus_dir=EXAMPLE / "corpora" / "policy_a",
-        counterfactual_corpus_dir=EXAMPLE / "corpora" / "policy_b",
-        knowledge_contract_path=EXAMPLE / "knowledge-contract.yaml",
-        expected_relation=EvidenceSensitivityExpectedRelation.decision_flip,
-    ).report
+    return _historical_sensitivity_report("responsive")
 
 
 def test_comparison_derivation_rejects_forged_report_before_gate_pass(

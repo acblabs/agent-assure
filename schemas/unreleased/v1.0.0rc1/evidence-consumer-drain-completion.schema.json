@@ -1,0 +1,1333 @@
+{
+  "$defs": {
+    "EvidenceConsumerCounts": {
+      "additionalProperties": false,
+      "properties": {
+        "consumed_position_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Consumed Position Count",
+          "type": "integer"
+        },
+        "consumer_instance_id": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Consumer Instance Id",
+          "type": "string"
+        },
+        "excluded_position_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Excluded Position Count",
+          "type": "integer"
+        },
+        "launched_position_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Launched Position Count",
+          "type": "integer"
+        },
+        "terminal_position_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Terminal Position Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "consumer_instance_id",
+        "launched_position_count",
+        "terminal_position_count",
+        "consumed_position_count",
+        "excluded_position_count"
+      ],
+      "title": "EvidenceConsumerCounts",
+      "type": "object"
+    },
+    "EvidenceConsumerDisposition": {
+      "additionalProperties": false,
+      "properties": {
+        "append_ledger": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "artifact_kind": {
+          "const": "evidence-consumer-disposition",
+          "title": "Artifact Kind",
+          "type": "string"
+        },
+        "authorization_effect": {
+          "enum": [
+            "none",
+            "pending",
+            "veto"
+          ],
+          "title": "Authorization Effect",
+          "type": "string"
+        },
+        "consumer": {
+          "$ref": "#/$defs/EvidenceConsumerInstance"
+        },
+        "context": {
+          "discriminator": {
+            "mapping": {
+              "advisory": "#/$defs/EvidenceIndependentContext",
+              "integrity": "#/$defs/EvidenceIndependentContext",
+              "statistical": "#/$defs/EvidenceStatisticalContext",
+              "structural": "#/$defs/EvidenceIndependentContext",
+              "temporal": "#/$defs/EvidenceIndependentContext"
+            },
+            "propertyName": "context_kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/EvidenceStatisticalContext"
+            },
+            {
+              "$ref": "#/$defs/EvidenceIndependentContext"
+            }
+          ],
+          "title": "Context"
+        },
+        "contract_id": {
+          "const": "evidence-consumer-disposition/v1",
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "dimensions": {
+          "$ref": "#/$defs/EvidenceResultDimensions"
+        },
+        "disposition": {
+          "enum": [
+            "pending",
+            "consumed",
+            "supported",
+            "proven_not_applicable",
+            "terminal_violated",
+            "consumed_through_endpoint_prefix",
+            "excluded_after_registration_decisive_prefix",
+            "excluded_after_endpoint_decisive_prefix",
+            "late_after_committed_imputation"
+          ],
+          "title": "Disposition",
+          "type": "string"
+        },
+        "idempotency_key": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "launched": {
+          "$ref": "#/$defs/EvidenceLaunchedPosition"
+        },
+        "nonapplicability_proof": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceNonapplicabilityProof"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "predecessor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceDispositionPredecessor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "recorded_at_utc": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Recorded At Utc",
+          "type": "string"
+        },
+        "required_claim_manifest_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Required Claim Manifest Digest",
+          "type": "string"
+        },
+        "row_index": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Row Index",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "1.0.0rc1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Scope Digest",
+          "type": "string"
+        },
+        "self_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Self Digest",
+          "type": "string"
+        },
+        "terminal_result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceTerminalResultReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contract_id",
+        "artifact_kind",
+        "schema_version",
+        "self_digest",
+        "scope_digest",
+        "required_claim_manifest_digest",
+        "launched",
+        "consumer",
+        "row_index",
+        "predecessor",
+        "idempotency_key",
+        "append_ledger",
+        "recorded_at_utc",
+        "dimensions",
+        "disposition",
+        "reason",
+        "context",
+        "terminal_result",
+        "nonapplicability_proof",
+        "authorization_effect"
+      ],
+      "title": "EvidenceConsumerDisposition",
+      "type": "object"
+    },
+    "EvidenceConsumerInstance": {
+      "additionalProperties": false,
+      "properties": {
+        "compiler_contract": {
+          "$ref": "#/$defs/EvidencePinnedContract"
+        },
+        "compiler_receipt": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "consumer_instance_id": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Consumer Instance Id",
+          "type": "string"
+        },
+        "consumer_type": {
+          "$ref": "#/$defs/EvidenceConsumerType"
+        },
+        "projection": {
+          "$ref": "#/$defs/EvidenceConsumerProjection"
+        }
+      },
+      "required": [
+        "consumer_instance_id",
+        "projection",
+        "consumer_type",
+        "compiler_contract",
+        "compiler_receipt"
+      ],
+      "title": "EvidenceConsumerInstance",
+      "type": "object"
+    },
+    "EvidenceConsumerProjection": {
+      "additionalProperties": false,
+      "description": "The exact normative five-field compiler identity projection.",
+      "properties": {
+        "claim_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "consumer_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Consumer Id",
+          "type": "string"
+        },
+        "endpoint_id": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Endpoint Id"
+        },
+        "obligation_id": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Obligation Id"
+        },
+        "requirement_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Requirement Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "consumer_id",
+        "requirement_id",
+        "claim_id",
+        "endpoint_id",
+        "obligation_id"
+      ],
+      "title": "EvidenceConsumerProjection",
+      "type": "object"
+    },
+    "EvidenceConsumerType": {
+      "additionalProperties": false,
+      "description": "These declared permissions must equal the actual admitted owner contract.",
+      "properties": {
+        "consumer_kind": {
+          "enum": [
+            "statistical",
+            "temporal",
+            "integrity",
+            "structural",
+            "advisory"
+          ],
+          "title": "Consumer Kind",
+          "type": "string"
+        },
+        "endpoint_identity_policy": {
+          "enum": [
+            "required_identifier",
+            "explicit_nullable_identifier"
+          ],
+          "title": "Endpoint Identity Policy",
+          "type": "string"
+        },
+        "obligation_identity_policy": {
+          "enum": [
+            "required_identifier",
+            "explicit_nullable_identifier"
+          ],
+          "title": "Obligation Identity Policy",
+          "type": "string"
+        },
+        "owner_contract": {
+          "$ref": "#/$defs/EvidencePinnedContract"
+        },
+        "type_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Type Policy Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "consumer_kind",
+        "owner_contract",
+        "endpoint_identity_policy",
+        "obligation_identity_policy",
+        "type_policy_digest"
+      ],
+      "title": "EvidenceConsumerType",
+      "type": "object"
+    },
+    "EvidenceDispositionPredecessor": {
+      "additionalProperties": false,
+      "properties": {
+        "consumer_instance_id": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Consumer Instance Id",
+          "type": "string"
+        },
+        "disposition_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Disposition Digest",
+          "type": "string"
+        },
+        "execution_status": {
+          "enum": [
+            "pending",
+            "completed",
+            "cancelled",
+            "timed_out",
+            "invalid",
+            "failed"
+          ],
+          "title": "Execution Status",
+          "type": "string"
+        },
+        "launched_position_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Launched Position Digest",
+          "type": "string"
+        },
+        "row_index": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Row Index",
+          "type": "integer"
+        },
+        "source_evidence_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Source Evidence Digest",
+          "type": "string"
+        },
+        "terminal_result_digest": {
+          "anyOf": [
+            {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Terminal Result Digest"
+        }
+      },
+      "required": [
+        "disposition_digest",
+        "row_index",
+        "launched_position_digest",
+        "consumer_instance_id",
+        "source_evidence_digest",
+        "execution_status",
+        "terminal_result_digest"
+      ],
+      "title": "EvidenceDispositionPredecessor",
+      "type": "object"
+    },
+    "EvidenceDrainMatrixCell": {
+      "additionalProperties": false,
+      "properties": {
+        "consumer_instance_id": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Consumer Instance Id",
+          "type": "string"
+        },
+        "latest_disposition_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Latest Disposition Digest",
+          "type": "string"
+        },
+        "launched_position_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Launched Position Digest",
+          "type": "string"
+        },
+        "terminal_result_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Terminal Result Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "launched_position_digest",
+        "consumer_instance_id",
+        "latest_disposition_digest",
+        "terminal_result_digest"
+      ],
+      "title": "EvidenceDrainMatrixCell",
+      "type": "object"
+    },
+    "EvidenceDrainResources": {
+      "additionalProperties": false,
+      "properties": {
+        "actual_cost": {
+          "$ref": "#/$defs/V1ExactRational"
+        },
+        "batch_round_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Batch Round Count",
+          "type": "integer"
+        },
+        "cost_and_resource_ledger": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "cost_unit": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Cost Unit",
+          "type": "string"
+        },
+        "drain_tail_milliseconds": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Drain Tail Milliseconds",
+          "type": "integer"
+        },
+        "drain_tail_position_count": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Drain Tail Position Count",
+          "type": "integer"
+        },
+        "wall_milliseconds": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Wall Milliseconds",
+          "type": "integer"
+        },
+        "work_profile_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Work Profile Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "batch_round_count",
+        "actual_cost",
+        "cost_unit",
+        "wall_milliseconds",
+        "drain_tail_position_count",
+        "drain_tail_milliseconds",
+        "work_profile_digest",
+        "cost_and_resource_ledger"
+      ],
+      "title": "EvidenceDrainResources",
+      "type": "object"
+    },
+    "EvidenceIndependentContext": {
+      "additionalProperties": false,
+      "properties": {
+        "classification_policy": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "context_kind": {
+          "enum": [
+            "temporal",
+            "integrity",
+            "structural",
+            "advisory"
+          ],
+          "title": "Context Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "context_kind",
+        "classification_policy"
+      ],
+      "title": "EvidenceIndependentContext",
+      "type": "object"
+    },
+    "EvidenceLaunchedPosition": {
+      "additionalProperties": false,
+      "properties": {
+        "batch_round": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Batch Round",
+          "type": "integer"
+        },
+        "cluster_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Cluster Id",
+          "type": "string"
+        },
+        "launch_receipt": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "launched_at_utc": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Launched At Utc",
+          "type": "string"
+        },
+        "position": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "registration_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Registration Digest",
+          "type": "string"
+        },
+        "source_evidence_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Source Evidence Digest",
+          "type": "string"
+        },
+        "source_identity": {
+          "$ref": "#/$defs/SourceEventIdentity"
+        }
+      },
+      "required": [
+        "registration_digest",
+        "position",
+        "cluster_id",
+        "source_identity",
+        "source_evidence_digest",
+        "launch_receipt",
+        "batch_round",
+        "launched_at_utc"
+      ],
+      "title": "EvidenceLaunchedPosition",
+      "type": "object"
+    },
+    "EvidenceNonapplicabilityProof": {
+      "additionalProperties": false,
+      "properties": {
+        "consumer_instance_id": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Consumer Instance Id",
+          "type": "string"
+        },
+        "independence_receipt": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "launched_position_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Launched Position Digest",
+          "type": "string"
+        },
+        "proof": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "source_evidence_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Source Evidence Digest",
+          "type": "string"
+        },
+        "source_identity": {
+          "$ref": "#/$defs/SourceEventIdentity"
+        }
+      },
+      "required": [
+        "launched_position_digest",
+        "consumer_instance_id",
+        "source_identity",
+        "source_evidence_digest",
+        "proof",
+        "independence_receipt"
+      ],
+      "title": "EvidenceNonapplicabilityProof",
+      "type": "object"
+    },
+    "EvidencePinnedContract": {
+      "additionalProperties": false,
+      "description": "External first-writer/authority boundary, not a new member of the 42 IDs.",
+      "properties": {
+        "authority_admission_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Authority Admission Digest",
+          "type": "string"
+        },
+        "contract_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "contract_revision_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Contract Revision Digest",
+          "type": "string"
+        },
+        "first_writer_acceptance_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "First Writer Acceptance Digest",
+          "type": "string"
+        },
+        "schema_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Schema Digest",
+          "type": "string"
+        },
+        "semantic_projection_domain": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Semantic Projection Domain",
+          "type": "string"
+        },
+        "trust_snapshot_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Trust Snapshot Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_id",
+        "schema_digest",
+        "semantic_projection_domain",
+        "contract_revision_digest",
+        "first_writer_acceptance_digest",
+        "authority_admission_digest",
+        "trust_snapshot_digest"
+      ],
+      "title": "EvidencePinnedContract",
+      "type": "object"
+    },
+    "EvidenceResultDimensions": {
+      "additionalProperties": false,
+      "properties": {
+        "applicability": {
+          "enum": [
+            "applicable",
+            "not_applicable",
+            "unresolved"
+          ],
+          "title": "Applicability",
+          "type": "string"
+        },
+        "conclusion": {
+          "enum": [
+            "supported",
+            "violated",
+            "inconclusive",
+            "not_evaluated"
+          ],
+          "title": "Conclusion",
+          "type": "string"
+        },
+        "execution_status": {
+          "enum": [
+            "pending",
+            "completed",
+            "cancelled",
+            "timed_out",
+            "invalid",
+            "failed"
+          ],
+          "title": "Execution Status",
+          "type": "string"
+        },
+        "exposure": {
+          "enum": [
+            "exposed",
+            "not_exposed",
+            "unresolved"
+          ],
+          "title": "Exposure",
+          "type": "string"
+        }
+      },
+      "required": [
+        "execution_status",
+        "conclusion",
+        "applicability",
+        "exposure"
+      ],
+      "title": "EvidenceResultDimensions",
+      "type": "object"
+    },
+    "EvidenceSignedReference": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Artifact Digest",
+          "type": "string"
+        },
+        "exact_file_sha256": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Exact File Sha256",
+          "type": "string"
+        },
+        "owner_contract": {
+          "$ref": "#/$defs/EvidencePinnedContract"
+        },
+        "scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Scope Digest",
+          "type": "string"
+        },
+        "signature_envelope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Signature Envelope Digest",
+          "type": "string"
+        },
+        "signer_key_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Signer Key Id",
+          "type": "string"
+        },
+        "signer_person_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Signer Person Id",
+          "type": "string"
+        },
+        "subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Subject Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "owner_contract",
+        "artifact_digest",
+        "exact_file_sha256",
+        "subject_digest",
+        "scope_digest",
+        "signature_envelope_digest",
+        "signer_person_id",
+        "signer_key_id"
+      ],
+      "title": "EvidenceSignedReference",
+      "type": "object"
+    },
+    "EvidenceStatisticalContext": {
+      "additionalProperties": false,
+      "properties": {
+        "close_receipt": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "committed_imputation_result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceTerminalResultReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "context_kind": {
+          "const": "statistical",
+          "title": "Context Kind",
+          "type": "string"
+        },
+        "effective_statistical_result_digest": {
+          "anyOf": [
+            {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective Statistical Result Digest"
+        },
+        "endpoint_first_crossing_prefix": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Endpoint First Crossing Prefix"
+        },
+        "imputation_retention_receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceSignedReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "registration_decision_prefix": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Registration Decision Prefix",
+          "type": "integer"
+        },
+        "replaces_committed_imputation": {
+          "const": false,
+          "title": "Replaces Committed Imputation",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "context_kind",
+        "close_receipt",
+        "registration_decision_prefix",
+        "endpoint_first_crossing_prefix",
+        "committed_imputation_result",
+        "imputation_retention_receipt",
+        "effective_statistical_result_digest",
+        "replaces_committed_imputation"
+      ],
+      "title": "EvidenceStatisticalContext",
+      "type": "object"
+    },
+    "EvidenceTerminalResultReference": {
+      "additionalProperties": false,
+      "description": "Asserted projection of a REQUIRED external signed result, not its schema.",
+      "properties": {
+        "consumer_instance_id": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Consumer Instance Id",
+          "type": "string"
+        },
+        "contract_id": {
+          "const": "evidence-consumer-terminal-result/v1",
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "dimensions": {
+          "$ref": "#/$defs/EvidenceResultDimensions"
+        },
+        "launched_position_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Launched Position Digest",
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/EvidenceSignedReference"
+        },
+        "source_evidence_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Source Evidence Digest",
+          "type": "string"
+        },
+        "source_identity": {
+          "$ref": "#/$defs/SourceEventIdentity"
+        }
+      },
+      "required": [
+        "contract_id",
+        "result",
+        "launched_position_digest",
+        "consumer_instance_id",
+        "source_identity",
+        "source_evidence_digest",
+        "dimensions"
+      ],
+      "title": "EvidenceTerminalResultReference",
+      "type": "object"
+    },
+    "SourceEventIdentity": {
+      "additionalProperties": false,
+      "description": "The exact five-field identity defined by ADR-V1-SCHEMA.\n\nComponents retain their original Unicode, case and whitespace. This value\nhas no persisted-artifact envelope, implicit discriminator or self-digest;\na consumer must bind all components rather than concatenate delimiters.",
+      "properties": {
+        "event_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Event Id",
+          "type": "string"
+        },
+        "identity_contract_id": {
+          "const": "source-event-identity/v1",
+          "title": "Identity Contract Id",
+          "type": "string"
+        },
+        "producer_epoch": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Producer Epoch",
+          "type": "string"
+        },
+        "producer_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Producer Id",
+          "type": "string"
+        },
+        "run_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "identity_contract_id",
+        "run_id",
+        "producer_id",
+        "producer_epoch",
+        "event_id"
+      ],
+      "title": "SourceEventIdentity",
+      "type": "object"
+    },
+    "V1ExactRational": {
+      "additionalProperties": false,
+      "description": "One bounded reduced arithmetic representation, without result assurance.\n\nAn exact representation of an approximate result remains an approximation.\nConsumers must separately verify the result's assurance and work profile.",
+      "properties": {
+        "denominator": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "pattern": "^[1-9][0-9]{0,1023}(?![\\s\\S])",
+          "title": "Denominator",
+          "type": "string"
+        },
+        "numerator": {
+          "maxLength": 1025,
+          "minLength": 1,
+          "pattern": "^(?:0|-?[1-9][0-9]{0,1023})(?![\\s\\S])",
+          "title": "Numerator",
+          "type": "string"
+        },
+        "representation": {
+          "const": "rational",
+          "title": "Representation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "representation",
+        "numerator",
+        "denominator"
+      ],
+      "title": "V1ExactRational",
+      "type": "object"
+    }
+  },
+  "$id": "https://acblabs.github.io/agent-assure/schemas/v1.0.0rc1/evidence-consumer-drain-completion.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "append_ledger": {
+      "$ref": "#/$defs/EvidenceSignedReference"
+    },
+    "artifact_kind": {
+      "const": "evidence-consumer-drain-completion",
+      "title": "Artifact Kind",
+      "type": "string"
+    },
+    "authorization_effect": {
+      "enum": [
+        "none",
+        "veto"
+      ],
+      "title": "Authorization Effect",
+      "type": "string"
+    },
+    "closed_position_count": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Closed Position Count",
+      "type": "integer"
+    },
+    "completed_at_utc": {
+      "format": "date-time",
+      "maxLength": 27,
+      "minLength": 20,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+      "title": "Completed At Utc",
+      "type": "string"
+    },
+    "completion": {
+      "enum": [
+        "terminal_complete",
+        "terminal_complete_with_veto"
+      ],
+      "title": "Completion",
+      "type": "string"
+    },
+    "consumer_counts": {
+      "items": {
+        "$ref": "#/$defs/EvidenceConsumerCounts"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Consumer Counts",
+      "type": "array"
+    },
+    "consumer_registry": {
+      "items": {
+        "$ref": "#/$defs/EvidenceConsumerInstance"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Consumer Registry",
+      "type": "array"
+    },
+    "consumer_registry_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Consumer Registry Digest",
+      "type": "string"
+    },
+    "contract_id": {
+      "const": "evidence-consumer-drain-completion/v1",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "decision_prefix_position_count": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Decision Prefix Position Count",
+      "type": "integer"
+    },
+    "latest_disposition_set_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Latest Disposition Set Digest",
+      "type": "string"
+    },
+    "latest_dispositions": {
+      "items": {
+        "$ref": "#/$defs/EvidenceConsumerDisposition"
+      },
+      "maxItems": 2048,
+      "minItems": 1,
+      "title": "Latest Dispositions",
+      "type": "array"
+    },
+    "launched_position_count": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Launched Position Count",
+      "type": "integer"
+    },
+    "launched_position_set_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Launched Position Set Digest",
+      "type": "string"
+    },
+    "launched_positions": {
+      "items": {
+        "$ref": "#/$defs/EvidenceLaunchedPosition"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Launched Positions",
+      "type": "array"
+    },
+    "matrix": {
+      "items": {
+        "$ref": "#/$defs/EvidenceDrainMatrixCell"
+      },
+      "maxItems": 2048,
+      "minItems": 1,
+      "title": "Matrix",
+      "type": "array"
+    },
+    "matrix_cell_count": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Matrix Cell Count",
+      "type": "integer"
+    },
+    "normal_authorized": {
+      "const": false,
+      "title": "Normal Authorized",
+      "type": "boolean"
+    },
+    "registration_decision_prefix": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Registration Decision Prefix",
+      "type": "integer"
+    },
+    "registration_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Registration Digest",
+      "type": "string"
+    },
+    "required_claim_manifest_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Required Claim Manifest Digest",
+      "type": "string"
+    },
+    "resources": {
+      "$ref": "#/$defs/EvidenceDrainResources"
+    },
+    "schema_version": {
+      "const": "1.0.0rc1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Scope Digest",
+      "type": "string"
+    },
+    "self_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Self Digest",
+      "type": "string"
+    },
+    "signer_authority_reference": {
+      "$ref": "#/$defs/EvidenceSignedReference"
+    },
+    "signer_key_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Signer Key Id",
+      "type": "string"
+    },
+    "signer_person_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Signer Person Id",
+      "type": "string"
+    },
+    "statistical_close_receipt": {
+      "$ref": "#/$defs/EvidenceSignedReference"
+    },
+    "terminal_matrix_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Terminal Matrix Digest",
+      "type": "string"
+    },
+    "terminal_result_registry": {
+      "items": {
+        "$ref": "#/$defs/EvidenceTerminalResultReference"
+      },
+      "maxItems": 4096,
+      "minItems": 1,
+      "title": "Terminal Result Registry",
+      "type": "array"
+    },
+    "terminal_result_set_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Terminal Result Set Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract_id",
+    "artifact_kind",
+    "schema_version",
+    "self_digest",
+    "scope_digest",
+    "required_claim_manifest_digest",
+    "registration_digest",
+    "statistical_close_receipt",
+    "append_ledger",
+    "consumer_registry",
+    "launched_positions",
+    "latest_dispositions",
+    "terminal_result_registry",
+    "matrix",
+    "consumer_counts",
+    "launched_position_set_digest",
+    "consumer_registry_digest",
+    "latest_disposition_set_digest",
+    "terminal_result_set_digest",
+    "terminal_matrix_digest",
+    "launched_position_count",
+    "closed_position_count",
+    "matrix_cell_count",
+    "registration_decision_prefix",
+    "decision_prefix_position_count",
+    "resources",
+    "completion",
+    "authorization_effect",
+    "normal_authorized",
+    "completed_at_utc",
+    "signer_person_id",
+    "signer_key_id",
+    "signer_authority_reference"
+  ],
+  "title": "EvidenceConsumerDrainCompletion",
+  "type": "object"
+}

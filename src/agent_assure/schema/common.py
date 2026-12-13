@@ -313,6 +313,27 @@ PACKAGE_RELEASE_VERSION_PATTERN = (
     r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
     r"(?:rc[1-9][0-9]*)?$"
 )
+
+# The selected local developer package is deliberately not a final/RC
+# producer identity admitted by legacy persisted wire contracts.
+LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE = "1.0.0a3.dev0"
+# The frozen public release supported by the corresponding development readers.
+LEGACY_DEVELOPMENT_CONSUMER_RELEASE = "0.7.0"
+
+
+class LegacyEmissionUnsupportedError(ValueError):
+    """A current development package cannot truthfully emit a legacy contract."""
+
+
+def require_legacy_emission_supported(package_version: str, *, operation: str) -> None:
+    """Keep the frozen release grammar; fail before unsupported development emission."""
+    if package_version == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        raise LegacyEmissionUnsupportedError(
+            "LEGACY_EMISSION_UNSUPPORTED_FOR_DEVELOPMENT_PACKAGE: "
+            f"{operation} cannot emit its legacy release-versioned artifact from {package_version}"
+        )
+
+
 _SIX_DECIMAL_PLACES = Decimal("0.000001")
 _MAX_DECIMAL_STRING_DIGITS = 4_096
 

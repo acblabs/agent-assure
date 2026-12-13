@@ -45,9 +45,12 @@ from agent_assure.privacy.detectors import contains_sensitive_value
 from agent_assure.privacy.redaction import assert_runset_payload_safe_for_persistence
 from agent_assure.privacy.safe_errors import safe_error
 from agent_assure.schema.common import (
+    LEGACY_DEVELOPMENT_CONSUMER_RELEASE,
+    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
     PACKAGE_RELEASE_VERSION_PATTERN,
     ExecutionMode,
     ReasonCode,
+    require_legacy_emission_supported,
 )
 from agent_assure.schema.evaluation import Finding
 from agent_assure.schema.mutation import (
@@ -195,6 +198,7 @@ class MutationExecution:
 
 @lru_cache(maxsize=1)
 def _built_in_evaluator_binding() -> MutationEvaluatorBinding:
+    require_legacy_emission_supported(__version__, operation="_built_in_evaluator_binding")
     try:
         components = built_in_evaluator_implementation_components()
         implementation_digest = sha256_hexdigest(
@@ -305,6 +309,7 @@ def execute_mutation(
     evaluation_date: date | None = None,
 ) -> MutationExecution:
     """Apply and assess exactly one registered deterministic operator."""
+    require_legacy_emission_supported(__version__, operation="execute_mutation")
     if seed < 0 or seed > RFC8785_SAFE_INTEGER_MAX:
         raise ValueError(f"mutation seed must be between 0 and {RFC8785_SAFE_INTEGER_MAX}")
     input_source = deepcopy(dict(source_payload))
@@ -1239,6 +1244,44 @@ def build_evidence_descriptor(
     suite_digest: str,
     generated_at: str,
 ) -> AssuranceEvidenceDescriptor:
+    require_legacy_emission_supported(__version__, operation="build_evidence_descriptor")
+    return _derive_evidence_descriptor(
+        result,
+        suite_digest=suite_digest,
+        generated_at=generated_at,
+        producer_version=__version__,
+    )
+
+
+def evidence_descriptor_matches_result(
+    result: AssuranceMutationResult,
+    descriptor: AssuranceEvidenceDescriptor,
+    *,
+    suite_digest: str,
+    generated_at: str,
+    campaign_producer_version: str | None = None,
+) -> bool:
+    """Verify the complete projection of a descriptor from a supported producer."""
+    producer_version = __version__
+    if producer_version == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        producer_version = LEGACY_DEVELOPMENT_CONSUMER_RELEASE
+        if campaign_producer_version is not None and campaign_producer_version != producer_version:
+            return False
+    return descriptor == _derive_evidence_descriptor(
+        result,
+        suite_digest=suite_digest,
+        generated_at=generated_at,
+        producer_version=producer_version,
+    )
+
+
+def _derive_evidence_descriptor(
+    result: AssuranceMutationResult,
+    *,
+    suite_digest: str,
+    generated_at: str,
+    producer_version: str,
+) -> AssuranceEvidenceDescriptor:
     result_payload = cast(
         dict[str, object],
         result.model_dump(mode="json", warnings="error"),
@@ -1347,7 +1390,7 @@ def build_evidence_descriptor(
         ),
         producer=EvidenceProducer(
             name="agent-assure",
-            version=__version__,
+            version=producer_version,
         ),
     )
 

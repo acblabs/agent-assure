@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agent-assure"
-version = "0.7.0"
+version = "1.0.0a3.dev0"
 description = "Local-first process assurance for agentic AI pipelines."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -113,10 +113,14 @@ exclude = [
 "schemas/v0.6.4" = "agent_assure/schema_resources/v0.6.4"
 "schemas/v0.6.5" = "agent_assure/schema_resources/v0.6.5"
 "schemas/v0.6.6" = "agent_assure/schema_resources/v0.6.6"
+"schemas/v1.0.0rc1" = "agent_assure/schema_resources/v1.0.0rc1"
 "third_party/mitre-atlas-atlas-data/LICENSE" = "agent_assure/third_party/mitre-atlas-atlas-data/LICENSE"
 
 [tool.hatch.build.targets.sdist]
 include = [
+  # Anchor individual source files so nested copies cannot enter by basename.
+  "/.gitattributes",
+  ".github/workflows/ci.yml",
   "src/agent_assure/**/*",
   "schemas/**/*",
   "mappings/**/*",
@@ -127,19 +131,29 @@ include = [
   "third_party/**/*",
   "study/registration/frozen-non-grid-benchmark.json",
   "study/registration/frozen-non-grid-benchmark-statistical-method-review.json",
-  "README.md",
-  "CHANGELOG.md",
-  "CITATION.cff",
-  "CODE_OF_CONDUCT.md",
-  "CONTRIBUTING.md",
-  "FEATURES.md",
-  "LICENSE",
-  "SECURITY.md",
-  "THIRD_PARTY_NOTICES.md",
-  "pyproject.toml",
-  "Makefile",
+  "/README.md",
+  "/CHANGELOG.md",
+  "/CITATION.cff",
+  "/CODE_OF_CONDUCT.md",
+  "/CONTRIBUTING.md",
+  "/FEATURES.md",
+  "/LICENSE",
+  "/SECURITY.md",
+  "/THIRD_PARTY_NOTICES.md",
+  "/pyproject.toml",
+  "/mkdocs.yml",
+  "/requirements.lock",
+  "/requirements-min.lock",
+  "/requirements-min.constraints.txt",
+  "/requirements-adk.lock",
+  "/requirements-langgraph.lock",
+  "/requirements-otel.lock",
+  "/Makefile",
 ]
 exclude = [
+  # Keep replay archives and signing vectors in the repository test suite.
+  "tests/fixtures/historical/**/*",
+  "tests/fixtures/v1/trust-01a-*",
   ".tmp/**/*",
   "dist/**/*",
   "build/**/*",

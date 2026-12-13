@@ -557,3 +557,35 @@ cost-bearing-segment limitation requirement and the legacy-container usage
 field gate; ledger missingness equality is a derived invariant enforced by
 Pydantic validation. Baseline-to-candidate percentage-style usage deltas are
 persisted as integer basis points, never floats.
+## Prospective installed-reader compatibility
+
+The local engineering candidate uses package identity `1.0.0a3.dev0`,
+distinct from released reader `0.7.0`, legacy writer `0.6.6`, new writer
+`1.0.0rc1`, and reserved public preview `1.0.0a3`. A local development
+build does not establish any released reader's compatibility or any
+authorization, qualification, deployment, or publication outcome.
+
+The explicit new writer has 42 closed wire contracts and an immutable
+exact-key compatibility matrix. Every cell binds a producer package, writer
+schema, artifact kind, reader package, resource SHA-256, minimum reader,
+disposition, replay/migration identity, losses, and authorization
+restrictions. Missing cells are unsupported, not a nearest-version fallback.
+New development writer cells are `shape_and_integrity_only`; eligible
+historical replay does not establish new v1 evidence or action authority.
+
+The approved development behavior intentionally disables new legacy
+emissions whose frozen wire version fields require a final or RC producer
+identity. This includes built-in mutation execution, mutation campaign and
+descriptor generation, RAG sensitivity protocol generation, external pilot
+capture and controls-mutation scaffolding. Historical artifacts can still
+be inspected under their exact matrix dispositions. Current empirical
+readiness has no development release identity. Affected operations fail
+explicitly with `LEGACY_EMISSION_UNSUPPORTED_FOR_DEVELOPMENT_PACKAGE`
+before producing artifacts. No legacy version grammar, frozen schema,
+historical producer label, or release provenance check is weakened.
+
+Use the default schema export for the unchanged 58 legacy resources and
+`--writer-schema-version 1.0.0rc1` for the complete new writer resource
+set. New writer generation cannot target a frozen legacy schema root.
+The new writer snapshot and matrix remain local development candidate
+resources pending actual work-package acceptance.

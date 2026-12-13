@@ -11,7 +11,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import BinaryIO, cast
 
+from agent_assure import __version__
 from agent_assure.artifact_io import (
+    _assert_no_linked_directory_components,
     ensure_unlinked_directory,
 )
 from agent_assure.canonical.jcs import canonical_bytes
@@ -22,9 +24,14 @@ from agent_assure.io_limits import (
     load_json_bytes_bounded,
     read_file_bounded,
 )
-from agent_assure.mutation.execution import MutationExecution, build_evidence_descriptor
+from agent_assure.mutation.execution import MutationExecution, evidence_descriptor_matches_result
 from agent_assure.reporting.mutation_namespace import (
+    GenerationNamespace,
     assert_generation_namespace_exclusive,
+)
+from agent_assure.schema.common import (
+    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
+    require_legacy_emission_supported,
 )
 from agent_assure.schema.validation import validate_artifact_payload
 
@@ -117,6 +124,9 @@ def write_mutation_artifacts(
     guarded_inputs = tuple(source_inputs)
     if guarded_inputs:
         ensure_inputs_do_not_alias_mutation_output(guarded_inputs, out_dir)
+    _require_generation_writer_support(
+        out_dir, namespace="single", operation="write_mutation_artifacts"
+    )
     ensure_unlinked_directory(out_dir)
     if guarded_inputs:
         # Recheck after directory creation; the transaction repeats this after
@@ -260,12 +270,12 @@ def _validate_execution_coherence(execution: MutationExecution) -> None:
         raise ValueError(
             "evidence descriptor method does not bind the evaluator implementation version"
         )
-    expected_descriptor = build_evidence_descriptor(
+    if not evidence_descriptor_matches_result(
         result,
+        descriptor,
         suite_digest=execution.suite_digest,
         generated_at=execution.generated_at,
-    )
-    if descriptor != expected_descriptor:
+    ):
         raise ValueError(
             "evidence descriptor does not match the complete mutation result projection"
         )
@@ -426,8 +436,26 @@ def _mutation_output_lock(out_dir: Path) -> Iterator[None]:
             _unlock_file(handle)
 
 
-def _open_safe_lock_file(path: Path) -> int:
-    flags = os.O_RDWR | os.O_CREAT
+def _require_generation_writer_support(
+    out_dir: Path, *, namespace: GenerationNamespace, operation: str
+) -> None:
+    if __version__ != LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        return
+    # Inspect existing destinations without creating a directory, lock, or artifact.
+    _assert_no_linked_directory_components(out_dir)
+    if out_dir.exists():
+        try:
+            descriptor = _open_safe_lock_file(out_dir / MUTATION_OUTPUT_LOCK_FILENAME, create=False)
+        except FileNotFoundError:
+            pass
+        else:
+            os.close(descriptor)
+        assert_generation_namespace_exclusive(out_dir, namespace=namespace)
+    require_legacy_emission_supported(__version__, operation=operation)
+
+
+def _open_safe_lock_file(path: Path, *, create: bool = True) -> int:
+    flags = (os.O_RDWR | os.O_CREAT) if create else (os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
     flags |= getattr(os, "O_BINARY", 0)
     flags |= getattr(os, "O_NOFOLLOW", 0)
     try:
@@ -456,8 +484,7 @@ def _assert_open_lock_identity_descriptor(descriptor: int, path: Path) -> None:
         raise OSError("mutation output lock path changed while opening") from exc
     attributes = getattr(current, "st_file_attributes", 0)
     if (
-        stat.S_ISDIR(current.st_mode)
-        or stat.S_ISLNK(current.st_mode)
+        not stat.S_ISREG(current.st_mode)
         or attributes & _WINDOWS_FILE_ATTRIBUTE_REPARSE_POINT
         or current.st_nlink != 1
         or opened.st_nlink != 1

@@ -16,9 +16,19 @@ if str(ROOT) not in sys.path:
 
 from scripts.check_version_matches_tag import (  # noqa: E402
     bounded_text,
+    read_package_version,
+    read_pyproject_version,
+    read_schema_version,
     release_schema_version,
 )
-from scripts.schema_versions import active_schema_version, frozen_schema_versions  # noqa: E402
+from scripts.schema_versions import (  # noqa: E402
+    DEVELOPMENT_PACKAGE_VERSION,
+    PREVIEW_SCHEMA_DIRECTORY,
+    RESERVED_PREVIEW_PACKAGE_VERSION,
+    active_schema_version,
+    frozen_schema_versions,
+    preview_writer_schema_version,
+)
 
 _FINAL_RELEASE_TAG = re.compile(r"^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 
@@ -34,6 +44,7 @@ class TaggedSchemaCheck:
     protected_releases: tuple[str, ...]
     unprotected_versions: tuple[str, ...]
     repository_available: bool
+    preview_tag_present: bool = False
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -97,8 +108,18 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
+        unprotected_candidates = {active_version}
+        if (
+            PREVIEW_SCHEMA_DIRECTORY in result.unprotected_versions
+            and not result.preview_tag_present
+            and schema_root.resolve() == repo_root / "schemas"
+            and _selected_preview_is_registered(repo_root, active_version)
+        ):
+            unprotected_candidates.add(PREVIEW_SCHEMA_DIRECTORY)
         missing_baselines = tuple(
-            version for version in result.unprotected_versions if version != active_version
+            version
+            for version in result.unprotected_versions
+            if version not in unprotected_candidates
         )
         if missing_baselines:
             print(
@@ -180,11 +201,8 @@ def check_tagged_schema_immutability(
             repository_available=True,
         )
 
-    tags = sorted(
-        tag
-        for tag in tags_result.stdout.decode("utf-8").splitlines()
-        if _FINAL_RELEASE_TAG.fullmatch(tag)
-    )
+    local_tags = tags_result.stdout.decode("utf-8").splitlines()
+    tags = sorted(tag for tag in local_tags if _FINAL_RELEASE_TAG.fullmatch(tag))
     available_tags = set(tags)
     baselines = [
         (tag, f"v{release_schema_version(tag[1:])}")
@@ -229,6 +247,10 @@ def check_tagged_schema_immutability(
             version for version in current_versions if version not in protected_versions
         ),
         repository_available=True,
+        preview_tag_present=(
+            f"v{RESERVED_PREVIEW_PACKAGE_VERSION}" in local_tags
+            or f"v{DEVELOPMENT_PACKAGE_VERSION}" in local_tags
+        ),
     )
 
 
@@ -308,6 +330,26 @@ def _is_git_work_tree(repo_root: Path) -> bool:
         return False
     discovered_root = Path(result.stdout.decode("utf-8").strip()).resolve()
     return discovered_root == repo_root.resolve()
+
+
+def _selected_preview_is_registered(repo_root: Path, active_version: str) -> bool:
+    legacy_writer = "0.6.6"
+    if active_version != f"v{legacy_writer}":
+        return False
+    package_init = repo_root / "src" / "agent_assure" / "__init__.py"
+    preview_writer_base = _schema_base(repo_root).with_name("v1_base.py")
+    try:
+        return (
+            read_pyproject_version(repo_root / "pyproject.toml", allow_development=True)
+            == DEVELOPMENT_PACKAGE_VERSION
+            and read_package_version(package_init, allow_development=True)
+            == DEVELOPMENT_PACKAGE_VERSION
+            and read_schema_version(package_init) == legacy_writer
+            and preview_writer_schema_version(preview_writer_base)
+            == PREVIEW_SCHEMA_DIRECTORY.removeprefix("v")
+        )
+    except (OSError, SyntaxError, ValueError):
+        return False
 
 
 def _schema_base(repo_root: Path) -> Path:

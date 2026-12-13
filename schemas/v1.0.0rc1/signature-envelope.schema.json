@@ -1,0 +1,652 @@
+{
+  "$defs": {
+    "RuntimeDsseEnvelope": {
+      "additionalProperties": false,
+      "description": "Closed DSSE JSON transport profile; no verification operation is implemented.",
+      "properties": {
+        "payload": {
+          "contentEncoding": "base64",
+          "if": {
+            "maxLength": 174764,
+            "minLength": 174764
+          },
+          "maxLength": 174764,
+          "minLength": 4,
+          "pattern": "^(?:(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/][AQgw]==|[A-Za-z0-9+/]{2}[AEIMQUYcgkosw048]=)?|(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-][AQgw]==|[A-Za-z0-9_-]{2}[AEIMQUYcgkosw048]=)?)(?![\\s\\S])",
+          "then": {
+            "pattern": "=(?![\\s\\S])"
+          },
+          "title": "Payload",
+          "type": "string"
+        },
+        "payloadType": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Payloadtype",
+          "type": "string"
+        },
+        "signatures": {
+          "items": {
+            "$ref": "#/$defs/RuntimeDsseSignature"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Signatures",
+          "type": "array"
+        }
+      },
+      "required": [
+        "payload",
+        "payloadType",
+        "signatures"
+      ],
+      "title": "RuntimeDsseEnvelope",
+      "type": "object"
+    },
+    "RuntimeDsseSignature": {
+      "additionalProperties": false,
+      "description": "DSSE keyid is a hint; matching a signed context does not establish trust.",
+      "properties": {
+        "keyid": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Keyid",
+          "type": "string"
+        },
+        "sig": {
+          "contentEncoding": "base64",
+          "maxLength": 88,
+          "minLength": 88,
+          "pattern": "^(?:(?:[A-Za-z0-9+/]{4}){21}[A-Za-z0-9+/][AQgw]==|(?:[A-Za-z0-9_-]{4}){21}[A-Za-z0-9_-][AQgw]==)(?![\\s\\S])",
+          "title": "Sig",
+          "type": "string"
+        }
+      },
+      "required": [
+        "keyid",
+        "sig"
+      ],
+      "title": "RuntimeDsseSignature",
+      "type": "object"
+    },
+    "RuntimeReplayContext": {
+      "additionalProperties": false,
+      "description": "Signed replay facts; policy resolution/nonce consumption is not performed.",
+      "properties": {
+        "applicability": {
+          "enum": [
+            "required",
+            "not_applicable"
+          ],
+          "title": "Applicability",
+          "type": "string"
+        },
+        "nonapplicability_evidence_digest": {
+          "anyOf": [
+            {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Nonapplicability Evidence Digest"
+        },
+        "nonce": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Nonce"
+        },
+        "replay_domain": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Replay Domain",
+          "type": "string"
+        },
+        "replay_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Replay Policy Digest",
+          "type": "string"
+        },
+        "sequence": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sequence"
+        }
+      },
+      "required": [
+        "replay_domain",
+        "replay_policy_digest",
+        "applicability",
+        "sequence",
+        "nonce",
+        "nonapplicability_evidence_digest"
+      ],
+      "title": "RuntimeReplayContext",
+      "type": "object"
+    },
+    "RuntimeSignedClaim": {
+      "additionalProperties": false,
+      "description": "Bounded RFC 8785 payload proposal for artifact-specific runtime signatures.",
+      "properties": {
+        "algorithm": {
+          "const": "Ed25519",
+          "title": "Algorithm",
+          "type": "string"
+        },
+        "authority_domain": {
+          "enum": [
+            "observation",
+            "approval",
+            "candidate",
+            "qualification",
+            "pilot",
+            "channel",
+            "aggregate_approval",
+            "release_head"
+          ],
+          "title": "Authority Domain",
+          "type": "string"
+        },
+        "candidate_applicability_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Candidate Applicability Policy Digest",
+          "type": "string"
+        },
+        "candidate_digest": {
+          "anyOf": [
+            {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Candidate Digest"
+        },
+        "claim_format": {
+          "const": "agent-assure-runtime-signed-claim/v1",
+          "title": "Claim Format",
+          "type": "string"
+        },
+        "environment_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Environment Id",
+          "type": "string"
+        },
+        "payload_type": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Payload Type",
+          "type": "string"
+        },
+        "replay": {
+          "$ref": "#/$defs/RuntimeReplayContext"
+        },
+        "scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Scope Digest",
+          "type": "string"
+        },
+        "scope_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Scope Id",
+          "type": "string"
+        },
+        "signature_domain": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Signature Domain",
+          "type": "string"
+        },
+        "signature_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Signature Policy Digest",
+          "type": "string"
+        },
+        "signature_profile": {
+          "const": "signature-envelope/v1",
+          "title": "Signature Profile",
+          "type": "string"
+        },
+        "signers": {
+          "items": {
+            "$ref": "#/$defs/RuntimeSignerContext"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Signers",
+          "type": "array"
+        },
+        "subject_contract_id": {
+          "enum": [
+            "approval-allocation-proof-bundle/v1",
+            "approval-receipt/v1",
+            "assurance-head-commit-proof/v1",
+            "assurance-registry-descriptor/v1",
+            "assurance-release-head/v1",
+            "authorization-artifact/v1",
+            "authorization-capability-preflight/v1",
+            "candidate-equivalence-transfer/v1",
+            "candidate-install-verification/v1",
+            "channel-artifact-manifest/v1",
+            "channel-publication-receipt/v1",
+            "dispatch-context/v1",
+            "evidence-consumer-disposition/v1",
+            "evidence-consumer-drain-completion/v1",
+            "exceptional-deployment-authorization/v1",
+            "model-identity/v1",
+            "optional-train-start-threshold-evaluation/v1",
+            "pilot-bundle/v1",
+            "pilot-readiness/v1",
+            "preview-publication/v1",
+            "product-evidence-snapshot/v1",
+            "product-exposure-floor-evaluation/v1",
+            "product-gate-generation/v1",
+            "product-gate-producer-consumer-binding/v1",
+            "product-gate-record/v1",
+            "product-gate-sequence-head/v1",
+            "product-gate-series-controller/v1",
+            "product-gate-trusted-time-order/v1",
+            "product-threshold-definition/v1",
+            "profile-lifecycle-transition/v1",
+            "qualification-bundle/v1",
+            "release-candidate-manifest/v1",
+            "required-claim-manifest/v1",
+            "rollback-consumption-receipt/v1",
+            "rollback-nonce-state/v1",
+            "signature-envelope/v1",
+            "source-event-identity/v1",
+            "statistical-bundle-close-receipt/v1",
+            "statistical-checkpoint/v1",
+            "statistical-registration/v1",
+            "structural-exploratory-topology-report/v1",
+            "veto-record/v1"
+          ],
+          "title": "Subject Contract Id",
+          "type": "string"
+        },
+        "subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Subject Digest",
+          "type": "string"
+        },
+        "subject_projection_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Subject Projection Digest",
+          "type": "string"
+        },
+        "subject_projection_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Subject Projection Id",
+          "type": "string"
+        },
+        "subject_schema_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Subject Schema Digest",
+          "type": "string"
+        },
+        "tenant_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "time": {
+          "$ref": "#/$defs/RuntimeTimeContext"
+        }
+      },
+      "required": [
+        "claim_format",
+        "signature_profile",
+        "algorithm",
+        "authority_domain",
+        "subject_contract_id",
+        "subject_digest",
+        "subject_schema_digest",
+        "subject_projection_id",
+        "subject_projection_digest",
+        "signature_domain",
+        "payload_type",
+        "signature_policy_digest",
+        "scope_id",
+        "scope_digest",
+        "tenant_id",
+        "candidate_digest",
+        "candidate_applicability_policy_digest",
+        "environment_id",
+        "replay",
+        "time",
+        "signers"
+      ],
+      "title": "RuntimeSignedClaim",
+      "type": "object"
+    },
+    "RuntimeSignerContext": {
+      "additionalProperties": false,
+      "description": "Authority claims bound inside DSSE payload, never accepted as verified facts.",
+      "properties": {
+        "authority_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Authority Policy Digest",
+          "type": "string"
+        },
+        "issuer_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "key_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Key Id",
+          "type": "string"
+        },
+        "key_snapshot_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Key Snapshot Digest",
+          "type": "string"
+        },
+        "key_valid_from": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Key Valid From",
+          "type": "string"
+        },
+        "key_valid_until": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Key Valid Until",
+          "type": "string"
+        },
+        "revocation_effective_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "maxLength": 27,
+              "minLength": 20,
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Revocation Effective At"
+        },
+        "revocation_evaluated_at": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Revocation Evaluated At",
+          "type": "string"
+        },
+        "revocation_evidence_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Revocation Evidence Digest",
+          "type": "string"
+        },
+        "revocation_state": {
+          "enum": [
+            "not_revoked",
+            "revoked",
+            "unresolved"
+          ],
+          "title": "Revocation State",
+          "type": "string"
+        },
+        "role": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Role",
+          "type": "string"
+        },
+        "scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Scope Digest",
+          "type": "string"
+        },
+        "scope_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Scope Id",
+          "type": "string"
+        },
+        "signer_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Signer Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "trust_snapshot_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Trust Snapshot Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "signer_id",
+        "issuer_id",
+        "key_id",
+        "key_snapshot_digest",
+        "trust_snapshot_digest",
+        "authority_policy_digest",
+        "role",
+        "scope_id",
+        "scope_digest",
+        "tenant_id",
+        "key_valid_from",
+        "key_valid_until",
+        "revocation_state",
+        "revocation_evidence_digest",
+        "revocation_evaluated_at",
+        "revocation_effective_at"
+      ],
+      "title": "RuntimeSignerContext",
+      "type": "object"
+    },
+    "RuntimeTimeContext": {
+      "additionalProperties": false,
+      "description": "Signed time references; producer timestamps do not become trusted by parsing.",
+      "properties": {
+        "authenticated_event_time": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "maxLength": 27,
+              "minLength": 20,
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Authenticated Event Time"
+        },
+        "event_time_evidence_digest": {
+          "anyOf": [
+            {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Event Time Evidence Digest"
+        },
+        "event_time_nonapplicability_evidence_digest": {
+          "anyOf": [
+            {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Event Time Nonapplicability Evidence Digest"
+        },
+        "event_time_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Event Time Policy Digest",
+          "type": "string"
+        },
+        "event_time_requirement": {
+          "enum": [
+            "required",
+            "not_applicable"
+          ],
+          "title": "Event Time Requirement",
+          "type": "string"
+        },
+        "trusted_decision_time": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Trusted Decision Time",
+          "type": "string"
+        },
+        "trusted_time_receipt_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Trusted Time Receipt Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "trusted_decision_time",
+        "trusted_time_receipt_digest",
+        "event_time_requirement",
+        "authenticated_event_time",
+        "event_time_evidence_digest",
+        "event_time_policy_digest",
+        "event_time_nonapplicability_evidence_digest"
+      ],
+      "title": "RuntimeTimeContext",
+      "type": "object"
+    }
+  },
+  "$id": "https://acblabs.github.io/agent-assure/schemas/v1.0.0rc1/signature-envelope.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Detached runtime container; structural validity grants no authority.",
+  "properties": {
+    "artifact_kind": {
+      "const": "signature-envelope",
+      "title": "Artifact Kind",
+      "type": "string"
+    },
+    "claim": {
+      "$ref": "#/$defs/RuntimeSignedClaim"
+    },
+    "contract_id": {
+      "const": "signature-envelope/v1",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "dsse": {
+      "$ref": "#/$defs/RuntimeDsseEnvelope"
+    },
+    "payload_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Payload Digest",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0rc1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "self_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Self Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract_id",
+    "artifact_kind",
+    "schema_version",
+    "self_digest",
+    "claim",
+    "payload_digest",
+    "dsse"
+  ],
+  "title": "SignatureEnvelope",
+  "type": "object"
+}

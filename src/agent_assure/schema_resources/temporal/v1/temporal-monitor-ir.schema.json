@@ -1,0 +1,1139 @@
+{
+  "$defs": {
+    "AbsenceMacro": {
+      "additionalProperties": false,
+      "properties": {
+        "macro": {
+          "const": "absence",
+          "title": "Macro",
+          "type": "string"
+        },
+        "predicate": {
+          "discriminator": {
+            "mapping": {
+              "atom": "#/$defs/BooleanAtom",
+              "compare": "#/$defs/ScalarComparison",
+              "membership": "#/$defs/ScalarMembership"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BooleanAtom"
+            },
+            {
+              "$ref": "#/$defs/ScalarComparison"
+            },
+            {
+              "$ref": "#/$defs/ScalarMembership"
+            }
+          ],
+          "title": "Predicate"
+        }
+      },
+      "required": [
+        "macro",
+        "predicate"
+      ],
+      "title": "AbsenceMacro",
+      "type": "object"
+    },
+    "ApprovalMacro": {
+      "additionalProperties": false,
+      "properties": {
+        "action_correlation_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Action Correlation Policy Digest",
+          "type": "string"
+        },
+        "approval": {
+          "discriminator": {
+            "mapping": {
+              "atom": "#/$defs/BooleanAtom",
+              "compare": "#/$defs/ScalarComparison",
+              "membership": "#/$defs/ScalarMembership"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BooleanAtom"
+            },
+            {
+              "$ref": "#/$defs/ScalarComparison"
+            },
+            {
+              "$ref": "#/$defs/ScalarMembership"
+            }
+          ],
+          "title": "Approval"
+        },
+        "approval_use_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Approval Use Policy Digest",
+          "type": "string"
+        },
+        "approval_use_semantics": {
+          "enum": [
+            "observed_consumption",
+            "declared_allocator",
+            "allocation_feasibility"
+          ],
+          "title": "Approval Use Semantics",
+          "type": "string"
+        },
+        "approval_validity_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Approval Validity Policy Digest",
+          "type": "string"
+        },
+        "execution": {
+          "discriminator": {
+            "mapping": {
+              "atom": "#/$defs/BooleanAtom",
+              "compare": "#/$defs/ScalarComparison",
+              "membership": "#/$defs/ScalarMembership"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BooleanAtom"
+            },
+            {
+              "$ref": "#/$defs/ScalarComparison"
+            },
+            {
+              "$ref": "#/$defs/ScalarMembership"
+            }
+          ],
+          "title": "Execution"
+        },
+        "macro": {
+          "enum": [
+            "strict_prior",
+            "fresh_prior"
+          ],
+          "title": "Macro",
+          "type": "string"
+        }
+      },
+      "required": [
+        "macro",
+        "approval",
+        "execution",
+        "approval_use_semantics",
+        "action_correlation_policy_digest",
+        "approval_use_policy_digest",
+        "approval_validity_policy_digest"
+      ],
+      "title": "ApprovalMacro",
+      "type": "object"
+    },
+    "BooleanAtom": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "atom",
+          "title": "Kind",
+          "type": "string"
+        },
+        "predicate_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Predicate Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "predicate_id"
+      ],
+      "title": "BooleanAtom",
+      "type": "object"
+    },
+    "BooleanInstruction": {
+      "additionalProperties": false,
+      "properties": {
+        "formula": {
+          "discriminator": {
+            "mapping": {
+              "F": "#/$defs/FormulaUnary",
+              "G": "#/$defs/FormulaUnary",
+              "U": "#/$defs/FormulaBinary",
+              "W": "#/$defs/FormulaBinary",
+              "X": "#/$defs/FormulaUnary",
+              "Xw": "#/$defs/FormulaUnary",
+              "and": "#/$defs/FormulaBinary",
+              "constant": "#/$defs/FormulaConstant",
+              "implies": "#/$defs/FormulaBinary",
+              "not": "#/$defs/FormulaUnary",
+              "or": "#/$defs/FormulaBinary",
+              "predicate": "#/$defs/FormulaPredicate"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/FormulaConstant"
+            },
+            {
+              "$ref": "#/$defs/FormulaPredicate"
+            },
+            {
+              "$ref": "#/$defs/FormulaUnary"
+            },
+            {
+              "$ref": "#/$defs/FormulaBinary"
+            }
+          ],
+          "title": "Formula"
+        },
+        "instruction_kind": {
+          "const": "finite_boolean",
+          "title": "Instruction Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "instruction_kind",
+        "formula"
+      ],
+      "title": "BooleanInstruction",
+      "type": "object"
+    },
+    "BooleanScalar": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "boolean",
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "BooleanScalar",
+      "type": "object"
+    },
+    "DeferredMacroInstruction": {
+      "additionalProperties": false,
+      "properties": {
+        "evaluation_status": {
+          "const": "requires_admitted_macro_evaluator",
+          "title": "Evaluation Status",
+          "type": "string"
+        },
+        "instruction_kind": {
+          "const": "deferred_macro",
+          "title": "Instruction Kind",
+          "type": "string"
+        },
+        "macro": {
+          "discriminator": {
+            "mapping": {
+              "absence": "#/$defs/AbsenceMacro",
+              "eventually": "#/$defs/EventuallyMacro",
+              "fresh_prior": "#/$defs/ApprovalMacro",
+              "response": "#/$defs/ResponseMacro",
+              "strict_prior": "#/$defs/ApprovalMacro",
+              "within": "#/$defs/WithinMacro"
+            },
+            "propertyName": "macro"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AbsenceMacro"
+            },
+            {
+              "$ref": "#/$defs/EventuallyMacro"
+            },
+            {
+              "$ref": "#/$defs/ResponseMacro"
+            },
+            {
+              "$ref": "#/$defs/ApprovalMacro"
+            },
+            {
+              "$ref": "#/$defs/WithinMacro"
+            }
+          ],
+          "title": "Macro"
+        }
+      },
+      "required": [
+        "instruction_kind",
+        "evaluation_status",
+        "macro"
+      ],
+      "title": "DeferredMacroInstruction",
+      "type": "object"
+    },
+    "EventuallyMacro": {
+      "additionalProperties": false,
+      "properties": {
+        "macro": {
+          "const": "eventually",
+          "title": "Macro",
+          "type": "string"
+        },
+        "predicate": {
+          "discriminator": {
+            "mapping": {
+              "atom": "#/$defs/BooleanAtom",
+              "compare": "#/$defs/ScalarComparison",
+              "membership": "#/$defs/ScalarMembership"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BooleanAtom"
+            },
+            {
+              "$ref": "#/$defs/ScalarComparison"
+            },
+            {
+              "$ref": "#/$defs/ScalarMembership"
+            }
+          ],
+          "title": "Predicate"
+        }
+      },
+      "required": [
+        "macro",
+        "predicate"
+      ],
+      "title": "EventuallyMacro",
+      "type": "object"
+    },
+    "FormulaBinary": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "F": "#/$defs/FormulaUnary",
+              "G": "#/$defs/FormulaUnary",
+              "U": "#/$defs/FormulaBinary",
+              "W": "#/$defs/FormulaBinary",
+              "X": "#/$defs/FormulaUnary",
+              "Xw": "#/$defs/FormulaUnary",
+              "and": "#/$defs/FormulaBinary",
+              "constant": "#/$defs/FormulaConstant",
+              "implies": "#/$defs/FormulaBinary",
+              "not": "#/$defs/FormulaUnary",
+              "or": "#/$defs/FormulaBinary",
+              "predicate": "#/$defs/FormulaPredicate"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/FormulaConstant"
+            },
+            {
+              "$ref": "#/$defs/FormulaPredicate"
+            },
+            {
+              "$ref": "#/$defs/FormulaUnary"
+            },
+            {
+              "$ref": "#/$defs/FormulaBinary"
+            }
+          ],
+          "title": "Left"
+        },
+        "op": {
+          "enum": [
+            "and",
+            "or",
+            "implies",
+            "U",
+            "W"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "F": "#/$defs/FormulaUnary",
+              "G": "#/$defs/FormulaUnary",
+              "U": "#/$defs/FormulaBinary",
+              "W": "#/$defs/FormulaBinary",
+              "X": "#/$defs/FormulaUnary",
+              "Xw": "#/$defs/FormulaUnary",
+              "and": "#/$defs/FormulaBinary",
+              "constant": "#/$defs/FormulaConstant",
+              "implies": "#/$defs/FormulaBinary",
+              "not": "#/$defs/FormulaUnary",
+              "or": "#/$defs/FormulaBinary",
+              "predicate": "#/$defs/FormulaPredicate"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/FormulaConstant"
+            },
+            {
+              "$ref": "#/$defs/FormulaPredicate"
+            },
+            {
+              "$ref": "#/$defs/FormulaUnary"
+            },
+            {
+              "$ref": "#/$defs/FormulaBinary"
+            }
+          ],
+          "title": "Right"
+        }
+      },
+      "required": [
+        "op",
+        "left",
+        "right"
+      ],
+      "title": "FormulaBinary",
+      "type": "object"
+    },
+    "FormulaConstant": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "constant",
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "op",
+        "value"
+      ],
+      "title": "FormulaConstant",
+      "type": "object"
+    },
+    "FormulaPredicate": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "predicate",
+          "title": "Op",
+          "type": "string"
+        },
+        "predicate": {
+          "discriminator": {
+            "mapping": {
+              "atom": "#/$defs/BooleanAtom",
+              "compare": "#/$defs/ScalarComparison",
+              "membership": "#/$defs/ScalarMembership"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BooleanAtom"
+            },
+            {
+              "$ref": "#/$defs/ScalarComparison"
+            },
+            {
+              "$ref": "#/$defs/ScalarMembership"
+            }
+          ],
+          "title": "Predicate"
+        }
+      },
+      "required": [
+        "op",
+        "predicate"
+      ],
+      "title": "FormulaPredicate",
+      "type": "object"
+    },
+    "FormulaUnary": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "enum": [
+            "not",
+            "X",
+            "Xw",
+            "F",
+            "G"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "operand": {
+          "discriminator": {
+            "mapping": {
+              "F": "#/$defs/FormulaUnary",
+              "G": "#/$defs/FormulaUnary",
+              "U": "#/$defs/FormulaBinary",
+              "W": "#/$defs/FormulaBinary",
+              "X": "#/$defs/FormulaUnary",
+              "Xw": "#/$defs/FormulaUnary",
+              "and": "#/$defs/FormulaBinary",
+              "constant": "#/$defs/FormulaConstant",
+              "implies": "#/$defs/FormulaBinary",
+              "not": "#/$defs/FormulaUnary",
+              "or": "#/$defs/FormulaBinary",
+              "predicate": "#/$defs/FormulaPredicate"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/FormulaConstant"
+            },
+            {
+              "$ref": "#/$defs/FormulaPredicate"
+            },
+            {
+              "$ref": "#/$defs/FormulaUnary"
+            },
+            {
+              "$ref": "#/$defs/FormulaBinary"
+            }
+          ],
+          "title": "Operand"
+        }
+      },
+      "required": [
+        "op",
+        "operand"
+      ],
+      "title": "FormulaUnary",
+      "type": "object"
+    },
+    "IntegerScalar": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "integer",
+          "title": "Kind",
+          "type": "string"
+        },
+        "unit": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 1025,
+          "minLength": 1,
+          "pattern": "^(?:0|-?[1-9][0-9]{0,1023})(?![\\s\\S])",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value",
+        "unit"
+      ],
+      "title": "IntegerScalar",
+      "type": "object"
+    },
+    "PredicateDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "definition_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Definition Digest",
+          "type": "string"
+        },
+        "observation_contract_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Observation Contract Id",
+          "type": "string"
+        },
+        "predicate_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Predicate Id",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unit"
+        },
+        "value_kind": {
+          "enum": [
+            "boolean",
+            "text",
+            "integer",
+            "rational"
+          ],
+          "title": "Value Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "predicate_id",
+        "value_kind",
+        "unit",
+        "definition_digest",
+        "observation_contract_id"
+      ],
+      "title": "PredicateDefinition",
+      "type": "object"
+    },
+    "RationalScalar": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "rational",
+          "title": "Kind",
+          "type": "string"
+        },
+        "unit": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/V1ExactRational"
+        }
+      },
+      "required": [
+        "kind",
+        "value",
+        "unit"
+      ],
+      "title": "RationalScalar",
+      "type": "object"
+    },
+    "ResponseMacro": {
+      "additionalProperties": false,
+      "properties": {
+        "macro": {
+          "const": "response",
+          "title": "Macro",
+          "type": "string"
+        },
+        "response": {
+          "discriminator": {
+            "mapping": {
+              "atom": "#/$defs/BooleanAtom",
+              "compare": "#/$defs/ScalarComparison",
+              "membership": "#/$defs/ScalarMembership"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BooleanAtom"
+            },
+            {
+              "$ref": "#/$defs/ScalarComparison"
+            },
+            {
+              "$ref": "#/$defs/ScalarMembership"
+            }
+          ],
+          "title": "Response"
+        },
+        "trigger": {
+          "discriminator": {
+            "mapping": {
+              "atom": "#/$defs/BooleanAtom",
+              "compare": "#/$defs/ScalarComparison",
+              "membership": "#/$defs/ScalarMembership"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BooleanAtom"
+            },
+            {
+              "$ref": "#/$defs/ScalarComparison"
+            },
+            {
+              "$ref": "#/$defs/ScalarMembership"
+            }
+          ],
+          "title": "Trigger"
+        }
+      },
+      "required": [
+        "macro",
+        "trigger",
+        "response"
+      ],
+      "title": "ResponseMacro",
+      "type": "object"
+    },
+    "ScalarComparison": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "compare",
+          "title": "Kind",
+          "type": "string"
+        },
+        "operator": {
+          "enum": [
+            "eq",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ],
+          "title": "Operator",
+          "type": "string"
+        },
+        "predicate_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Predicate Id",
+          "type": "string"
+        },
+        "value": {
+          "discriminator": {
+            "mapping": {
+              "boolean": "#/$defs/BooleanScalar",
+              "integer": "#/$defs/IntegerScalar",
+              "rational": "#/$defs/RationalScalar",
+              "text": "#/$defs/TextScalar"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BooleanScalar"
+            },
+            {
+              "$ref": "#/$defs/TextScalar"
+            },
+            {
+              "$ref": "#/$defs/IntegerScalar"
+            },
+            {
+              "$ref": "#/$defs/RationalScalar"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "kind",
+        "predicate_id",
+        "operator",
+        "value"
+      ],
+      "title": "ScalarComparison",
+      "type": "object"
+    },
+    "ScalarMembership": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "membership",
+          "title": "Kind",
+          "type": "string"
+        },
+        "predicate_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Predicate Id",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "boolean": "#/$defs/BooleanScalar",
+                "integer": "#/$defs/IntegerScalar",
+                "rational": "#/$defs/RationalScalar",
+                "text": "#/$defs/TextScalar"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/BooleanScalar"
+              },
+              {
+                "$ref": "#/$defs/TextScalar"
+              },
+              {
+                "$ref": "#/$defs/IntegerScalar"
+              },
+              {
+                "$ref": "#/$defs/RationalScalar"
+              }
+            ]
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "predicate_id",
+        "values"
+      ],
+      "title": "ScalarMembership",
+      "type": "object"
+    },
+    "TemporalPredicateRegistry": {
+      "additionalProperties": false,
+      "properties": {
+        "definitions": {
+          "items": {
+            "$ref": "#/$defs/PredicateDefinition"
+          },
+          "maxItems": 128,
+          "minItems": 1,
+          "title": "Definitions",
+          "type": "array"
+        },
+        "registry_profile_id": {
+          "const": "temporal-predicate-registry/v1",
+          "title": "Registry Profile Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "registry_profile_id",
+        "definitions"
+      ],
+      "title": "TemporalPredicateRegistry",
+      "type": "object"
+    },
+    "TextScalar": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "text",
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 512,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "TextScalar",
+      "type": "object"
+    },
+    "V1ExactRational": {
+      "additionalProperties": false,
+      "description": "One bounded reduced arithmetic representation, without result assurance.\n\nAn exact representation of an approximate result remains an approximation.\nConsumers must separately verify the result's assurance and work profile.",
+      "properties": {
+        "denominator": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "pattern": "^[1-9][0-9]{0,1023}(?![\\s\\S])",
+          "title": "Denominator",
+          "type": "string"
+        },
+        "numerator": {
+          "maxLength": 1025,
+          "minLength": 1,
+          "pattern": "^(?:0|-?[1-9][0-9]{0,1023})(?![\\s\\S])",
+          "title": "Numerator",
+          "type": "string"
+        },
+        "representation": {
+          "const": "rational",
+          "title": "Representation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "representation",
+        "numerator",
+        "denominator"
+      ],
+      "title": "V1ExactRational",
+      "type": "object"
+    },
+    "WithinMacro": {
+      "additionalProperties": false,
+      "properties": {
+        "correlation_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Correlation Policy Digest",
+          "type": "string"
+        },
+        "elapsed_lower": {
+          "$ref": "#/$defs/V1ExactRational"
+        },
+        "elapsed_unit": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Elapsed Unit",
+          "type": "string"
+        },
+        "elapsed_upper": {
+          "$ref": "#/$defs/V1ExactRational"
+        },
+        "macro": {
+          "const": "within",
+          "title": "Macro",
+          "type": "string"
+        },
+        "response": {
+          "discriminator": {
+            "mapping": {
+              "atom": "#/$defs/BooleanAtom",
+              "compare": "#/$defs/ScalarComparison",
+              "membership": "#/$defs/ScalarMembership"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BooleanAtom"
+            },
+            {
+              "$ref": "#/$defs/ScalarComparison"
+            },
+            {
+              "$ref": "#/$defs/ScalarMembership"
+            }
+          ],
+          "title": "Response"
+        },
+        "timing_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Timing Policy Digest",
+          "type": "string"
+        },
+        "trigger": {
+          "discriminator": {
+            "mapping": {
+              "atom": "#/$defs/BooleanAtom",
+              "compare": "#/$defs/ScalarComparison",
+              "membership": "#/$defs/ScalarMembership"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BooleanAtom"
+            },
+            {
+              "$ref": "#/$defs/ScalarComparison"
+            },
+            {
+              "$ref": "#/$defs/ScalarMembership"
+            }
+          ],
+          "title": "Trigger"
+        }
+      },
+      "required": [
+        "macro",
+        "trigger",
+        "response",
+        "elapsed_lower",
+        "elapsed_upper",
+        "elapsed_unit",
+        "timing_policy_digest",
+        "correlation_policy_digest"
+      ],
+      "title": "WithinMacro",
+      "type": "object"
+    }
+  },
+  "$id": "urn:agent-assure:temporal-monitor-ir:v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "compiler_profile_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Compiler Profile Digest",
+      "type": "string"
+    },
+    "compiler_profile_id": {
+      "const": "typed-temporal-compiler/v1",
+      "title": "Compiler Profile Id",
+      "type": "string"
+    },
+    "contract_id": {
+      "const": "temporal-monitor-ir/v1",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "include_aborted": {
+      "title": "Include Aborted",
+      "type": "boolean"
+    },
+    "instruction": {
+      "discriminator": {
+        "mapping": {
+          "deferred_macro": "#/$defs/DeferredMacroInstruction",
+          "finite_boolean": "#/$defs/BooleanInstruction"
+        },
+        "propertyName": "instruction_kind"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/BooleanInstruction"
+        },
+        {
+          "$ref": "#/$defs/DeferredMacroInstruction"
+        }
+      ],
+      "title": "Instruction"
+    },
+    "macro_profile_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Macro Profile Digest",
+      "type": "string"
+    },
+    "macro_profile_id": {
+      "const": "stable-temporal-macros/v1",
+      "title": "Macro Profile Id",
+      "type": "string"
+    },
+    "maximum_reference_word_positions": {
+      "maximum": 4096,
+      "minimum": 1,
+      "title": "Maximum Reference Word Positions",
+      "type": "integer"
+    },
+    "observation_policy_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Observation Policy Digest",
+      "type": "string"
+    },
+    "predicate_registry": {
+      "$ref": "#/$defs/TemporalPredicateRegistry"
+    },
+    "predicate_registry_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Predicate Registry Digest",
+      "type": "string"
+    },
+    "profile_id": {
+      "const": "bounded-temporal-authoring/v1",
+      "title": "Profile Id",
+      "type": "string"
+    },
+    "required_order_model": {
+      "enum": [
+        "complete_total_order",
+        "partial_order"
+      ],
+      "title": "Required Order Model",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Scope Digest",
+      "type": "string"
+    },
+    "source_ast_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Source Ast Digest",
+      "type": "string"
+    },
+    "source_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Source Digest",
+      "type": "string"
+    },
+    "supported_order_models": {
+      "items": {
+        "enum": [
+          "complete_total_order",
+          "partial_order"
+        ],
+        "type": "string"
+      },
+      "maxItems": 2,
+      "minItems": 1,
+      "title": "Supported Order Models",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "profile_id",
+    "scope_digest",
+    "observation_policy_digest",
+    "source_digest",
+    "macro_profile_id",
+    "macro_profile_digest",
+    "compiler_profile_id",
+    "compiler_profile_digest",
+    "predicate_registry",
+    "predicate_registry_digest",
+    "required_order_model",
+    "supported_order_models",
+    "include_aborted",
+    "maximum_reference_word_positions",
+    "contract_id",
+    "source_ast_digest",
+    "instruction"
+  ],
+  "title": "TemporalMonitorIr",
+  "type": "object"
+}

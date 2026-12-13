@@ -1,0 +1,1069 @@
+{
+  "$defs": {
+    "FixedStatisticalSchedule": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis_order": {
+          "const": "registered_position_order",
+          "title": "Analysis Order",
+          "type": "string"
+        },
+        "batch_assignment_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Batch Assignment Digest",
+          "type": "string"
+        },
+        "batch_schedule_parameters_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Batch Schedule Parameters Digest",
+          "type": "string"
+        },
+        "batch_size": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Batch Size",
+          "type": "integer"
+        },
+        "first_batch_size": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "First Batch Size",
+          "type": "integer"
+        },
+        "horizon": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Horizon",
+          "type": "integer"
+        },
+        "maximum_in_flight": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Maximum In Flight",
+          "type": "integer"
+        },
+        "next_batch_gate": {
+          "const": "all_launched_positions_terminal",
+          "title": "Next Batch Gate",
+          "type": "string"
+        },
+        "predictable_update_protocol_id": {
+          "const": "fixed-batch-boundary/v1",
+          "title": "Predictable Update Protocol Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "predictable_update_protocol_id",
+        "batch_schedule_parameters_digest",
+        "batch_assignment_digest",
+        "horizon",
+        "first_batch_size",
+        "batch_size",
+        "maximum_in_flight",
+        "analysis_order",
+        "next_batch_gate"
+      ],
+      "title": "FixedStatisticalSchedule",
+      "type": "object"
+    },
+    "RampStatisticalSchedule": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis_order": {
+          "const": "registered_position_order",
+          "title": "Analysis Order",
+          "type": "string"
+        },
+        "batch_assignment_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Batch Assignment Digest",
+          "type": "string"
+        },
+        "batch_schedule_parameters_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Batch Schedule Parameters Digest",
+          "type": "string"
+        },
+        "batch_size_cap": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Batch Size Cap",
+          "type": "integer"
+        },
+        "first_batch_size": {
+          "maximum": 1,
+          "minimum": 1,
+          "title": "First Batch Size",
+          "type": "integer"
+        },
+        "growth_factor": {
+          "maximum": 2,
+          "minimum": 2,
+          "title": "Growth Factor",
+          "type": "integer"
+        },
+        "horizon": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Horizon",
+          "type": "integer"
+        },
+        "maximum_in_flight": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Maximum In Flight",
+          "type": "integer"
+        },
+        "next_batch_gate": {
+          "const": "all_launched_positions_terminal",
+          "title": "Next Batch Gate",
+          "type": "string"
+        },
+        "predictable_update_protocol_id": {
+          "const": "geometric-batch-ramp/v1",
+          "title": "Predictable Update Protocol Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "predictable_update_protocol_id",
+        "batch_schedule_parameters_digest",
+        "batch_assignment_digest",
+        "horizon",
+        "first_batch_size",
+        "batch_size_cap",
+        "growth_factor",
+        "maximum_in_flight",
+        "analysis_order",
+        "next_batch_gate"
+      ],
+      "title": "RampStatisticalSchedule",
+      "type": "object"
+    },
+    "StatisticalActivation": {
+      "additionalProperties": false,
+      "properties": {
+        "activated_at_utc": {
+          "format": "date-time",
+          "maxLength": 27,
+          "minLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+          "title": "Activated At Utc",
+          "type": "string"
+        },
+        "activated_statistical_identity_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Activated Statistical Identity Digest",
+          "type": "string"
+        },
+        "activation_preview_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Activation Preview Digest",
+          "type": "string"
+        },
+        "activation_receipt_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Activation Receipt Digest",
+          "type": "string"
+        },
+        "alpha_spend_receipt_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Alpha Spend Receipt Digest",
+          "type": "string"
+        },
+        "committed_family_head_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Committed Family Head Digest",
+          "type": "string"
+        },
+        "expected_family_head_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Expected Family Head Digest",
+          "type": "string"
+        },
+        "family_head_subject_binding": {
+          "const": "frozen_statistical_identity_and_allocation_record",
+          "title": "Family Head Subject Binding",
+          "type": "string"
+        },
+        "informed_cost_acknowledgment_digest": {
+          "anyOf": [
+            {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Informed Cost Acknowledgment Digest"
+        },
+        "preview_signature_receipt_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Preview Signature Receipt Digest",
+          "type": "string"
+        },
+        "registration_index": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Registration Index",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "registration_index",
+        "activation_receipt_digest",
+        "activation_preview_digest",
+        "preview_signature_receipt_digest",
+        "expected_family_head_digest",
+        "activated_statistical_identity_digest",
+        "family_head_subject_binding",
+        "committed_family_head_digest",
+        "alpha_spend_receipt_digest",
+        "activated_at_utc",
+        "informed_cost_acknowledgment_digest"
+      ],
+      "title": "StatisticalActivation",
+      "type": "object"
+    },
+    "StatisticalDirectionRegistration": {
+      "additionalProperties": false,
+      "properties": {
+        "allocation_receipt_digest": {
+          "anyOf": [
+            {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Allocation Receipt Digest"
+        },
+        "decision_adapter_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Decision Adapter Digest",
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "effective_alpha": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/V1ExactRational"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endpoint_weight": {
+          "$ref": "#/$defs/V1ExactRational"
+        },
+        "method_admission_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Method Admission Digest",
+          "type": "string"
+        },
+        "method_id": {
+          "const": "bounded-mean-directional-e/v1",
+          "title": "Method Id",
+          "type": "string"
+        },
+        "method_version_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Method Version Digest",
+          "type": "string"
+        },
+        "qualification_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Qualification Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "method_id",
+        "method_version_digest",
+        "decision_adapter_digest",
+        "method_admission_digest",
+        "qualification_digest",
+        "effective_alpha",
+        "allocation_receipt_digest",
+        "endpoint_weight"
+      ],
+      "title": "StatisticalDirectionRegistration",
+      "type": "object"
+    },
+    "StatisticalEndpointRegistration": {
+      "additionalProperties": false,
+      "properties": {
+        "endpoint_definition_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Endpoint Definition Digest",
+          "type": "string"
+        },
+        "endpoint_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Endpoint Id",
+          "type": "string"
+        },
+        "endpoint_protocol_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Endpoint Protocol Digest",
+          "type": "string"
+        },
+        "fail_veto_direction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatisticalDirectionRegistration"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mandatory_pass": {
+          "title": "Mandatory Pass",
+          "type": "boolean"
+        },
+        "normalized_lower": {
+          "$ref": "#/$defs/V1ExactRational"
+        },
+        "normalized_upper": {
+          "$ref": "#/$defs/V1ExactRational"
+        },
+        "pass_direction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatisticalDirectionRegistration"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "registered_margin": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/V1ExactRational"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reporting": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatisticalReportingRegistration"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "endpoint_id",
+        "endpoint_definition_digest",
+        "endpoint_protocol_digest",
+        "normalized_lower",
+        "normalized_upper",
+        "registered_margin",
+        "mandatory_pass",
+        "pass_direction",
+        "fail_veto_direction",
+        "reporting"
+      ],
+      "title": "StatisticalEndpointRegistration",
+      "type": "object"
+    },
+    "StatisticalProtocolBindings": {
+      "additionalProperties": false,
+      "properties": {
+        "cluster_derivation_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Cluster Derivation Digest",
+          "type": "string"
+        },
+        "draw_timeout_seconds": {
+          "maximum": 86400,
+          "minimum": 1,
+          "title": "Draw Timeout Seconds",
+          "type": "integer"
+        },
+        "frozen_probability_distribution_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Frozen Probability Distribution Digest",
+          "type": "string"
+        },
+        "full_filtration_contract_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Full Filtration Contract Digest",
+          "type": "string"
+        },
+        "missingness_protocol_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Missingness Protocol Digest",
+          "type": "string"
+        },
+        "model_identity_requirement_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Model Identity Requirement Digest",
+          "type": "string"
+        },
+        "quarantine_protocol_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Quarantine Protocol Digest",
+          "type": "string"
+        },
+        "reducer_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Reducer Digest",
+          "type": "string"
+        },
+        "retry_attempt_limit": {
+          "maximum": 64,
+          "minimum": 1,
+          "title": "Retry Attempt Limit",
+          "type": "integer"
+        },
+        "retry_protocol_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Retry Protocol Digest",
+          "type": "string"
+        },
+        "sampling_design_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Sampling Design Digest",
+          "type": "string"
+        },
+        "sampling_design_id": {
+          "const": "iid-superpopulation-draw/v1",
+          "title": "Sampling Design Id",
+          "type": "string"
+        },
+        "stationarity_assumption_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Stationarity Assumption Digest",
+          "type": "string"
+        },
+        "within_draw_protocol_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Within Draw Protocol Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sampling_design_id",
+        "sampling_design_digest",
+        "frozen_probability_distribution_digest",
+        "cluster_derivation_digest",
+        "reducer_digest",
+        "within_draw_protocol_digest",
+        "full_filtration_contract_digest",
+        "model_identity_requirement_digest",
+        "stationarity_assumption_digest",
+        "quarantine_protocol_digest",
+        "retry_protocol_digest",
+        "missingness_protocol_digest",
+        "retry_attempt_limit",
+        "draw_timeout_seconds"
+      ],
+      "title": "StatisticalProtocolBindings",
+      "type": "object"
+    },
+    "StatisticalReportingRegistration": {
+      "additionalProperties": false,
+      "properties": {
+        "coverage_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Coverage Policy Digest",
+          "type": "string"
+        },
+        "method_admission_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Method Admission Digest",
+          "type": "string"
+        },
+        "method_id": {
+          "const": "uniform-beta-binomial/v1",
+          "title": "Method Id",
+          "type": "string"
+        },
+        "method_version_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Method Version Digest",
+          "type": "string"
+        },
+        "qualification_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Qualification Digest",
+          "type": "string"
+        },
+        "reporting_allocation": {
+          "$ref": "#/$defs/V1ExactRational"
+        },
+        "use": {
+          "const": "reporting_only",
+          "title": "Use",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method_id",
+        "method_version_digest",
+        "method_admission_digest",
+        "qualification_digest",
+        "reporting_allocation",
+        "coverage_policy_digest",
+        "use"
+      ],
+      "title": "StatisticalReportingRegistration",
+      "type": "object"
+    },
+    "StatisticalScope": {
+      "additionalProperties": false,
+      "properties": {
+        "family_root_creation_receipt_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Family Root Creation Receipt Digest",
+          "type": "string"
+        },
+        "family_root_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Family Root Digest",
+          "type": "string"
+        },
+        "horizon_closure_policy_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Horizon Closure Policy Digest",
+          "type": "string"
+        },
+        "policy_lineage_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Policy Lineage Digest",
+          "type": "string"
+        },
+        "population_frame_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Population Frame Digest",
+          "type": "string"
+        },
+        "program_decision_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Program Decision Digest",
+          "type": "string"
+        },
+        "required_claim_namespace_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Required Claim Namespace Digest",
+          "type": "string"
+        },
+        "tenant_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Tenant Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family_root_digest",
+        "family_root_creation_receipt_digest",
+        "program_decision_digest",
+        "required_claim_namespace_digest",
+        "population_frame_digest",
+        "policy_lineage_digest",
+        "horizon_closure_policy_digest",
+        "tenant_id"
+      ],
+      "title": "StatisticalScope",
+      "type": "object"
+    },
+    "StatisticalWorkProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "arithmetic_profile_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Arithmetic Profile Digest",
+          "type": "string"
+        },
+        "maximum_digits": {
+          "maximum": 1024,
+          "minimum": 1,
+          "title": "Maximum Digits",
+          "type": "integer"
+        },
+        "maximum_memory_bytes": {
+          "maximum": 2147483648,
+          "minimum": 1,
+          "title": "Maximum Memory Bytes",
+          "type": "integer"
+        },
+        "maximum_operations": {
+          "maximum": 10000000,
+          "minimum": 1,
+          "title": "Maximum Operations",
+          "type": "integer"
+        },
+        "maximum_precision_bits": {
+          "maximum": 16384,
+          "minimum": 1,
+          "title": "Maximum Precision Bits",
+          "type": "integer"
+        },
+        "maximum_wall_seconds": {
+          "maximum": 1800,
+          "minimum": 1,
+          "title": "Maximum Wall Seconds",
+          "type": "integer"
+        },
+        "work_profile_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Work Profile Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "work_profile_digest",
+        "arithmetic_profile_digest",
+        "maximum_digits",
+        "maximum_operations",
+        "maximum_precision_bits",
+        "maximum_wall_seconds",
+        "maximum_memory_bytes"
+      ],
+      "title": "StatisticalWorkProfile",
+      "type": "object"
+    },
+    "V1ExactRational": {
+      "additionalProperties": false,
+      "description": "One bounded reduced arithmetic representation, without result assurance.\n\nAn exact representation of an approximate result remains an approximation.\nConsumers must separately verify the result's assurance and work profile.",
+      "properties": {
+        "denominator": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "pattern": "^[1-9][0-9]{0,1023}(?![\\s\\S])",
+          "title": "Denominator",
+          "type": "string"
+        },
+        "numerator": {
+          "maxLength": 1025,
+          "minLength": 1,
+          "pattern": "^(?:0|-?[1-9][0-9]{0,1023})(?![\\s\\S])",
+          "title": "Numerator",
+          "type": "string"
+        },
+        "representation": {
+          "const": "rational",
+          "title": "Representation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "representation",
+        "numerator",
+        "denominator"
+      ],
+      "title": "V1ExactRational",
+      "type": "object"
+    }
+  },
+  "$id": "https://acblabs.github.io/agent-assure/schemas/v1.0.0rc1/statistical-registration.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "activation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StatisticalActivation"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "artifact_kind": {
+      "const": "statistical-registration",
+      "title": "Artifact Kind",
+      "type": "string"
+    },
+    "authorization_effect": {
+      "const": "none",
+      "title": "Authorization Effect",
+      "type": "string"
+    },
+    "baseline_manifest_digest": {
+      "anyOf": [
+        {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Baseline Manifest Digest"
+    },
+    "candidate_manifest_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Candidate Manifest Digest",
+      "type": "string"
+    },
+    "close_policy": {
+      "const": "close-on-first-decisive-crossing/v1",
+      "title": "Close Policy",
+      "type": "string"
+    },
+    "combination_rule": {
+      "const": "mandatory_and_with_enabled_fail_veto",
+      "title": "Combination Rule",
+      "type": "string"
+    },
+    "consumer_registry_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Consumer Registry Digest",
+      "type": "string"
+    },
+    "continuation_policy_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Continuation Policy Digest",
+      "type": "string"
+    },
+    "contract_id": {
+      "const": "statistical-registration/v1",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "endpoint_set_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Endpoint Set Digest",
+      "type": "string"
+    },
+    "endpoints": {
+      "items": {
+        "$ref": "#/$defs/StatisticalEndpointRegistration"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Endpoints",
+      "type": "array"
+    },
+    "family_alpha_fail": {
+      "$ref": "#/$defs/V1ExactRational"
+    },
+    "family_alpha_pass": {
+      "$ref": "#/$defs/V1ExactRational"
+    },
+    "future_position_generator_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Future Position Generator Digest",
+      "type": "string"
+    },
+    "issued_at_utc": {
+      "format": "date-time",
+      "maxLength": 27,
+      "minLength": 20,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{6})?Z(?![\\s\\S])",
+      "title": "Issued At Utc",
+      "type": "string"
+    },
+    "lifecycle": {
+      "enum": [
+        "reserved",
+        "activated",
+        "closed",
+        "voided_unactivated"
+      ],
+      "title": "Lifecycle",
+      "type": "string"
+    },
+    "lifecycle_ledger_entry_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Lifecycle Ledger Entry Digest",
+      "type": "string"
+    },
+    "lifecycle_ledger_subject_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Lifecycle Ledger Subject Digest",
+      "type": "string"
+    },
+    "lifecycle_ledger_subject_kind": {
+      "const": "frozen_statistical_identity",
+      "title": "Lifecycle Ledger Subject Kind",
+      "type": "string"
+    },
+    "model_identity_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Model Identity Digest",
+      "type": "string"
+    },
+    "precedence": {
+      "const": "CONFLICT>FAIL>PASS>OPEN",
+      "title": "Precedence",
+      "type": "string"
+    },
+    "predecessor_ledger_entry_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Predecessor Ledger Entry Digest",
+      "type": "string"
+    },
+    "protocol": {
+      "$ref": "#/$defs/StatisticalProtocolBindings"
+    },
+    "qualification_envelope_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Qualification Envelope Digest",
+      "type": "string"
+    },
+    "registration_index": {
+      "anyOf": [
+        {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Registration Index"
+    },
+    "registration_weight": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/V1ExactRational"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "registration_weight_rule": {
+      "const": "telescoping_1_over_k_k_plus_one",
+      "title": "Registration Weight Rule",
+      "type": "string"
+    },
+    "required_claim_manifest_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Required Claim Manifest Digest",
+      "type": "string"
+    },
+    "reservation_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Reservation Id",
+      "type": "string"
+    },
+    "schedule": {
+      "discriminator": {
+        "mapping": {
+          "fixed-batch-boundary/v1": "#/$defs/FixedStatisticalSchedule",
+          "geometric-batch-ramp/v1": "#/$defs/RampStatisticalSchedule"
+        },
+        "propertyName": "predictable_update_protocol_id"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/FixedStatisticalSchedule"
+        },
+        {
+          "$ref": "#/$defs/RampStatisticalSchedule"
+        }
+      ],
+      "title": "Schedule"
+    },
+    "schema_version": {
+      "const": "1.0.0rc1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "$ref": "#/$defs/StatisticalScope"
+    },
+    "self_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Self Digest",
+      "type": "string"
+    },
+    "signer_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Signer Id",
+      "type": "string"
+    },
+    "statistical_identity_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Statistical Identity Digest",
+      "type": "string"
+    },
+    "work_profile": {
+      "$ref": "#/$defs/StatisticalWorkProfile"
+    }
+  },
+  "required": [
+    "contract_id",
+    "artifact_kind",
+    "schema_version",
+    "self_digest",
+    "scope",
+    "reservation_id",
+    "lifecycle",
+    "lifecycle_ledger_entry_digest",
+    "lifecycle_ledger_subject_kind",
+    "lifecycle_ledger_subject_digest",
+    "predecessor_ledger_entry_digest",
+    "registration_index",
+    "activation",
+    "candidate_manifest_digest",
+    "baseline_manifest_digest",
+    "required_claim_manifest_digest",
+    "model_identity_digest",
+    "statistical_identity_digest",
+    "protocol",
+    "schedule",
+    "work_profile",
+    "family_alpha_pass",
+    "family_alpha_fail",
+    "registration_weight_rule",
+    "registration_weight",
+    "endpoint_set_digest",
+    "endpoints",
+    "combination_rule",
+    "precedence",
+    "close_policy",
+    "consumer_registry_digest",
+    "qualification_envelope_digest",
+    "future_position_generator_digest",
+    "continuation_policy_digest",
+    "issued_at_utc",
+    "signer_id",
+    "authorization_effect"
+  ],
+  "title": "StatisticalRegistration",
+  "type": "object"
+}

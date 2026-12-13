@@ -1,0 +1,29 @@
+{
+  "artifact_kind": "evaluation-summary",
+  "environment": null,
+  "findings": [],
+  "privacy_profile_digest": "c14c0f46e64c25be871235d93c6123c3a3bf3e92fa86824bbf33dbe8bc2a720d",
+  "privacy_profile_id": "agent-assure/privacy-detectors/v9",
+  "replay_context": {
+    "evaluation_date": "2026-01-01",
+    "gate_profile": {
+      "fail_on_not_evaluated": false,
+      "fail_on_warn": false,
+      "fail_reason_codes": [],
+      "fail_severities": [
+        "blocker",
+        "error",
+        "info",
+        "warning"
+      ],
+      "profile_id": "default"
+    },
+    "report_mode": "full",
+    "suite_digest": "ee4f04ad7ca51e420e0d1b92bfe5a010d2b95b5096137af0f4b1fbb8bad9b5a4",
+    "waivers": []
+  },
+  "runset_digest": "ac840cddefc56630bdd0bf64c03afb94a4b9afca51bd1282b1d6788fe000e332",
+  "runset_id": "sensitivity-runset-counterfactual-4fb85207dd324c70b8b41717",
+  "schema_version": "0.6.6",
+  "state": "pass"
+}

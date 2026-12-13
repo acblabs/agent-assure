@@ -1,0 +1,47 @@
+{
+  "authorization_effect": "none",
+  "campaign_digest": "d10af2ac99c67632b2f3be3724ebf6cd0cec14ddb9e927f8f6c3dff06c13ffba",
+  "campaign_seed": 17,
+  "catalog_digest": "b04aecb1fb613a46c8d52ca8e48648fd1e96d00a804ce47896be12bd6236697f",
+  "commit": "3b060f4da94f4d0d80e7ae507580fce82ef9bf96",
+  "descriptor_digest": "50692c8a5b584e92fdeea11680e7640c5227fa6df39649c8b831bf914d1c187c",
+  "evaluation_date": "2026-07-20",
+  "evaluator_implementation_digest": "0e3f5621ef233be2aeeda434531c94b6517e468f4c1a783141a288d88d161ebd",
+  "fixture": {
+    "bytes": 677979,
+    "file": "execution.json",
+    "sha256": "sha256:61c6885f2fdbb9c5235327be73184a7fc3bad9bf31099d393bedcda04aeee935"
+  },
+  "format": "agent-assure-historical-campaign-writer-preflight-provenance/1",
+  "generated_at": "2026-07-20T00:00:00Z",
+  "generator_sha256": "sha256:87debb1608da3f2f47a14e9ab913fc38ae84274da4298960620031e702e906b4",
+  "historical_junit": {
+    "bytes": 528,
+    "file": "original-results.xml",
+    "sha256": "sha256:75af7f475edb1e4150b5c1b65dcff0e2625a9680bdf2b5baff4873f796346185",
+    "test_count": 2,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "historical_test_module": "tests/unit/mutation/test_campaign.py",
+  "historical_test_module_sha256": "sha256:98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+  "historical_wheel_sha256": "sha256:d91ba532a4b8f81d8308d8988c71c71500328a87c501c234905a5a4e4e70a623",
+  "mutated_digest": "2a5062bb605c7c4b66cc04f1625518af7668220735f2f5557713add6809300ae",
+  "producer_package_version": "0.7.0",
+  "result_digest": "ee984c8818b4ad8b92497fd18a80e807cb503879430e3fcc6eab784bb13d545d",
+  "selected_operator_order": [
+    "drop-material-evidence-link"
+  ],
+  "source_archive_sha256": "sha256:73e40fc58136313a66d48d10ee09460396b4dd840fc76c9bfc995fc1d7869d5b",
+  "source_digest": "a64bb5529b22fe840a4af37e61138005c5e320f64cd50fd841c141fea7513fce",
+  "suite_digest": "a241799c328ce3ccbb58f4319c6a0b81489e3dd6803a0bc60271071948b2b675",
+  "synthetic_test_fixture_only": true,
+  "tag": "refs/tags/v0.7.0",
+  "tag_object": "ea4b50bd461efd817b7dc2fa5591d06ed9599a6e",
+  "test_selectors": [
+    "tests/unit/mutation/test_campaign.py::test_campaign_writer_rejects_self_valid_expected_contract_not_in_catalog",
+    "tests/unit/mutation/test_campaign.py::test_campaign_writer_rejects_invariant_family_not_in_catalog"
+  ],
+  "wheel_filename": "agent_assure-0.7.0-py3-none-any.whl"
+}

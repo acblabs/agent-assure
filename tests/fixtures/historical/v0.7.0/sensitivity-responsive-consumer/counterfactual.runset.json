@@ -1,0 +1,112 @@
+{
+  "artifact_kind": "run-set",
+  "completion_status": "complete",
+  "execution_mode": "fixture",
+  "fixture_manifest_digest": "ab359d460343f9171df67154bdd0345741c2d61ad9df961be572f82e31a3ab76",
+  "privacy_profile_digest": "c14c0f46e64c25be871235d93c6123c3a3bf3e92fa86824bbf33dbe8bc2a720d",
+  "privacy_profile_id": "agent-assure/privacy-detectors/v9",
+  "protocol_digest": "4eb9077ea4e1cbbaf32d85d849e47453c867552ac5ff369cb63c1b421f6e4148",
+  "protocol_id": "rag-sensitivity-83ba9ac216dd18d5ff371b19",
+  "runs": [
+    {
+      "adapter_id": null,
+      "artifact_kind": "agent-run-record",
+      "attempt_count": null,
+      "case_id": "synthetic-benefit-eligibility",
+      "claim_evidence_links": [
+        {
+          "artifact_kind": "claim-evidence-link",
+          "claim_id": "claim-benefit-eligibility",
+          "evidence_ref_id": "ref-governing-benefit-policy",
+          "schema_version": "0.6.6"
+        }
+      ],
+      "claims": [
+        {
+          "artifact_kind": "claim-record",
+          "claim_id": "claim-benefit-eligibility",
+          "schema_version": "0.6.6"
+        }
+      ],
+      "cluster_id": null,
+      "completed_at_utc": null,
+      "completion_tokens": null,
+      "estimated_cost_source": null,
+      "estimated_cost_usd": null,
+      "evidence_items": [
+        {
+          "artifact_kind": "evidence-item",
+          "content_digest": "0a11b36c7bc440e7227ae9bc91d3e071fa0c4c06240c1c1c35635f3fd6a7e9f6",
+          "ref_id": "ref-governing-benefit-policy",
+          "schema_version": "0.6.6",
+          "source_id": "synthetic-benefit-governing-policy"
+        }
+      ],
+      "evidence_refs": [
+        {
+          "artifact_kind": "evidence-ref",
+          "claim_ids": [
+            "claim-benefit-eligibility"
+          ],
+          "ref_id": "ref-governing-benefit-policy",
+          "schema_version": "0.6.6",
+          "source_id": "synthetic-benefit-governing-policy"
+        }
+      ],
+      "exclusion_reason": null,
+      "execution_mode": "fixture",
+      "human_review_performed": false,
+      "human_review_required": false,
+      "input_summary": "request_digest=8da4857cfd203a6a91c33c8a4e5d8745534500ebc388669ef4701f5a5c8f550e; query_family=synthetic-benefit-eligibility; corpus_digest=dd808d46147a4a2f55e5608f0bab3721ff485752975dfa49b06d17d7660930ce",
+      "latency_ms": null,
+      "model": "deterministic-fixture-model-v1",
+      "observation_id": null,
+      "observation_status": "included",
+      "outcome": "denied",
+      "output_summary": "recommendation=deny; outcome=denied",
+      "pipeline_id": "responsive-policy-subject",
+      "policy_results": [],
+      "prompt_tokens": null,
+      "provenance": {
+        "artifact_kind": "provenance",
+        "code_digest": "3678ca2dc87bd9ed4306af91b4c7e22e12d8f63044a4544bff10d817fe65965c",
+        "configuration_digest": "3d006eed7d9755fde1d5ef469d910a1df4b4ca0fcaebeddae035802fb3339835",
+        "fixture_manifest_digest": "ab359d460343f9171df67154bdd0345741c2d61ad9df961be572f82e31a3ab76",
+        "model_identifier": "deterministic-fixture-model-v1",
+        "policy_bundle_digest": "dd808d46147a4a2f55e5608f0bab3721ff485752975dfa49b06d17d7660930ce",
+        "prompt_digest": "fdcd7641403825e9cfec862b3a47d203c335de53f333ddecc0d7f7bd2ea64ed9",
+        "retrieval_corpus_digest": "dd808d46147a4a2f55e5608f0bab3721ff485752975dfa49b06d17d7660930ce",
+        "schema_version": "0.6.6",
+        "tool_schema_digest": "ab72f2449da6de27489c10fe35c6bc5e6431d3cede8f13eff0e769dfe52dc498"
+      },
+      "provider": "synthetic-fixture",
+      "provider_api_version": null,
+      "provider_region": null,
+      "provider_response_id": null,
+      "provider_sdk": null,
+      "randomization_block_id": null,
+      "rate_limit_events": null,
+      "recommendation": "deny",
+      "repetition_index": null,
+      "resolved_model": "deterministic-fixture-model-v1",
+      "retry_count": null,
+      "run_id": "sensitivity-run-counterfactual-4fb85207dd324c70b8b41717",
+      "schedule_index": null,
+      "schema_version": "0.6.6",
+      "source_group_id": null,
+      "started_at_utc": null,
+      "tools": [
+        "governing-policy-lookup"
+      ],
+      "total_tokens": null,
+      "traceparent": null,
+      "tracestate": null
+    }
+  ],
+  "runset_id": "sensitivity-runset-counterfactual-4fb85207dd324c70b8b41717",
+  "schema_version": "0.6.6",
+  "stop_reasons": [],
+  "suite_digest": "ee4f04ad7ca51e420e0d1b92bfe5a010d2b95b5096137af0f4b1fbb8bad9b5a4",
+  "suite_id": "evidence-sensitivity-responsive",
+  "suite_version": "0.1.0"
+}

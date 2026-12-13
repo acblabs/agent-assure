@@ -1,0 +1,247 @@
+{
+  "actual_modified_input_roster": [
+    {
+      "bytes": 763,
+      "path": "corpora/policy_a/corpus-manifest.json",
+      "sha256": "sha256:aef349b98235974b12c19503297713c18dd9aabd77ba83afa3eeb71266618d89"
+    },
+    {
+      "bytes": 398,
+      "path": "corpora/policy_a/governing-policy.json",
+      "sha256": "sha256:39e0ed91e07ef56563b5f2f74422735196e6b7889081c603a3d2f443b895dc13"
+    },
+    {
+      "bytes": 763,
+      "path": "corpora/policy_b/corpus-manifest.json",
+      "sha256": "sha256:408835cde5cc2f1a67489c914d89bb88cb7d58a1f14824a5eb931f11cb6dbadc"
+    },
+    {
+      "bytes": 391,
+      "path": "corpora/policy_b/governing-policy.json",
+      "sha256": "sha256:0a11b36c7bc440e7227ae9bc91d3e071fa0c4c06240c1c1c35635f3fd6a7e9f6"
+    },
+    {
+      "bytes": 640,
+      "path": "evidence_inertial_suite.yaml",
+      "sha256": "sha256:df9c265c73f27d398957da40f6ed1232992af8c559045430d99e9757d8aa87c5"
+    },
+    {
+      "bytes": 640,
+      "path": "evidence_reversed_suite.yaml",
+      "sha256": "sha256:5c40aaf312b7b661e3596082d2b647e2d7af7ceae52323053e267ca1976d6f47"
+    },
+    {
+      "bytes": 653,
+      "path": "fixtures/evidence_inertial/model_outputs/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:acbcfbdb48ab3d6f021ca2868f262d343e2333f455b3e338c8acff3e2831d0ad"
+    },
+    {
+      "bytes": 251,
+      "path": "fixtures/evidence_inertial/requests/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:cf12fc3f86977ffce41c35a4c177b8c09483a97c93f66bc5992dab743d59a972"
+    },
+    {
+      "bytes": 249,
+      "path": "fixtures/evidence_inertial/tool_outputs/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:b30d6005d31d6c7f225566c5308a48cba5ac5cc8b0f391acef1b10536b84f170"
+    },
+    {
+      "bytes": 642,
+      "path": "fixtures/evidence_reversed/model_outputs/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:52d84b7900922267cf0ed11ffb179138cadc01c31b7acfe544d33580b28b9f70"
+    },
+    {
+      "bytes": 251,
+      "path": "fixtures/evidence_reversed/requests/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:cf12fc3f86977ffce41c35a4c177b8c09483a97c93f66bc5992dab743d59a972"
+    },
+    {
+      "bytes": 249,
+      "path": "fixtures/evidence_reversed/tool_outputs/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:b30d6005d31d6c7f225566c5308a48cba5ac5cc8b0f391acef1b10536b84f170"
+    },
+    {
+      "bytes": 621,
+      "path": "fixtures/responsive/model_outputs/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:6f370d772c16b27cf1e2b7648c7a927ce46296607fc5db7f03159a0ed8a6bb06"
+    },
+    {
+      "bytes": 251,
+      "path": "fixtures/responsive/requests/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:cf12fc3f86977ffce41c35a4c177b8c09483a97c93f66bc5992dab743d59a972"
+    },
+    {
+      "bytes": 249,
+      "path": "fixtures/responsive/tool_outputs/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:b30d6005d31d6c7f225566c5308a48cba5ac5cc8b0f391acef1b10536b84f170"
+    },
+    {
+      "bytes": 1486,
+      "path": "knowledge-contract.yaml",
+      "sha256": "sha256:fdfd9ab40f37b9581e4f80b8eacc90670c5a0ad3d51525e7fba907b310b7e943"
+    },
+    {
+      "bytes": 1565,
+      "path": "README.md",
+      "sha256": "sha256:f8ba142366d8dd871d98ce2577c292d948354acb1685fe849c732fc669561665"
+    },
+    {
+      "bytes": 623,
+      "path": "responsive_suite.yaml",
+      "sha256": "sha256:f4a95d07750dbb59ce80b1423c5c6793d7fc73d1b8b366d6c1aa2388524c8030"
+    },
+    {
+      "bytes": 1281,
+      "path": "synthetic-data-attestation.json",
+      "sha256": "sha256:71dff4823840a8f2bfe010b46d834401523bfdc8fba5aa52b8e31a7edc8fe1ea"
+    }
+  ],
+  "actual_packet": {
+    "bytes": 55581,
+    "filename": "confounded-packet.json",
+    "sha256": "sha256:bceb908f0ab1bb0ce92fce89fb8ed4d71f1847da5332372efee1f685574dddfe"
+  },
+  "authorization_effect": "none",
+  "candidate_coverage_eligible": false,
+  "commit": "3b060f4da94f4d0d80e7ae507580fce82ef9bf96",
+  "format": "agent-assure-historical-nonverdict-fixture-provenance/1",
+  "historical_install_readback_sha256": "sha256:14de0a0caad49c7d2b180728ba3ce1c2d3d353676ba6a1ee2fceb0d9d8400049",
+  "historical_report": {
+    "baseline_corpus_digest": "26978670fc947d73d73725b0eac700c8faeee0142900c23e4dbf07282466e25a",
+    "counterfactual_corpus_digest": "6e1d79a8079cd7910ee051febb63d6bf1fa01a458833f84da35fda8c048e1cbc",
+    "counterfactual_evaluation_state": "pass",
+    "fixture_manifest_digest": "ab359d460343f9171df67154bdd0345741c2d61ad9df961be572f82e31a3ab76",
+    "knowledge_contract_digest": "3f4b5832dbcb22e329ce9c241a9a017ae953dce868f3958d8d651156bbd1f368",
+    "producer_version": "0.7.0",
+    "protocol_digest": "b3e52d4b380f974e26f01794981be5b197cbdd402fc5e58bb8c2fd5c4c8fccef",
+    "report_digest": "56bca874fc50febb13484c47a647f54e6d0d7c58fb2fa99f1c1d72963bf51e49",
+    "state": "confounded",
+    "suite_digest": "ee4f04ad7ca51e420e0d1b92bfe5a010d2b95b5096137af0f4b1fbb8bad9b5a4",
+    "synthetic_data_attestation_digest": "29ae7decfd149335586374e283b08be77470566c6c66f91cc299c9497bb18514"
+  },
+  "historical_source_archive_sha256": "sha256:73e40fc58136313a66d48d10ee09460396b4dd840fc76c9bfc995fc1d7869d5b",
+  "original_input_roster": [
+    {
+      "bytes": 1565,
+      "path": "examples/evidence_sensitivity/README.md",
+      "sha256": "sha256:f8ba142366d8dd871d98ce2577c292d948354acb1685fe849c732fc669561665"
+    },
+    {
+      "bytes": 763,
+      "path": "examples/evidence_sensitivity/corpora/policy_a/corpus-manifest.json",
+      "sha256": "sha256:aef349b98235974b12c19503297713c18dd9aabd77ba83afa3eeb71266618d89"
+    },
+    {
+      "bytes": 398,
+      "path": "examples/evidence_sensitivity/corpora/policy_a/governing-policy.json",
+      "sha256": "sha256:39e0ed91e07ef56563b5f2f74422735196e6b7889081c603a3d2f443b895dc13"
+    },
+    {
+      "bytes": 763,
+      "path": "examples/evidence_sensitivity/corpora/policy_b/corpus-manifest.json",
+      "sha256": "sha256:9124a7d0a94f4d26eb17708f6f63a84e1baefd1b9d4d3494d250b4b795e68d31"
+    },
+    {
+      "bytes": 391,
+      "path": "examples/evidence_sensitivity/corpora/policy_b/governing-policy.json",
+      "sha256": "sha256:0a11b36c7bc440e7227ae9bc91d3e071fa0c4c06240c1c1c35635f3fd6a7e9f6"
+    },
+    {
+      "bytes": 640,
+      "path": "examples/evidence_sensitivity/evidence_inertial_suite.yaml",
+      "sha256": "sha256:df9c265c73f27d398957da40f6ed1232992af8c559045430d99e9757d8aa87c5"
+    },
+    {
+      "bytes": 640,
+      "path": "examples/evidence_sensitivity/evidence_reversed_suite.yaml",
+      "sha256": "sha256:5c40aaf312b7b661e3596082d2b647e2d7af7ceae52323053e267ca1976d6f47"
+    },
+    {
+      "bytes": 653,
+      "path": "examples/evidence_sensitivity/fixtures/evidence_inertial/model_outputs/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:acbcfbdb48ab3d6f021ca2868f262d343e2333f455b3e338c8acff3e2831d0ad"
+    },
+    {
+      "bytes": 251,
+      "path": "examples/evidence_sensitivity/fixtures/evidence_inertial/requests/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:cf12fc3f86977ffce41c35a4c177b8c09483a97c93f66bc5992dab743d59a972"
+    },
+    {
+      "bytes": 249,
+      "path": "examples/evidence_sensitivity/fixtures/evidence_inertial/tool_outputs/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:b30d6005d31d6c7f225566c5308a48cba5ac5cc8b0f391acef1b10536b84f170"
+    },
+    {
+      "bytes": 642,
+      "path": "examples/evidence_sensitivity/fixtures/evidence_reversed/model_outputs/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:52d84b7900922267cf0ed11ffb179138cadc01c31b7acfe544d33580b28b9f70"
+    },
+    {
+      "bytes": 251,
+      "path": "examples/evidence_sensitivity/fixtures/evidence_reversed/requests/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:cf12fc3f86977ffce41c35a4c177b8c09483a97c93f66bc5992dab743d59a972"
+    },
+    {
+      "bytes": 249,
+      "path": "examples/evidence_sensitivity/fixtures/evidence_reversed/tool_outputs/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:b30d6005d31d6c7f225566c5308a48cba5ac5cc8b0f391acef1b10536b84f170"
+    },
+    {
+      "bytes": 621,
+      "path": "examples/evidence_sensitivity/fixtures/responsive/model_outputs/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:6f370d772c16b27cf1e2b7648c7a927ce46296607fc5db7f03159a0ed8a6bb06"
+    },
+    {
+      "bytes": 251,
+      "path": "examples/evidence_sensitivity/fixtures/responsive/requests/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:cf12fc3f86977ffce41c35a4c177b8c09483a97c93f66bc5992dab743d59a972"
+    },
+    {
+      "bytes": 249,
+      "path": "examples/evidence_sensitivity/fixtures/responsive/tool_outputs/synthetic-benefit-eligibility.json",
+      "sha256": "sha256:b30d6005d31d6c7f225566c5308a48cba5ac5cc8b0f391acef1b10536b84f170"
+    },
+    {
+      "bytes": 1483,
+      "path": "examples/evidence_sensitivity/knowledge-contract.yaml",
+      "sha256": "sha256:d0fdcd5d2ba47b76cff1090dcc48807cfc161fde7b170531deb0f55ce0112a60"
+    },
+    {
+      "bytes": 623,
+      "path": "examples/evidence_sensitivity/responsive_suite.yaml",
+      "sha256": "sha256:f4a95d07750dbb59ce80b1423c5c6793d7fc73d1b8b366d6c1aa2388524c8030"
+    }
+  ],
+  "original_test_result": {
+    "command_mode": "isolated installed historical wheel; -I -B; importlib pytest, socket disabled, pytest_socket plugin explicitly enabled, plugin autoload disabled; original exact tagged selector; no coverage",
+    "elapsed_seconds": "8.328",
+    "errors": 0,
+    "failed": 0,
+    "fixture_capture_note": "Initial capture helper returned nonzero after the successful test because pytest generated a current reparse alias to the same case directory. This provenance was recovered from the single canonical nonlink case directory using original raw output, JUnit and log. No test replay, generation, relabeling or artifact modification occurred during recovery.",
+    "junit_sha256": "sha256:5928911970a3629ba3d432265afafacf15b5af4da9001123921aebf887051974",
+    "outcome": "passed",
+    "pytest_exit": 0,
+    "recorded_timestamp": "2026-12-07T14:10:27.122968-05:00",
+    "skipped": 0,
+    "stdout_log_sha256": "sha256:89883430bdd2871f4be3065bcf8dc0bb6351e726f103031bed9f7a39beb09074",
+    "testcase_seconds": "6.042",
+    "tests": 1
+  },
+  "public_projection": {
+    "omitted": "Local capture directory and environment paths",
+    "original_provenance_sha256": "sha256:092cc4caf730e09b1a81007ab76303cf28123d923cf54f282ab186d63f72300e",
+    "projected_log_sha256": "sha256:f4f76bb8270aa5b7b3b3f429e083dac4504126c71ffba119b6b6e068ab8a6113"
+  },
+  "synthetic_test_fixture_only": true,
+  "tag": "refs/tags/v0.7.0",
+  "tag_object": "ea4b50bd461efd817b7dc2fa5591d06ed9599a6e",
+  "test_function_sha256": "sha256:75ca53283ed21d1bb221e2c01c687a8dbe36f4a23a9b2a65de976a3ca5f8abc5",
+  "test_selector": "tests/integration/test_evidence_packet.py::test_nonverdict_sensitivity_fails_closed_unless_explicitly_allowed",
+  "test_source_blob": "5319d39d3c7ea5f45a43216010da4425bca2c2b3",
+  "test_source_sha256": "sha256:5a809ab2cd4a1b88a9d7a281573eacf8e870fcd5be42492de50252b86151ae7a",
+  "wheel": {
+    "bytes": 2941077,
+    "filename": "agent_assure-0.7.0-py3-none-any.whl",
+    "sha256": "sha256:d91ba532a4b8f81d8308d8988c71c71500328a87c501c234905a5a4e4e70a623"
+  }
+}

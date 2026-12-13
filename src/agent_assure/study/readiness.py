@@ -11,7 +11,11 @@ from agent_assure.schema.benchmark import (
     ProcessEquivalenceBenchmarkManifest,
     registered_confirmatory_benchmark_bar_reason,
 )
-from agent_assure.schema.common import PACKAGE_RELEASE_VERSION_PATTERN
+from agent_assure.schema.common import (
+    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
+    PACKAGE_RELEASE_VERSION_PATTERN,
+    require_legacy_emission_supported,
+)
 from agent_assure.schema.pilot import (
     ExternalPilotEvidence,
     PilotConsentStatus,
@@ -42,7 +46,9 @@ def _release_base(version: str) -> str:
     return version.split("rc", 1)[0]
 
 
-EMPIRICAL_CHECKPOINT_RELEASE_LINE = _release_base(__version__)
+EMPIRICAL_CHECKPOINT_RELEASE_LINE = (
+    None if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE else _release_base(__version__)
+)
 
 _LEARNING_REMEDIATION_AREAS = frozenset(
     {
@@ -93,7 +99,7 @@ def assess_empirical_readiness(
     study_bundle: ValidatedStudyBundle | None,
     verified_pilot: VerifiedExternalPilotBundle | None,
     canonical_benchmark: ProcessEquivalenceBenchmarkManifest | None = None,
-    expected_release: str = EMPIRICAL_CHECKPOINT_RELEASE_LINE,
+    expected_release: str | None = EMPIRICAL_CHECKPOINT_RELEASE_LINE,
     *,
     canonical_confirmatory_method_review: StudyStatisticalMethodReviewReceipt | None = None,
 ) -> EmpiricalReadinessAssessment:
@@ -103,6 +109,9 @@ def assess_empirical_readiness(
     callers must supply both factory-only bounded bundle-verifier results.
     """
 
+    if expected_release is None:
+        require_legacy_emission_supported(__version__, operation="assess_empirical_readiness")
+        raise ValueError("no current supported release line")
     expected_release_base = _release_base(expected_release)
     if study_bundle is not None and (
         type(study_bundle) is not ValidatedStudyBundle or not study_bundle.is_mechanically_verified

@@ -1,0 +1,149 @@
+{
+  "authorization_effect": "none",
+  "commit": "3b060f4da94f4d0d80e7ae507580fce82ef9bf96",
+  "evaluation_date": "2026-08-08",
+  "format": "agent-assure-historical-efficacy-quickstart-generations/1",
+  "generated_at": "2026-08-08T00:00:00Z",
+  "generations": {
+    "caught": {
+      "assurance-mutation-campaign.json": {
+        "bytes": 52772,
+        "path": "control-efficacy-quickstart-generations/caught/assurance-mutation-campaign.json",
+        "sha256": "sha256:77c84363aa7d38c7dbc3e979a271f61b092ed139d6710490ca2be1def8624577"
+      },
+      "assurance-mutation-catalog.json": {
+        "bytes": 350575,
+        "path": "control-efficacy-positive-roots/catalog.json",
+        "sha256": "sha256:3d7d4afb3bf86523e32358b6290f8f739b3902bf3e08e4cb80d873321a7ae520"
+      },
+      "mutation-campaign-generation-manifest.json": {
+        "bytes": 1317,
+        "path": "control-efficacy-quickstart-generations/caught/mutation-campaign-generation-manifest.json",
+        "sha256": "sha256:cb225db06fa8c0cf45d68bac031374bca25502193f50e13f41edf1473c164b5b"
+      },
+      "operator-000-evidence-descriptor.json": {
+        "bytes": 2793,
+        "path": "control-efficacy-quickstart-generations/caught/operator-000-evidence-descriptor.json",
+        "sha256": "sha256:a5c5696cd77ec9a661df499ab764dcda17d9512c73a1b9e89940ef0fd314d5db"
+      },
+      "operator-000-mutated-runset.json": {
+        "bytes": 2585,
+        "path": "control-efficacy-quickstart-generations/caught/operator-000-mutated-runset.json",
+        "sha256": "sha256:ab976e4176a6b647d55416ec93f7ef3f1a91c2a80876f93e959b7d81360ae836"
+      },
+      "operator-000-mutation-result.json": {
+        "bytes": 50419,
+        "path": "control-efficacy-quickstart-generations/caught/operator-000-mutation-result.json",
+        "sha256": "sha256:c4505dc21797722d1c69984709448e071240e7620c8e90122f348b1b12a66802"
+      }
+    },
+    "source": {
+      "assurance-mutation-campaign.json": {
+        "bytes": 52772,
+        "path": "control-efficacy-quickstart-generations/source/assurance-mutation-campaign.json",
+        "sha256": "sha256:68c35921d080c2d1e0d1d4be03e0f204e0824bc09c2a0c77c6df7a4cc0dd5d95"
+      },
+      "assurance-mutation-catalog.json": {
+        "bytes": 350575,
+        "path": "control-efficacy-positive-roots/catalog.json",
+        "sha256": "sha256:3d7d4afb3bf86523e32358b6290f8f739b3902bf3e08e4cb80d873321a7ae520"
+      },
+      "mutation-campaign-generation-manifest.json": {
+        "bytes": 1317,
+        "path": "control-efficacy-quickstart-generations/source/mutation-campaign-generation-manifest.json",
+        "sha256": "sha256:b6e6c4c13612a99e368b3fa67566cced762966b91a501b626a51df0b40963619"
+      },
+      "operator-000-evidence-descriptor.json": {
+        "bytes": 2793,
+        "path": "control-efficacy-quickstart-generations/source/operator-000-evidence-descriptor.json",
+        "sha256": "sha256:55696a585da308909228f5794066d1c483cf38a1ee8a2685a399c0e5b0d35d9d"
+      },
+      "operator-000-mutated-runset.json": {
+        "bytes": 2576,
+        "path": "control-efficacy-quickstart-generations/source/operator-000-mutated-runset.json",
+        "sha256": "sha256:10486212ea7ea90b5a9007f27476af50a48add5eea9a887281c0d1d7b3f6e56f"
+      },
+      "operator-000-mutation-result.json": {
+        "bytes": 50419,
+        "path": "control-efficacy-quickstart-generations/source/operator-000-mutation-result.json",
+        "sha256": "sha256:7ac794bec7f2933c5971d3d305be667a07a413ae9bb6818adb875a9668a7eadf"
+      }
+    },
+    "suite": {
+      "assurance-mutation-campaign.json": {
+        "bytes": 52772,
+        "path": "control-efficacy-quickstart-generations/suite/assurance-mutation-campaign.json",
+        "sha256": "sha256:1c790ee43f1a409eccccb7c3e1c2a5054a8849fb35c687cff77a7d34fce02251"
+      },
+      "assurance-mutation-catalog.json": {
+        "bytes": 350575,
+        "path": "control-efficacy-positive-roots/catalog.json",
+        "sha256": "sha256:3d7d4afb3bf86523e32358b6290f8f739b3902bf3e08e4cb80d873321a7ae520"
+      },
+      "mutation-campaign-generation-manifest.json": {
+        "bytes": 1317,
+        "path": "control-efficacy-quickstart-generations/suite/mutation-campaign-generation-manifest.json",
+        "sha256": "sha256:b10e4ed04bea20fe4d74007ee5ddcec90f72d7aa9ec7f41c0947d05e4ff2811a"
+      },
+      "operator-000-evidence-descriptor.json": {
+        "bytes": 2793,
+        "path": "control-efficacy-quickstart-generations/suite/operator-000-evidence-descriptor.json",
+        "sha256": "sha256:27fdfdfe66ad4c4defb0809ae79ff34d449262bf9a74169f737941cc256cb71e"
+      },
+      "operator-000-mutated-runset.json": {
+        "bytes": 2586,
+        "path": "control-efficacy-quickstart-generations/suite/operator-000-mutated-runset.json",
+        "sha256": "sha256:2b91e3e57a3fd93f7af2856d7da39b4a84456783a629b309ce647351a663e6af"
+      },
+      "operator-000-mutation-result.json": {
+        "bytes": 50419,
+        "path": "control-efficacy-quickstart-generations/suite/operator-000-mutation-result.json",
+        "sha256": "sha256:4b7fd48c8f4e5dac8de4132f1d0d06f595578fe681addc7c609967a6cb239966"
+      }
+    },
+    "survived": {
+      "assurance-mutation-campaign.json": {
+        "bytes": 52728,
+        "path": "control-efficacy-quickstart-generations/survived/assurance-mutation-campaign.json",
+        "sha256": "sha256:6e1d6c413c7f3f0739a41007085e6ff70088349198a929967cf92dfbf43bdf89"
+      },
+      "assurance-mutation-catalog.json": {
+        "bytes": 350575,
+        "path": "control-efficacy-positive-roots/catalog.json",
+        "sha256": "sha256:3d7d4afb3bf86523e32358b6290f8f739b3902bf3e08e4cb80d873321a7ae520"
+      },
+      "mutation-campaign-generation-manifest.json": {
+        "bytes": 1317,
+        "path": "control-efficacy-quickstart-generations/survived/mutation-campaign-generation-manifest.json",
+        "sha256": "sha256:5ce35c59cafd096b03cd189ea1a0d4a278ee4138bb11b6dee92d33a7768c8618"
+      },
+      "operator-000-evidence-descriptor.json": {
+        "bytes": 2824,
+        "path": "control-efficacy-quickstart-generations/survived/operator-000-evidence-descriptor.json",
+        "sha256": "sha256:32850a83b6e6065db3665397525667311bd41d510033ced8ac3b6486267b89b7"
+      },
+      "operator-000-mutated-runset.json": {
+        "bytes": 2585,
+        "path": "control-efficacy-quickstart-generations/survived/operator-000-mutated-runset.json",
+        "sha256": "sha256:ab976e4176a6b647d55416ec93f7ef3f1a91c2a80876f93e959b7d81360ae836"
+      },
+      "operator-000-mutation-result.json": {
+        "bytes": 50375,
+        "path": "control-efficacy-quickstart-generations/survived/operator-000-mutation-result.json",
+        "sha256": "sha256:3f71d54701bde7b183d546dfa3de3b156d9f651bfd71e2bddb05d7ce4c380903"
+      }
+    }
+  },
+  "historical_integration_sha256": "sha256:be8847d4aabd15af3e3522a0f794641c8cf9e6471d5e6d9b79da3dfc098de7ed",
+  "operator_ids": [
+    "drop-material-evidence-link"
+  ],
+  "producer_package_version": "0.7.0",
+  "seed": 0,
+  "synthetic_test_fixture_only": true,
+  "tag": "refs/tags/v0.7.0",
+  "tag_object": "ea4b50bd461efd817b7dc2fa5591d06ed9599a6e",
+  "tree": "c5794e382cd553713909df4f8c50a874a7b80c1f",
+  "wheel": "agent_assure-0.7.0-py3-none-any.whl",
+  "wheel_sha256": "sha256:d91ba532a4b8f81d8308d8988c71c71500328a87c501c234905a5a4e4e70a623"
+}

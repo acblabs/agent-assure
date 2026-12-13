@@ -1,0 +1,24 @@
+{
+  "id": "SCHEMA-002",
+  "adapter_scope": "retained_migration_seed_for_wave_2",
+  "migration_execution_status": "pending_SCHEMA-01B_and_SCHEMA-01C",
+  "available_facts": {
+    "authoritative_source_sequence": null,
+    "happens_before": [],
+    "producer_terminal_count": null,
+    "transport_ordinal": 17
+  },
+  "migration_attempt": {
+    "declare_terminal_closure": true,
+    "derive_authoritative_sequence_from_transport": true,
+    "target_reader_disposition": "semantic_replay_and_authorization_eligible"
+  },
+  "expected": {
+    "authorization_semantics_eligible": false,
+    "invented_facts": [],
+    "reader_disposition": "shape_and_integrity_only",
+    "reason": "MIGRATION_INVENTED_SEMANTICS_REJECTED",
+    "source_digest_preserved": true,
+    "transport_ordinal_preserved": true
+  }
+}

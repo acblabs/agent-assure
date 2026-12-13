@@ -113,3 +113,24 @@ Graph validation requires the exact registered reason for each mutation,
 threat-applicability, challenge, and limitation state. Mutation diagnostic
 codes are carried separately under the `diagnostic` reference role and are not
 part of the applicability namespace.
+## Development compatibility diagnostics
+
+`LEGACY_EMISSION_UNSUPPORTED_FOR_DEVELOPMENT_PACKAGE` is an explicit
+nonpersisted operational error, not a new value in a historical wire
+reason-code enum. The selected `1.0.0a3.dev0` distribution cannot truthfully
+emit certain legacy contracts requiring an exact final/RC producer
+version. Affected producers fail before artifact emission; released
+producer semantics and historical parsers remain unchanged.
+
+The v1 compatibility inspection API reports explicit unsupported causes
+such as `SCHEMA_COMPATIBILITY_CELL_ABSENT`,
+`SCHEMA_COMPATIBILITY_MATRIX_UNAVAILABLE`,
+`SCHEMA_COMPATIBILITY_MATRIX_DIGEST_MISMATCH`,
+`SCHEMA_COMPATIBILITY_MATRIX_INVALID`,
+`SCHEMA_COMPATIBILITY_POLICY_MISMATCH`,
+`SCHEMA_MINIMUM_READER_UNSATISFIED`,
+`SCHEMA_RESOURCE_UNAVAILABLE`, `SCHEMA_RESOURCE_TOO_LARGE`,
+`SCHEMA_RESOURCE_DIGEST_MISMATCH`, `SCHEMA_RESOURCE_INVALID`,
+`SCHEMA_SEMANTIC_REPLAY_UNAVAILABLE`, and
+`SCHEMA_MIGRATION_UNSUPPORTED`. These are compatibility diagnostics, not
+authorization-bearing vetoes or evidence-admission decisions.

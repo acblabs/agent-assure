@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -13,7 +12,6 @@ from agent_assure.controls.efficacy import (
 )
 from agent_assure.graph.builder import build_evidence_graph
 from agent_assure.privacy.detectors import PRIVACY_PROFILE_DIGEST, PRIVACY_PROFILE_ID
-from agent_assure.rag.sensitivity import execute_sensitivity_experiment
 from agent_assure.reporting.packet import build_privacy_filtered_evidence_graph
 from agent_assure.schema.common import ComparisonClassification, GateState, ReasonCode
 from agent_assure.schema.comparison import ComparisonSummary
@@ -51,7 +49,6 @@ from agent_assure.schema.mutation import (
     MutationResultState,
 )
 from agent_assure.schema.sensitivity import (
-    EvidenceSensitivityExpectedRelation,
     EvidenceSensitivityOutcomeClassification,
     EvidenceSensitivityReasonCode,
     EvidenceSensitivityState,
@@ -66,6 +63,7 @@ from tests.unit.controls.test_control_efficacy import (
     _profile,
     _replace_result_state,
 )
+from tests.unit.schema.test_sensitivity_schema import _historical_sensitivity_report
 
 
 @dataclass(frozen=True)
@@ -133,27 +131,11 @@ def sensitivity_reports() -> tuple[
     RAGSensitivityReport,
     RAGSensitivityReport,
 ]:
-    root = Path(__file__).resolve().parents[3]
-    example = root / "examples" / "evidence_sensitivity"
-    arguments = {
-        "baseline_corpus_dir": example / "corpora" / "policy_a",
-        "counterfactual_corpus_dir": example / "corpora" / "policy_b",
-        "knowledge_contract_path": example / "knowledge-contract.yaml",
-        "expected_relation": EvidenceSensitivityExpectedRelation.decision_flip,
-    }
-    responsive = execute_sensitivity_experiment(
-        suite_path=example / "responsive_suite.yaml",
-        **arguments,
+    return (
+        _historical_sensitivity_report("responsive"),
+        _historical_sensitivity_report("inertial"),
+        _historical_sensitivity_report("reversed"),
     )
-    inertial = execute_sensitivity_experiment(
-        suite_path=example / "evidence_inertial_suite.yaml",
-        **arguments,
-    )
-    reversed_response = execute_sensitivity_experiment(
-        suite_path=example / "evidence_reversed_suite.yaml",
-        **arguments,
-    )
-    return responsive.report, inertial.report, reversed_response.report
 
 
 def _evaluation(*, runset_id: str, runset_digest: str, message: str) -> EvaluationSummary:

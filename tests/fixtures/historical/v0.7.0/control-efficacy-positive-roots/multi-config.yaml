@@ -1,0 +1,25 @@
+artifact_kind: controls-mutation-onboarding-config
+schema_version: "0.6.6"
+package_version: "0.7.0"
+catalog_id: core/v1
+suite_path: suite.yaml
+runset_path: runset.json
+output_dir: mutation-results
+threat_applicability_manifest: threat-applicability.yaml
+operator_ids:
+  - replay-duplicate-case-observation
+  - drop-material-evidence-link
+control_efficacy:
+  profile_id: integration/custom-efficacy
+  required_catalog: core/v1
+  required_operators:
+    - drop-material-evidence-link
+  surviving_required_operator: block
+  surviving_critical_operator: block
+  surviving_applicable_operator: review
+  critical_threat_uncovered: review
+  applicable_threat_uncovered: review
+  unevaluated_required_operator: block
+  invalid_or_error_operator: block
+  unknown_threat_applicability: review
+  unscoped_catalog_threat_reference: review

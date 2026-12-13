@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 import agent_assure.pilot_bundle as pilot_bundle
+from agent_assure import __version__
 from agent_assure.pilot_bundle import (
     ValidatedExternalPilotReviewInputs,
     VerifiedExternalPilotBundle,
@@ -21,6 +22,8 @@ from agent_assure.pilot_bundle import (
     pilot_artifact_manifest_digest,
     validate_external_pilot_artifact_bytes,
 )
+from agent_assure.schema.campaign import AssuranceMutationCampaign
+from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE
 from agent_assure.schema.pilot import (
     ExternalPilotEvidence,
     ExternalPilotIndependenceReviewReceipt,
@@ -39,6 +42,7 @@ from agent_assure.schema.pilot import (
     PilotRemediationReference,
     PilotSubject,
 )
+from tests.unit.controls.test_control_efficacy import _campaign as _historical_binding_campaign
 from tests.unit.mutation.test_campaign import _campaign as _mutation_campaign
 from tests.unit.mutation.test_campaign import _fixture as _mutation_fixture
 from tests.unit.schema.test_pilot_evidence import (
@@ -1580,9 +1584,18 @@ def _campaign_input_manifest(
     )
 
 
-def test_campaign_output_must_bind_exact_semantic_input_identities() -> None:
+def _binding_campaign() -> AssuranceMutationCampaign:
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        # The binding tests require a valid genuine campaign, not another
+        # producer execution. The archived full campaign retains its exact
+        # input identities and historical producer/evaluator provenance.
+        return _historical_binding_campaign().campaign
     suite, source = _mutation_fixture()
-    campaign = _mutation_campaign(suite, source, seed=17).campaign
+    return _mutation_campaign(suite, source, seed=17).campaign
+
+
+def test_campaign_output_must_bind_exact_semantic_input_identities() -> None:
+    campaign = _binding_campaign()
     evidence = _external_evidence(
         attempt_status="completed",
         artifacts=_artifacts(),
@@ -1612,8 +1625,7 @@ def test_campaign_output_must_bind_exact_semantic_input_identities() -> None:
 
 
 def test_single_mutation_result_fails_closed_when_suite_identity_is_unexposed() -> None:
-    suite, source = _mutation_fixture()
-    campaign = _mutation_campaign(suite, source, seed=17).campaign
+    campaign = _binding_campaign()
     result = campaign.operator_results[0].result
     values = _values()
     commands = values["commands"]

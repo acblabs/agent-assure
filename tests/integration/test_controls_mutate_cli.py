@@ -19,6 +19,7 @@ import pytest
 from click import unstyle
 from typer.testing import CliRunner, Result
 
+from agent_assure import __version__
 from agent_assure.authoring.compiler import compile_suite
 from agent_assure.canonical.jcs import canonical_bytes
 from agent_assure.canonical.normalize import digest_projection
@@ -32,7 +33,7 @@ from agent_assure.fixtures.loader import (
 )
 from agent_assure.mutation import catalog as mutation_catalog
 from agent_assure.mutation import execution as mutation_execution
-from agent_assure.mutation.campaign import execute_mutation_campaign
+from agent_assure.mutation.campaign import MutationCampaignExecution, execute_mutation_campaign
 from agent_assure.mutation.execution import (
     MutationEvaluatorBinding,
     MutationExecution,
@@ -62,7 +63,12 @@ from agent_assure.reporting.mutation import (
 )
 from agent_assure.runner.fixture_runner import write_runset
 from agent_assure.schema.campaign import CORE_MUTATION_CATALOG_ID
-from agent_assure.schema.common import GateState, ReasonCode
+from agent_assure.schema.common import (
+    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
+    GateState,
+    LegacyEmissionUnsupportedError,
+    ReasonCode,
+)
 from agent_assure.schema.evaluation import Finding
 from agent_assure.schema.mutation import (
     RFC8785_SAFE_INTEGER_MAX,
@@ -79,6 +85,11 @@ from agent_assure.schema.run import (
 )
 from agent_assure.schema.suite import CompiledSuite
 from agent_assure.schema.validation import validate_artifact
+from tests.historical_mutation_generation_support import (
+    load_historical_mutation_campaign,
+    load_historical_mutation_execution,
+    write_historical_mutation_generation,
+)
 
 _RUNNER = CliRunner()
 _OPERATOR = "drop-material-evidence-link"
@@ -419,20 +430,41 @@ def test_campaign_writer_rejects_guarded_out_of_range_operator_lookalike(
     validate_mutation_campaign_artifact_generation(out)
 
 
+def test_current_campaign_writer_rejects_guarded_out_of_range_operator_lookalike(
+    tmp_path: Path,
+) -> None:
+    files = _write_fixture_files(tmp_path)
+    suite = load_compiled_suite(files.compiled_suite)
+    execution = _campaign_execution(suite, _read_object(files.runset))
+    out = tmp_path / "campaign-out-of-range-name"
+    out.mkdir()
+    external_input = out / "operator-999-mutation-result.json"
+    external_input.write_bytes(b"not a campaign artifact")
+
+    with pytest.raises(ValueError, match="aliases a protected campaign output"):
+        ensure_inputs_do_not_alias_mutation_campaign_output((external_input,), out)
+    with pytest.raises(ValueError, match="aliases a protected campaign output"):
+        write_mutation_campaign_artifacts(
+            execution,
+            out,
+            source_inputs=(
+                files.compiled_suite,
+                files.runset,
+                external_input,
+            ),
+        )
+
+    assert external_input.read_bytes() == b"not a campaign artifact"
+    assert not (out / MUTATION_CAMPAIGN_GENERATION_MANIFEST_FILENAME).exists()
+
+
 def test_campaign_validator_rejects_out_of_range_operator_lookalike(
     tmp_path: Path,
 ) -> None:
     files = _write_fixture_files(tmp_path)
     suite = load_compiled_suite(files.compiled_suite)
-    execution = execute_mutation_campaign(
-        suite,
-        _read_object(files.runset),
-        seed=17,
-        generated_at="2026-07-20T00:00:00Z",
-        operator_ids=(_OPERATOR,),
-    )
     out = tmp_path / "campaign-lookalike-validation"
-    write_mutation_campaign_artifacts(execution, out)
+    _write_campaign_fixture(suite, _read_object(files.runset), out)
     lookalike = out / "operator-256-evidence-descriptor.json"
     lookalike.write_bytes(b"reserved campaign lookalike")
 
@@ -446,23 +478,11 @@ def test_single_and_campaign_writers_reject_mixed_namespaces_without_changes(
     files = _write_fixture_files(tmp_path)
     suite = load_compiled_suite(files.compiled_suite)
     source_payload = _read_object(files.runset)
-    single_execution = execute_mutation(
-        suite,
-        source_payload,
-        operator_id=_OPERATOR,
-        seed=17,
-        generated_at="2026-07-20T00:00:00Z",
-    )
-    campaign_execution = execute_mutation_campaign(
-        suite,
-        source_payload,
-        seed=17,
-        generated_at="2026-07-20T00:00:00Z",
-        operator_ids=(_OPERATOR,),
-    )
+    single_execution = _single_execution(suite, source_payload)
+    campaign_execution = _campaign_execution(suite, source_payload)
 
     single_out = tmp_path / "single-namespace"
-    write_mutation_artifacts(single_execution, single_out)
+    _write_single_fixture(suite, source_payload, single_out)
     single_before = _fixed_output_bytes(single_out)
 
     with pytest.raises(ValueError, match="mixes single and campaign"):
@@ -473,7 +493,7 @@ def test_single_and_campaign_writers_reject_mixed_namespaces_without_changes(
     assert not tuple(single_out.glob(".agent-assure-mutation-campaign-txn-*"))
 
     campaign_out = tmp_path / "campaign-namespace"
-    write_mutation_campaign_artifacts(campaign_execution, campaign_out)
+    _write_campaign_fixture(suite, source_payload, campaign_out)
     campaign_before = {
         child.name: child.read_bytes()
         for child in campaign_out.iterdir()
@@ -498,29 +518,15 @@ def test_single_and_campaign_validators_reject_mixed_namespaces(
     files = _write_fixture_files(tmp_path)
     suite = load_compiled_suite(files.compiled_suite)
     source_payload = _read_object(files.runset)
-    single_execution = execute_mutation(
-        suite,
-        source_payload,
-        operator_id=_OPERATOR,
-        seed=17,
-        generated_at="2026-07-20T00:00:00Z",
-    )
-    campaign_execution = execute_mutation_campaign(
-        suite,
-        source_payload,
-        seed=17,
-        generated_at="2026-07-20T00:00:00Z",
-        operator_ids=(_OPERATOR,),
-    )
 
     single_out = tmp_path / "mixed-single-validator"
-    write_mutation_artifacts(single_execution, single_out)
+    _write_single_fixture(suite, source_payload, single_out)
     (single_out / "operator-999-mutated-runset.json").write_bytes(b"foreign campaign lookalike")
     with pytest.raises(ValueError, match="mixes single and campaign"):
         validate_mutation_artifact_generation(single_out)
 
     campaign_out = tmp_path / "mixed-campaign-validator"
-    write_mutation_campaign_artifacts(campaign_execution, campaign_out)
+    _write_campaign_fixture(suite, source_payload, campaign_out)
     (campaign_out / MUTATION_RESULT_FILENAME).write_bytes(b"foreign single")
     with pytest.raises(ValueError, match="mixes single and campaign"):
         validate_mutation_campaign_artifact_generation(campaign_out)
@@ -532,23 +538,9 @@ def test_generation_validators_reject_symlinked_members(
     files = _write_fixture_files(tmp_path)
     suite = load_compiled_suite(files.compiled_suite)
     source_payload = _read_object(files.runset)
-    single_execution = execute_mutation(
-        suite,
-        source_payload,
-        operator_id=_OPERATOR,
-        seed=17,
-        generated_at="2026-07-20T00:00:00Z",
-    )
-    campaign_execution = execute_mutation_campaign(
-        suite,
-        source_payload,
-        seed=17,
-        generated_at="2026-07-20T00:00:00Z",
-        operator_ids=(_OPERATOR,),
-    )
 
     single_out = tmp_path / "single-symlink-member"
-    write_mutation_artifacts(single_execution, single_out)
+    _write_single_fixture(suite, source_payload, single_out)
     single_member = single_out / MUTATION_RESULT_FILENAME
     single_target = tmp_path / "single-result-target.json"
     os.replace(single_member, single_target)
@@ -562,7 +554,7 @@ def test_generation_validators_reject_symlinked_members(
     single_target_bytes = single_target.read_bytes()
 
     campaign_out = tmp_path / "campaign-symlink-member"
-    write_mutation_campaign_artifacts(campaign_execution, campaign_out)
+    _write_campaign_fixture(suite, source_payload, campaign_out)
     campaign_member = campaign_out / "operator-000-mutation-result.json"
     campaign_target = tmp_path / "campaign-result-target.json"
     os.replace(campaign_member, campaign_target)
@@ -580,15 +572,18 @@ def test_generation_validators_enforce_per_file_and_aggregate_bounds(
     files = _write_fixture_files(tmp_path)
     suite = load_compiled_suite(files.compiled_suite)
     source_payload = _read_object(files.runset)
-    execution = execute_mutation(
-        suite,
-        source_payload,
-        operator_id=_OPERATOR,
-        seed=17,
-        generated_at="2026-07-20T00:00:00Z",
-    )
     out = tmp_path / "bounded-single-generation"
-    write_mutation_artifacts(execution, out)
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        write_historical_mutation_generation("seed17", out, suite, source_payload)
+    else:
+        execution = execute_mutation(
+            suite,
+            source_payload,
+            operator_id=_OPERATOR,
+            seed=17,
+            generated_at="2026-07-20T00:00:00Z",
+        )
+        write_mutation_artifacts(execution, out)
 
     with monkeypatch.context() as bounded_file:
         bounded_file.setattr(mutation_reporting, "MAX_ARTIFACT_JSON_BYTES", 1)
@@ -605,15 +600,18 @@ def test_generation_validators_enforce_per_file_and_aggregate_bounds(
         with pytest.raises(ValueError, match="maximum aggregate size"):
             validate_mutation_artifact_generation(out)
 
-    campaign_execution = execute_mutation_campaign(
-        suite,
-        source_payload,
-        seed=17,
-        generated_at="2026-07-20T00:00:00Z",
-        operator_ids=(_OPERATOR,),
-    )
     campaign_out = tmp_path / "bounded-campaign-generation"
-    write_mutation_campaign_artifacts(campaign_execution, campaign_out)
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        write_historical_mutation_generation("campaign-seed17", campaign_out, suite, source_payload)
+    else:
+        campaign_execution = execute_mutation_campaign(
+            suite,
+            source_payload,
+            seed=17,
+            generated_at="2026-07-20T00:00:00Z",
+            operator_ids=(_OPERATOR,),
+        )
+        write_mutation_campaign_artifacts(campaign_execution, campaign_out)
     campaign_manifest_size = (
         (campaign_out / MUTATION_CAMPAIGN_GENERATION_MANIFEST_FILENAME).stat().st_size
     )
@@ -1153,6 +1151,7 @@ def test_controls_mutate_rejects_input_at_output_lock_path_without_touching_it(
 
 def test_controls_mutate_rejects_linked_output_directory(
     tmp_path: Path,
+    archived_cli_execution: None,
 ) -> None:
     files = _write_fixture_files(tmp_path)
     real_out = tmp_path / "real-output"
@@ -1173,6 +1172,7 @@ def test_controls_mutate_rejects_linked_output_directory(
 
 def test_controls_mutate_rejects_lock_symlink_without_modifying_target(
     tmp_path: Path,
+    archived_cli_execution: None,
 ) -> None:
     files = _write_fixture_files(tmp_path)
     out = tmp_path / "lock-symlink-output"
@@ -1209,6 +1209,7 @@ def test_safe_lock_open_normalizes_nofollow_symlink_rejection(
 
 def test_controls_mutate_rejects_lock_hardlink_without_modifying_peer(
     tmp_path: Path,
+    archived_cli_execution: None,
 ) -> None:
     files = _write_fixture_files(tmp_path)
     out = tmp_path / "lock-hardlink-output"
@@ -1391,8 +1392,13 @@ def test_generation_manifest_fails_closed_on_partial_or_crash_torn_output(
 ) -> None:
     files = _write_fixture_files(tmp_path)
     out = tmp_path / "torn-output"
-    result = _invoke_mutate(files.compiled_suite, files.runset, out)
-    assert result.exit_code == 0, result.output
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        write_historical_mutation_generation(
+            "seed17", out, load_compiled_suite(files.compiled_suite), _read_object(files.runset)
+        )
+    else:
+        result = _invoke_mutate(files.compiled_suite, files.runset, out)
+        assert result.exit_code == 0, result.output
     validate_mutation_artifact_generation(out)
 
     (out / MUTATION_RESULT_FILENAME).write_bytes(b"{}")
@@ -1440,20 +1446,24 @@ def test_writer_rejects_individually_valid_but_mismatched_result_descriptor_pair
     files = _write_fixture_files(tmp_path)
     suite = load_compiled_suite(files.compiled_suite)
     source_payload = _read_object(files.runset)
-    first = execute_mutation(
-        suite,
-        source_payload,
-        operator_id=_OPERATOR,
-        seed=1,
-        generated_at="2026-07-20T00:00:00Z",
-    )
-    second = execute_mutation(
-        suite,
-        source_payload,
-        operator_id=_OPERATOR,
-        seed=2,
-        generated_at="2026-07-20T00:00:00Z",
-    )
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        first = load_historical_mutation_execution("seed1", suite, source_payload)
+        second = load_historical_mutation_execution("seed17", suite, source_payload)
+    else:
+        first = execute_mutation(
+            suite,
+            source_payload,
+            operator_id=_OPERATOR,
+            seed=1,
+            generated_at="2026-07-20T00:00:00Z",
+        )
+        second = execute_mutation(
+            suite,
+            source_payload,
+            operator_id=_OPERATOR,
+            seed=2,
+            generated_at="2026-07-20T00:00:00Z",
+        )
     assert first.result.result_digest != second.result.result_digest
     mismatched = MutationExecution(
         result=first.result,
@@ -1475,13 +1485,7 @@ def test_writer_rejects_semantically_altered_but_self_valid_descriptor(
 ) -> None:
     files = _write_fixture_files(tmp_path)
     suite = load_compiled_suite(files.compiled_suite)
-    execution = execute_mutation(
-        suite,
-        _read_object(files.runset),
-        operator_id=_OPERATOR,
-        seed=17,
-        generated_at="2026-07-20T00:00:00Z",
-    )
+    execution = _single_execution(suite, _read_object(files.runset))
     descriptor_payload = execution.evidence_descriptor.model_dump(
         mode="json",
         exclude={"evidence_digest"},
@@ -1506,6 +1510,89 @@ def test_writer_rejects_semantically_altered_but_self_valid_descriptor(
         )
 
     assert not out.exists()
+
+
+def test_development_mutation_writers_cannot_publish_archived_executions(tmp_path: Path) -> None:
+    files = _write_fixture_files(tmp_path)
+    suite = load_compiled_suite(files.compiled_suite)
+    source_payload = _read_object(files.runset)
+    single = load_historical_mutation_execution("seed17", suite, source_payload)
+    campaign = load_historical_mutation_campaign(suite, source_payload)
+    single_out = tmp_path / "single"
+    campaign_out = tmp_path / "campaign"
+
+    with pytest.raises(LegacyEmissionUnsupportedError, match="write_mutation_artifacts"):
+        write_mutation_artifacts(single, single_out)
+    with pytest.raises(LegacyEmissionUnsupportedError, match="write_mutation_campaign_artifacts"):
+        write_mutation_campaign_artifacts(campaign, campaign_out)
+
+    assert not single_out.exists()
+    assert not campaign_out.exists()
+
+
+@pytest.fixture
+def archived_cli_execution(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Supply the producer result while running the CLI and real writer checks."""
+    if __version__ != LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        return
+
+    def archived_execution(
+        suite: CompiledSuite,
+        source_payload: dict[str, object],
+        *,
+        operator_id: str,
+        seed: int,
+        **_options: object,
+    ) -> MutationExecution:
+        assert operator_id == _OPERATOR
+        assert seed == 17
+        return load_historical_mutation_execution("seed17", suite, source_payload)
+
+    monkeypatch.setattr(controls_cmd, "execute_mutation", archived_execution)
+
+
+def _single_execution(suite: CompiledSuite, source_payload: dict[str, object]) -> MutationExecution:
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        return load_historical_mutation_execution("seed17", suite, source_payload)
+    return execute_mutation(
+        suite,
+        source_payload,
+        operator_id=_OPERATOR,
+        seed=17,
+        generated_at="2026-07-20T00:00:00Z",
+    )
+
+
+def _campaign_execution(
+    suite: CompiledSuite, source_payload: dict[str, object]
+) -> MutationCampaignExecution:
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        return load_historical_mutation_campaign(suite, source_payload)
+    return execute_mutation_campaign(
+        suite,
+        source_payload,
+        seed=17,
+        generated_at="2026-07-20T00:00:00Z",
+        operator_ids=(_OPERATOR,),
+    )
+
+
+def _write_single_fixture(
+    suite: CompiledSuite, source_payload: dict[str, object], out: Path
+) -> None:
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        write_historical_mutation_generation("seed17", out, suite, source_payload)
+    else:
+        write_mutation_artifacts(_single_execution(suite, source_payload), out)
+
+
+def _write_campaign_fixture(
+    suite: CompiledSuite, source_payload: dict[str, object], out: Path
+) -> None:
+    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+        write_historical_mutation_generation("campaign-seed17", out, suite, source_payload)
+    else:
+        write_mutation_campaign_artifacts(_campaign_execution(suite, source_payload), out)
 
 
 def _invoke_mutate(

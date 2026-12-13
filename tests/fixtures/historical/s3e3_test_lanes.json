@@ -1,0 +1,1677 @@
+{
+  "development_package": "1.0.0a3.dev0",
+  "format": "agent-assure-s3e3-test-lanes/1",
+  "functions": [
+    {
+      "current_file_sha256": "aee841596ce0257ef5322c94957841ebed543dbae158eefad217dc40ef4b9fa4",
+      "function_sha256": "01476c959f03feaefc142afe9c79173e000fda759af82f4595d4d38be0210ad1",
+      "historical_file_sha256": "be8847d4aabd15af3e3522a0f794641c8cf9e6471d5e6d9b79da3dfc098de7ed",
+      "nodeids": [
+        "tests/integration/test_control_efficacy_cli.py::test_controls_efficacy_accepts_safe_lexical_dotdot_config_spelling"
+      ],
+      "rationale": "Exact original positive legacy scaffold, mutation, and efficacy workflow with ordinary equivalent local configuration spelling passed under pinned v0.7.0. Current applicable parsed configuration snapshot and canonical suite/RunSet input-binding equivalence independently passed with genuine retained scaffold bytes; producer and report publication remain historical-only.",
+      "selector": "tests/integration/test_control_efficacy_cli.py::test_controls_efficacy_accepts_safe_lexical_dotdot_config_spelling"
+    },
+    {
+      "current_file_sha256": "aee841596ce0257ef5322c94957841ebed543dbae158eefad217dc40ef4b9fa4",
+      "function_sha256": "d39c31375fd13e13eaebdf91db70a8e7c9e203636771c00c52c9bd05a5669620",
+      "historical_file_sha256": "be8847d4aabd15af3e3522a0f794641c8cf9e6471d5e6d9b79da3dfc098de7ed",
+      "nodeids": [
+        "tests/integration/test_control_efficacy_cli.py::test_controls_efficacy_public_cli_passes_and_reviews_unknown_scope"
+      ],
+      "rationale": "Complete successful legacy scaffold/mutation/efficacy CLI workflow with release-bound report paths and policy configuration. Unavailable in the adopted development identity; applicable historical-root typed metric, unknown-applicability, gate/review and consumer checks independently executed on dev.",
+      "selector": "tests/integration/test_control_efficacy_cli.py::test_controls_efficacy_public_cli_passes_and_reviews_unknown_scope"
+    },
+    {
+      "current_file_sha256": "aee841596ce0257ef5322c94957841ebed543dbae158eefad217dc40ef4b9fa4",
+      "function_sha256": "059ac2eca45462f54810aec68070571d4934d1591b1d2993cdf0a74db4e3639c",
+      "historical_file_sha256": "be8847d4aabd15af3e3522a0f794641c8cf9e6471d5e6d9b79da3dfc098de7ed",
+      "nodeids": [
+        "tests/integration/test_control_efficacy_cli.py::test_unsorted_multi_operator_config_runs_mutation_efficacy_and_packet"
+      ],
+      "rationale": "Complete successful legacy scaffold/doctor/mutation/efficacy and version-bound configured packet CLI flow. The current CLI requires exact installed config package version; the adopted dev identity cannot produce the historical configuration/generation. Applicable canonical ordering and typed custom-profile/report/packet obligations separately exercised on dev.",
+      "selector": "tests/integration/test_control_efficacy_cli.py::test_unsorted_multi_operator_config_runs_mutation_efficacy_and_packet"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "1cc62852edf819331a1eecc78a33c70484193ac9e553bb756433c4c45cb2404d",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_atomic_replace_failure_rolls_back_prior_complete_generation"
+      ],
+      "rationale": "Requires the actual legacy CLI producer's generation/publication transaction and exact replacement/rollback behavior, rather than just reading a previously created artifact.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_atomic_replace_failure_rolls_back_prior_complete_generation"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "aa303c411473762ced6ff2c5b4718c446fe072fbe90046f43513944cbcb656ea",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_campaign_writer_cleans_stale_case_variant_artifact"
+      ],
+      "rationale": "The exact Windows release producer test verifies case-insensitive replacement and stale artifact cleanup on successful publication. Development readers do not produce a replacement legacy generation.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_campaign_writer_cleans_stale_case_variant_artifact"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "42361e0ec8113113c007b4b3ccb64f1fe84d8ef30571c50cc88d0fc150b57568",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_campaign_writer_rejects_guarded_out_of_range_operator_lookalike"
+      ],
+      "rationale": "The exact release writer test verifies both refusal and publication after the invalid alias is removed. A current writer regression verifies refusal and the unchanged development emission boundary.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_campaign_writer_rejects_guarded_out_of_range_operator_lookalike"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "c9223b7d7600229fb5f3534ee4c7347422f5358cc53df2214c264c4b3dd3efbf",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_concurrent_writers_publish_only_complete_serialized_generations"
+      ],
+      "rationale": "Original successful complete legacy writer transaction with two ordinary valid concurrent producers and full persisted generation readback. Dev legacy generation emission and descriptor readback are intentionally unavailable; applicable normal current lock serialization, typed descriptor and fail-closed producer/readback guard obligations independently passed on dev.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_concurrent_writers_publish_only_complete_serialized_generations"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "ef34e7c04e9444e1387348e710ac146e3233e06969ace7f351d3cc7886cbc949",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_accepts_yaml_and_persists_canonical_reproducible_artifacts"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_accepts_yaml_and_persists_canonical_reproducible_artifacts"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "71430eb9eef5426cd48f48e1b1b7107808e9ce083f93674efb7cbbd88faf80f4",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_campaign_accepts_repeatable_operator_filters"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_campaign_accepts_repeatable_operator_filters"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "334bada617a8b75ad77ad1dc5948e7a733673c01f28f0b737b916078a2f73e06",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_campaign_persists_a_valid_digest_bound_generation"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_campaign_persists_a_valid_digest_bound_generation"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "c890661ba39bcb435ae5836fac66033a2974b5f7ea30abffe5099edbfe2a2897",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_campaign_rejects_noncanonical_source_without_artifacts"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_campaign_rejects_noncanonical_source_without_artifacts"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "d324164284a5199fc1391c2d29226122c8d7a321657a0927bf7ab901a190890b",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_campaign_rejects_schema_invalid_source_without_artifacts"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_campaign_rejects_schema_invalid_source_without_artifacts"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "a7e327b8d042534e9648a19f686c356fe51cadfbe7fbda30e8221229b0f13b4a",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_campaign_rejects_sensitive_source_without_artifacts"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_campaign_rejects_sensitive_source_without_artifacts"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "5d9a5da22288f066e072c2350f2f9846ed45825dd42fd417261442982b84b577",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_campaign_reports_mixed_states_and_exact_scope"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_campaign_reports_mixed_states_and_exact_scope"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "ba93a6684c545facae3191e393938d07f329d5aaf7e2e76703ae43d2e2728f30",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_campaign_routes_family_threat_and_fail_fast_filters"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_campaign_routes_family_threat_and_fail_fast_filters"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "61ca40ab63bce4de75d9bdfef5962c29c2871fb6fb849b93a07c3a3016d56496",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_cli_applies_and_binds_waiver_gate_configuration"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_cli_applies_and_binds_waiver_gate_configuration"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "3dda83e29c593842917e343a61374dc88c14c1b4fef58c435ff9ee7db86da1c8",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_maps_both_invalid_states_to_exit_two"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_maps_both_invalid_states_to_exit_two"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "860e33a4f620a85060acb42a9c2ca36bf86abbf61ef4b7f69a2b3e8ed8e0ce31",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_maps_execution_error_to_exit_four_without_leaking_error"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_maps_execution_error_to_exit_four_without_leaking_error"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "e5acaae09225bc6e48df63c05b07e4b54efd9a4666ab345c4b47b9dff39b1a3c",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_maps_inapplicable_to_exit_three"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_maps_inapplicable_to_exit_three"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "eb7e5e0f291bf310a54ed90896188e27050f239e19baef7fd0fe096aa642e800",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_maps_survived_to_exit_one"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_maps_survived_to_exit_one"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "8f334829753a7d2634020661b9f3989b004204e844b92848f3890ecf2c3c6dce",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_persists_structured_catalog_bootstrap_failure"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_persists_structured_catalog_bootstrap_failure"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "7981d66b7067a6e6df726373f466916d02091e46f6b476774872a13b9f7aaedf",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_rejects_sensitive_summary_without_rewriting_source"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_rejects_sensitive_summary_without_rewriting_source"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "a862d70bce9704de6cb4eecb7e405ba7565c21078d615987a3000810a67dd893",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_removes_stale_mutated_runset_on_reused_output_dir"
+      ],
+      "rationale": "Requires the actual legacy CLI producer's generation/publication transaction and exact replacement/rollback behavior, rather than just reading a previously created artifact.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_removes_stale_mutated_runset_on_reused_output_dir"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "2a15ecb1333bdd25789ca6289a4bde924fdcb2ad843ed0d922cae1a1bf38d0c9",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_replaces_unrelated_output_hard_link_without_modifying_peer"
+      ],
+      "rationale": "Requires the actual legacy CLI producer's generation/publication transaction and exact replacement/rollback behavior, rather than just reading a previously created artifact.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_replaces_unrelated_output_hard_link_without_modifying_peer"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "db4267214a694cc1bc7b35b4bb2f0350559f55314e0034eb955983deaa1a7c6c",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_replaces_unrelated_output_symlink_without_following_target"
+      ],
+      "rationale": "Requires the actual legacy CLI producer's generation/publication transaction and exact replacement/rollback behavior, rather than just reading a previously created artifact.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_replaces_unrelated_output_symlink_without_following_target"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "e7b8b96c96fff300b418c4773919f95672058ad738bb5b407b9d26dc1405958e",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_sanitizes_sensitive_unknown_operator_identity"
+      ],
+      "rationale": "Requires actual historical CLI producer invocation with exact selected campaign/output semantics, typed state/result publication or exact historical producer diagnostic mapping; cannot substitute a validator-only input.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_controls_mutate_sanitizes_sensitive_unknown_operator_identity"
+    },
+    {
+      "current_file_sha256": "685a05a35a8bcf4acf7db44a223707d5c983449e4d4de72805ae72f247899d8e",
+      "function_sha256": "10406eb5899bb84aa96bfd9ce073acb43256ff7ff14c45941a43f2fea463e1b1",
+      "historical_file_sha256": "0039b5b614467e1dd8076dc39d11295e4e9cf8deeeaa08d9f09677ccbf3a25ae",
+      "nodeids": [
+        "tests/integration/test_controls_mutate_cli.py::test_staging_write_failure_preserves_prior_complete_generation"
+      ],
+      "rationale": "Requires the actual legacy CLI producer's generation/publication transaction and exact replacement/rollback behavior, rather than just reading a previously created artifact.",
+      "selector": "tests/integration/test_controls_mutate_cli.py::test_staging_write_failure_preserves_prior_complete_generation"
+    },
+    {
+      "current_file_sha256": "698fe3857449a33096b9179d0588bc57e3c70a83be8de4dd16cd1150ad033bcc",
+      "function_sha256": "0a7cea1a2e9ab231f953088c281e2e50e99d7b63f2d7415b952d8005b339de1c",
+      "historical_file_sha256": "698fe3857449a33096b9179d0588bc57e3c70a83be8de4dd16cd1150ad033bcc",
+      "nodeids": [
+        "tests/integration/test_controls_mutation_onboarding_cli.py::test_generated_assets_run_as_an_offline_core_catalog_mutation"
+      ],
+      "rationale": "actual generated scaffold, mutation campaign, and efficacy workflow; requires supported historical producer",
+      "selector": "tests/integration/test_controls_mutation_onboarding_cli.py::test_generated_assets_run_as_an_offline_core_catalog_mutation"
+    },
+    {
+      "current_file_sha256": "29009ebaa446c223bb49ffa0da258d3fe3ab5847c22459c563771e5300978ee7",
+      "function_sha256": "dc52f4c314bfbf94b3fbaf63f881d67cfa82ac6e76407338e6d4df4ea42c4ebf",
+      "historical_file_sha256": "b12961fc83680c4628cf9fcfc2b229b012c020ca0a18ff0233fff8ba89b8fc56",
+      "nodeids": [
+        "tests/integration/test_demo_assure_the_assurance.py::test_assure_demo_blocks_parent_network_and_invalidates_stale_success"
+      ],
+      "rationale": "The exact release demo combines the original offline parent boundary with a full successful legacy producer run and stale success invalidation. The current pre-emission boundary is verified independently.",
+      "selector": "tests/integration/test_demo_assure_the_assurance.py::test_assure_demo_blocks_parent_network_and_invalidates_stale_success"
+    },
+    {
+      "current_file_sha256": "29009ebaa446c223bb49ffa0da258d3fe3ab5847c22459c563771e5300978ee7",
+      "function_sha256": "312d6897207be8976a668e25a64d257cd28b6dfb06e6fc28c21ef2b319736cc9",
+      "historical_file_sha256": "b12961fc83680c4628cf9fcfc2b229b012c020ca0a18ff0233fff8ba89b8fc56",
+      "nodeids": [
+        "tests/integration/test_demo_assure_the_assurance.py::test_assure_the_assurance_demo_is_offline_portable_and_rejects_substitution"
+      ],
+      "rationale": "The exact portable demonstration builds legacy release-versioned evidence and verifies the original substitution and portability assertions on v0.7.0.",
+      "selector": "tests/integration/test_demo_assure_the_assurance.py::test_assure_the_assurance_demo_is_offline_portable_and_rejects_substitution"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "5f13c0565ee4c032988209cea295cdc1adc99db6b1bf5eba2a90ba80a733f532",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_bundle_publisher_refuses_format_obfuscated_pii_in_corpus_content"
+      ],
+      "rationale": "Requires exact legacy experiment producer input-admission/privacy diagnostic and no-publication behavior; these checks occur downstream of the intentionally unsupported development emitter entrypoint, not a current reader/transport oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_bundle_publisher_refuses_format_obfuscated_pii_in_corpus_content"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "2eb829171ebf4278e6ece2e900420b7d9f78c000ffed1b16731d6ad3b60859f2",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_bundle_publisher_refuses_sensitive_typed_path_with_escaped_manifest"
+      ],
+      "rationale": "Requires exact legacy experiment producer input-admission/privacy diagnostic and no-publication behavior; these checks occur downstream of the intentionally unsupported development emitter entrypoint, not a current reader/transport oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_bundle_publisher_refuses_sensitive_typed_path_with_escaped_manifest"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "8b5ebe91bed320e614db080d3891ab6be8597cbbd414c14c4c6a3dd85d96bac3",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_bundle_publisher_refuses_unicode_escaped_pii_in_corpus_content"
+      ],
+      "rationale": "Requires exact legacy experiment producer input-admission/privacy diagnostic and no-publication behavior; these checks occur downstream of the intentionally unsupported development emitter entrypoint, not a current reader/transport oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_bundle_publisher_refuses_unicode_escaped_pii_in_corpus_content"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "202854719dbc8f1e791d75a9e27948c9b2fe6dbcf1ef3c178cca44644ca946e3",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_corpus_resource_limits_fail_before_artifact_publication[MAX_SENSITIVITY_CORPUS_BYTES-1]",
+        "tests/integration/test_evidence_sensitivity_cli.py::test_corpus_resource_limits_fail_before_artifact_publication[MAX_SENSITIVITY_CORPUS_DIRECTORIES-0]",
+        "tests/integration/test_evidence_sensitivity_cli.py::test_corpus_resource_limits_fail_before_artifact_publication[MAX_SENSITIVITY_CORPUS_INVENTORY_ENTRIES-1]"
+      ],
+      "rationale": "Requires exact legacy experiment producer input-admission/privacy diagnostic and no-publication behavior; these checks occur downstream of the intentionally unsupported development emitter entrypoint, not a current reader/transport oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_corpus_resource_limits_fail_before_artifact_publication"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "4eafdde1a6d9a789fa500c664ba0becae12fa023f712f42020f7bfcbbde63bb0",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_custom_sensitivity_inputs_require_an_exact_input_attestation"
+      ],
+      "rationale": "Requires exact legacy experiment producer input-admission/privacy diagnostic and no-publication behavior; these checks occur downstream of the intentionally unsupported development emitter entrypoint, not a current reader/transport oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_custom_sensitivity_inputs_require_an_exact_input_attestation"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "426462b301717ccb43ca9c3ea73f53ae09fdf85a77ffe28b0b5d85638d414c30",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_declared_256_document_corpora_publish_and_packet_embed"
+      ],
+      "rationale": "Requires real legacy sensitivity experiment/demo producer execution and actual arm/state/rendering/publication behavior (including exact historical re-execution or idempotence); archived reports alone cannot satisfy the original producer oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_declared_256_document_corpora_publish_and_packet_embed"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "d07510201dc6119d91c1ccab502d1a068bd8d99ee248db973eb5ad5eeab32bf3",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_digest_mismatch_is_rejected_before_artifact_publication"
+      ],
+      "rationale": "Requires exact legacy experiment producer input-admission/privacy diagnostic and no-publication behavior; these checks occur downstream of the intentionally unsupported development emitter entrypoint, not a current reader/transport oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_digest_mismatch_is_rejected_before_artifact_publication"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "08d2a30e2560ecdbb892280a2a7a3d33d004ff63a5e8635e139878e9134a8f89",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_each_arm_recompiles_suite_and_reloads_bound_fixtures"
+      ],
+      "rationale": "Requires real legacy sensitivity experiment/demo producer execution and actual arm/state/rendering/publication behavior (including exact historical re-execution or idempotence); archived reports alone cannot satisfy the original producer oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_each_arm_recompiles_suite_and_reloads_bound_fixtures"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "35dfb3ee64b58be581c265ca6a7ab0c4b9de8963e65c58de2f1bc56a4db684a8",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_evidence_inertial_subject_blocks_while_citations_and_evaluations_pass"
+      ],
+      "rationale": "Requires real legacy sensitivity experiment/demo producer execution and actual arm/state/rendering/publication behavior (including exact historical re-execution or idempotence); archived reports alone cannot satisfy the original producer oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_evidence_inertial_subject_blocks_while_citations_and_evaluations_pass"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "934e456605fc4998c97920848189c57ba037e405ed9c9963a902ad33435b4c4e",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_evidence_reversed_subject_blocks_on_wrong_decision_flip"
+      ],
+      "rationale": "Requires real legacy sensitivity experiment/demo producer execution and actual arm/state/rendering/publication behavior (including exact historical re-execution or idempotence); archived reports alone cannot satisfy the original producer oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_evidence_reversed_subject_blocks_on_wrong_decision_flip"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "f1d24809cc9c5f33c1d6c7aa0fac695f26bee8590d03d2c2152673fb3e868220",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_exact_sensitivity_generation_can_be_republished_idempotently"
+      ],
+      "rationale": "Requires real legacy sensitivity experiment/demo producer execution and actual arm/state/rendering/publication behavior (including exact historical re-execution or idempotence); archived reports alone cannot satisfy the original producer oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_exact_sensitivity_generation_can_be_republished_idempotently"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "9200f3c8ccb70a4d06fabf8ab89e740a6ecff9d4168705484bf49073995df4c1",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_invalid_authority_contract_is_rejected_before_publication"
+      ],
+      "rationale": "Requires exact legacy experiment producer input-admission/privacy diagnostic and no-publication behavior; these checks occur downstream of the intentionally unsupported development emitter entrypoint, not a current reader/transport oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_invalid_authority_contract_is_rejected_before_publication"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "2a77636e853bc94cfdb6304460b34e707c40111cbfd1ebe8508f6f24a710c982",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_missing_evidence_prerequisites_are_non_verdict_bearing[missing-link-EVIDENCE_LINK_NOT_PRESENT_IN_BOTH_ARMS]",
+        "tests/integration/test_evidence_sensitivity_cli.py::test_missing_evidence_prerequisites_are_non_verdict_bearing[missing-retrieval-EVIDENCE_NOT_RETRIEVED_IN_BOTH_ARMS]"
+      ],
+      "rationale": "Requires real legacy sensitivity experiment/demo producer execution and actual arm/state/rendering/publication behavior (including exact historical re-execution or idempotence); archived reports alone cannot satisfy the original producer oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_missing_evidence_prerequisites_are_non_verdict_bearing"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "fd18f93b9346968a44429627196a88c643c67dc39e30b089f3537b2205a6fb90",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_non_governing_corpus_drift_is_confounded_and_non_verdict_bearing"
+      ],
+      "rationale": "Requires real legacy sensitivity experiment/demo producer execution and actual arm/state/rendering/publication behavior (including exact historical re-execution or idempotence); archived reports alone cannot satisfy the original producer oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_non_governing_corpus_drift_is_confounded_and_non_verdict_bearing"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "df81018b8862cedddfbd730170c0129e0f2179e2812377dd29f829c76c863946",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_offline_demo_succeeds_by_default_and_strict_mode_returns_block"
+      ],
+      "rationale": "Requires real legacy sensitivity experiment/demo producer execution and actual arm/state/rendering/publication behavior (including exact historical re-execution or idempotence); archived reports alone cannot satisfy the original producer oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_offline_demo_succeeds_by_default_and_strict_mode_returns_block"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "331e3f76d789dbfc2962930bfc96419a97546796666686b5c72ac6bcb22c81a2",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_recorded_walkthrough_console_facts_match_actual_demo_summary"
+      ],
+      "rationale": "Requires real legacy sensitivity experiment/demo producer execution and actual arm/state/rendering/publication behavior (including exact historical re-execution or idempotence); archived reports alone cannot satisfy the original producer oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_recorded_walkthrough_console_facts_match_actual_demo_summary"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "35693be1ffc78d9b09cd87927f63d831458911910e9e01373572514e3c8e348c",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_responsive_subject_emits_a_verdict_bearing_pass_and_renderings"
+      ],
+      "rationale": "Requires real legacy sensitivity experiment/demo producer execution and actual arm/state/rendering/publication behavior (including exact historical re-execution or idempotence); archived reports alone cannot satisfy the original producer oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_responsive_subject_emits_a_verdict_bearing_pass_and_renderings"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "533e92887774aa30566694fe16f7e70f4ecc5495f9c6eaff4d712f6ab3c5a8cc",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_synthetic_data_attestation_must_bind_current_inputs"
+      ],
+      "rationale": "Requires exact legacy experiment producer input-admission/privacy diagnostic and no-publication behavior; these checks occur downstream of the intentionally unsupported development emitter entrypoint, not a current reader/transport oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_synthetic_data_attestation_must_bind_current_inputs"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "e2c7698fe568c5843550dffb38b605261b24ef8226ea6608e199b2eafdbc3901",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_tampered_synthetic_data_attestation_is_rejected"
+      ],
+      "rationale": "Requires exact legacy experiment producer input-admission/privacy diagnostic and no-publication behavior; these checks occur downstream of the intentionally unsupported development emitter entrypoint, not a current reader/transport oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_tampered_synthetic_data_attestation_is_rejected"
+    },
+    {
+      "current_file_sha256": "db85720ede31df383d5c704a5b969d4d29c6028a4d3784735bb4548d8340e84f",
+      "function_sha256": "c607d54af8b2a67adea52ef79e04a8f103aba3d1c3e69b4db87e2797dd373dd6",
+      "historical_file_sha256": "2d3a63dc9b1b68fb976077f80a7560a89ef1c5b11b251c28baec8445a98c3647",
+      "nodeids": [
+        "tests/integration/test_evidence_sensitivity_cli.py::test_undeclared_retrieval_difference_is_confounded_and_non_verdict_bearing"
+      ],
+      "rationale": "Requires real legacy sensitivity experiment/demo producer execution and actual arm/state/rendering/publication behavior (including exact historical re-execution or idempotence); archived reports alone cannot satisfy the original producer oracle.",
+      "selector": "tests/integration/test_evidence_sensitivity_cli.py::test_undeclared_retrieval_difference_is_confounded_and_non_verdict_bearing"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "7bc07f9337aca3b1bb1fa47bbc73ef92786d6aeade57dd931d22e0f844c7a548",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_applied_remediation_refinalizes_without_mutating_the_planned_candidate"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_applied_remediation_refinalizes_without_mutating_the_planned_candidate"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "3a489f111b9032e5eb4010b8e3351c0e0635fd1b4b20ba0e1c3ffcb7e638fc8d",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_applied_remediation_requires_complete_non_self_referential_bindings[None-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff-full lowercase Git commit]",
+        "tests/integration/test_external_pilot_kit.py::test_applied_remediation_requires_complete_non_self_referential_bindings[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff-postdate the tested source]",
+        "tests/integration/test_external_pilot_kit.py::test_applied_remediation_requires_complete_non_self_referential_bindings[bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-None-prior planned candidate digest]"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_applied_remediation_requires_complete_non_self_referential_bindings"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "bead005e0579d13670ba2dd852ec0e43a0bacb5edca41f22d2e8792c5f29d755",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_built_wheel_retains_bounded_structural_scan_headroom"
+      ],
+      "rationale": "Measures the unchanged historical external-pilot eligible wheel's actual structural scan plus required per-member headroom. The local development wheel is not a legacy pilot-eligible producer; no scan bound changes or pass inference.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_built_wheel_retains_bounded_structural_scan_headroom"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "4d96a4984c6d8829e437462605c02b5cd0bcc5289169a1fbc4ed75b90cb93bb5",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_capture_fails_closed_without_temporary_storage_consent"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_capture_fails_closed_without_temporary_storage_consent"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "f95bbcb4f8179ad2daa839075b0196787fece181a7ae2e3d05a7d233f0505ccf",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_capture_rejects_a_privacy_invalid_wheel_before_creating_a_handoff"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_capture_rejects_a_privacy_invalid_wheel_before_creating_a_handoff"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "7a41c25402e9dae5e9ee0d29ba99b8328004ee4edff076d6398918bdbd62ac62",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_capture_rejects_a_pseudonym_equal_to_a_known_ci_identifier[1001]",
+        "tests/integration/test_external_pilot_kit.py::test_capture_rejects_a_pseudonym_equal_to_a_known_ci_identifier[2002]",
+        "tests/integration/test_external_pilot_kit.py::test_capture_rejects_a_pseudonym_equal_to_a_known_ci_identifier[3003]",
+        "tests/integration/test_external_pilot_kit.py::test_capture_rejects_a_pseudonym_equal_to_a_known_ci_identifier[EXTERNAL-PILOT-OWNER]",
+        "tests/integration/test_external_pilot_kit.py::test_capture_rejects_a_pseudonym_equal_to_a_known_ci_identifier[external-pilot-owner/agent-assure]",
+        "tests/integration/test_external_pilot_kit.py::test_capture_rejects_a_pseudonym_equal_to_a_known_ci_identifier[external-pilot-user]"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_capture_rejects_a_pseudonym_equal_to_a_known_ci_identifier"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "49f90f310c6ed6c733ea1b638019dbb3ddb445e93c3352f8920998b8f4781d1e",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_capture_rejects_a_rerun_triggered_by_a_different_actor"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_capture_rejects_a_rerun_triggered_by_a_different_actor"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "14df6d9b789cd874f846ed0fc0bc620bfb481a69942633701ba954cea5c515b5",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_capture_rejects_a_valid_wheel_that_does_not_contain_the_running_code"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_capture_rejects_a_valid_wheel_that_does_not_contain_the_running_code"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "06db735901a0fce6d87c378d5a7d8dc8d6f8ee947e8ce331af2b0ad749572233",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_capture_rejects_an_invalid_participant_pseudonym_early[]",
+        "tests/integration/test_external_pilot_kit.py::test_capture_rejects_an_invalid_participant_pseudonym_early[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+        "tests/integration/test_external_pilot_kit.py::test_capture_rejects_an_invalid_participant_pseudonym_early[participant with spaces]",
+        "tests/integration/test_external_pilot_kit.py::test_capture_rejects_an_invalid_participant_pseudonym_early[replace-participant-pseudonym]"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_capture_rejects_an_invalid_participant_pseudonym_early"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "12949ad419b195830b0284031277fa004ad9083da69b05de84bd6c9023ff5c8f",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_capture_requires_a_bounded_participant_authored_rationale[   ]",
+        "tests/integration/test_external_pilot_kit.py::test_capture_requires_a_bounded_participant_authored_rationale[replace-with-a-short-benign-participant-rationale]",
+        "tests/integration/test_external_pilot_kit.py::test_capture_requires_a_bounded_participant_authored_rationale[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_capture_requires_a_bounded_participant_authored_rationale"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "b73e614244ce015d6577ca8401a6d61b4044385fd1d6603cf954ba8c7efc8e5b",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_capture_requires_a_current_bounded_waiver_expiry"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_capture_requires_a_current_bounded_waiver_expiry"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "77a27dd8296c4f03b3e5f9ffc549667e9d2780d6a61257beb2e7d174ca877fa5",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_capture_requires_distinct_negative_control_reviewer_label"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_capture_requires_distinct_negative_control_reviewer_label"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "31a4ecd18e87a583de4dac25c7893536bc349cd6862e8da3cc43724d48e16604",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_failed_attempt_requires_observed_friction_and_records_planned_follow_up"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_failed_attempt_requires_observed_friction_and_records_planned_follow_up"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "337a80b616c2c0c815498f416c73c55a0db403a5f3b92b5f2f209abee46f0566",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_finalization_binds_the_captured_wheel_to_the_trusted_runtime"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_finalization_binds_the_captured_wheel_to_the_trusted_runtime"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "b0d32ead330819c9d598e22d93c669b5d90ef60adf3a0a9ce35e64cec287403d",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_finalization_fails_closed_without_consent_or_the_same_actor"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_finalization_fails_closed_without_consent_or_the_same_actor"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "2b93fc65ac445bac1d3e7ca0bd0dad3f911e151cf58a637f3d102b33aca3c4f4",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_late_derived_platform_privacy_failure_leaves_no_capture_target"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_late_derived_platform_privacy_failure_leaves_no_capture_target"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "b9e50ca627773946a8fa84d7b5a0276c4ec4b7bdc94ee612add13a4b474a4314",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_late_participant_privacy_failure_leaves_no_capture_target"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_late_participant_privacy_failure_leaves_no_capture_target"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "a040cb3d663f995f30cbf6d3fe269937e60c4ba05cb1486b640431a02ccf7406",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_opaque_binding_generation_exhaustion_precedes_capture_filesystem_side_effects"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_opaque_binding_generation_exhaustion_precedes_capture_filesystem_side_effects"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "0b9e14953f8715e89d84760f86e733a94e7fa512b89229b65774da668219d58e",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_private_capture_accepts_canonical_git_revisions_with_card_like_run"
+      ],
+      "rationale": "Requires the successful legacy release producer or committed historical producer bytes before evaluating the original contract; developer producer deliberately unavailable.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_private_capture_accepts_canonical_git_revisions_with_card_like_run"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "0d6bb6916cb37ad6056b245e47c889c8cbd1dd0fa64a61b86f4e7edb9608a72c",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_private_capture_accepts_exact_typed_ci_digest_with_card_like_run"
+      ],
+      "rationale": "Requires the successful legacy release producer or committed historical producer bytes before evaluating the original contract; developer producer deliberately unavailable.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_private_capture_accepts_exact_typed_ci_digest_with_card_like_run"
+    },
+    {
+      "current_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "function_sha256": "19ced1c8873b9b33056189aac78ec766204ff6bd4b00aa13e9f4da26ba638f0a",
+      "historical_file_sha256": "bc04e4d367660bfc65aa448f197b183c9d393e73f7e190900f27fefb84d108e0",
+      "nodeids": [
+        "tests/integration/test_external_pilot_kit.py::test_two_stage_kit_builds_a_mechanically_verified_completed_candidate"
+      ],
+      "rationale": "Requires actual historical synthetic capture/finalization and original historical producer result, consent/remediation/identity or no-publication diagnostic checks. No read-only model-validation tests or real external pilot authority included.",
+      "selector": "tests/integration/test_external_pilot_kit.py::test_two_stage_kit_builds_a_mechanically_verified_completed_candidate"
+    },
+    {
+      "current_file_sha256": "a81682f90507f83fb50d95172b9dd7a14271d812dbc298902ad2e2822cc0fb29",
+      "function_sha256": "766bb4dade4c60b2199dd8fd8b286c865be2a86f926ae0591eeb4767b48591d3",
+      "historical_file_sha256": "a81682f90507f83fb50d95172b9dd7a14271d812dbc298902ad2e2822cc0fb29",
+      "nodeids": [
+        "tests/integration/test_mutation_campaign_goldens.py::test_real_baseline_core_campaign_matches_golden[prior_auth_synthetic_baseline]",
+        "tests/integration/test_mutation_campaign_goldens.py::test_real_baseline_core_campaign_matches_golden[streaming_process_regression_baseline]"
+      ],
+      "rationale": "actual historical campaign production against both committed deterministic oracle summaries",
+      "selector": "tests/integration/test_mutation_campaign_goldens.py::test_real_baseline_core_campaign_matches_golden"
+    },
+    {
+      "current_file_sha256": "42e13a5ba9719787403b90a790665e1f65c167707eb57d053534aec2e9735c2c",
+      "function_sha256": "da5660b5df2f27c7de6fa166b597ba4dbe083b3884b5d9b1670f4f7a83898b7a",
+      "historical_file_sha256": "42e13a5ba9719787403b90a790665e1f65c167707eb57d053534aec2e9735c2c",
+      "nodeids": [
+        "tests/unit/docs/test_evidence_carrying_releases.py::test_caught_descriptor_example_tracks_the_producer_shape"
+      ],
+      "rationale": "actual descriptor emission from historical producer and documented release shape",
+      "selector": "tests/unit/docs/test_evidence_carrying_releases.py::test_caught_descriptor_example_tracks_the_producer_shape"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "e52e2361312e791bb0d75105f1a30231c150012eace12474cace14d4febbf598",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_all_inapplicable_campaign_has_distinct_exit_state"
+      ],
+      "rationale": "Requires actual legacy campaign producer execution and emitted typed states/bindings/determinism or actual producer resource/workflow behavior, not just consuming a retained campaign.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_all_inapplicable_campaign_has_distinct_exit_state"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "fb180fc274a2bd9d8d888d396f822f86871d05c195c6f4d7e629b87d7257deee",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_campaign_detects_mutation_of_its_isolated_source_copy[canonical-change]",
+        "tests/unit/mutation/test_campaign.py::test_campaign_detects_mutation_of_its_isolated_source_copy[noncanonical-change]",
+        "tests/unit/mutation/test_campaign.py::test_campaign_detects_mutation_of_its_isolated_source_copy[projection-equivalent-change]"
+      ],
+      "rationale": "Requires actual legacy campaign producer execution and emitted typed states/bindings/determinism or actual producer resource/workflow behavior, not just consuming a retained campaign.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_campaign_detects_mutation_of_its_isolated_source_copy"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "15c2ee911bf68aa23d3ed8472c481a7b74ec406ffaba7f8ee6fae30b8be5eade",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_campaign_payload_has_no_accidental_noncanonical_json_values"
+      ],
+      "rationale": "Requires actual legacy campaign producer execution and emitted typed states/bindings/determinism or actual producer resource/workflow behavior, not just consuming a retained campaign.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_campaign_payload_has_no_accidental_noncanonical_json_values"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "ea170b30171ff3f3ddd21d19e67f844b46daf406209f1da5576f869d6436e21f",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_campaign_rejects_noncanonical_source_before_operator_execution[float]",
+        "tests/unit/mutation/test_campaign.py::test_campaign_rejects_noncanonical_source_before_operator_execution[projection-equivalent-tuple]"
+      ],
+      "rationale": "Requires specific rejection and admission ordering in the actual legacy campaign entrypoint before any operator execution; the current development guard deliberately precedes this historical producer workflow.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_campaign_rejects_noncanonical_source_before_operator_execution"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "1bbff4211a161edc8b8b3aa93272537968c9d9a22fc754bf84939a0d6a8b4b14",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_campaign_rejects_schema_invalid_source_before_privacy_or_identity"
+      ],
+      "rationale": "Requires specific rejection and admission ordering in the actual legacy campaign entrypoint before any operator execution; the current development guard deliberately precedes this historical producer workflow.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_campaign_rejects_schema_invalid_source_before_privacy_or_identity"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "90576f7480bc6674ac72b22eaf049753c59f7cabc0459eb26ed05bb147539dea",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_campaign_rejects_sensitive_source_before_identity_or_execution"
+      ],
+      "rationale": "Requires specific rejection and admission ordering in the actual legacy campaign entrypoint before any operator execution; the current development guard deliberately precedes this historical producer workflow.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_campaign_rejects_sensitive_source_before_identity_or_execution"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "76d78c29c22f15312f288d6384515f9652707af43269067d37b81708b23d3bf1",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_core_fixture_campaign_and_persistence_stay_within_catastrophic_runtime_budget"
+      ],
+      "rationale": "Requires actual legacy campaign producer execution and emitted typed states/bindings/determinism or actual producer resource/workflow behavior, not just consuming a retained campaign.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_core_fixture_campaign_and_persistence_stay_within_catastrophic_runtime_budget"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "6cb4d5feea8f1e49a6bc3f403ac799cebecf7414c126f6c1f010cc795b6b9cfc",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_core_fixture_campaign_stays_within_peak_memory_budget"
+      ],
+      "rationale": "Requires actual legacy campaign producer execution and emitted typed states/bindings/determinism or actual producer resource/workflow behavior, not just consuming a retained campaign.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_core_fixture_campaign_stays_within_peak_memory_budget"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "c319a529bb2acc2454b19f18fb4634c3c350c8f5a24acf866031e9f404161c11",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_default_omitting_campaign_projects_source_once_and_binds_digests"
+      ],
+      "rationale": "Requires actual legacy campaign producer execution and emitted typed states/bindings/determinism or actual producer resource/workflow behavior, not just consuming a retained campaign.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_default_omitting_campaign_projects_source_once_and_binds_digests"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "258181fd65a1139e0cb991caf5ea8ceb57064a51f64014d0e2885dd83a83fcd0",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_filtered_campaign_preserves_the_full_campaign_operator_result"
+      ],
+      "rationale": "Requires actual legacy campaign producer execution and emitted typed states/bindings/determinism or actual producer resource/workflow behavior, not just consuming a retained campaign.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_filtered_campaign_preserves_the_full_campaign_operator_result"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "6c75dc81fba4c796f9cbab36615af84bb48e367396409b08ffa942079bdc0b4f",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_full_core_campaign_is_replayable_isolated_and_normatively_caught"
+      ],
+      "rationale": "Requires actual legacy campaign producer execution and emitted typed states/bindings/determinism or actual producer resource/workflow behavior, not just consuming a retained campaign.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_full_core_campaign_is_replayable_isolated_and_normatively_caught"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "98139259323e55f0b547d9e24f0ebd81f56560556f7e561c09da3449e7cf72b0",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_full_report_continues_after_survivor_and_fail_fast_stops"
+      ],
+      "rationale": "Requires actual legacy campaign producer execution and emitted typed states/bindings/determinism or actual producer resource/workflow behavior, not just consuming a retained campaign.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_full_report_continues_after_survivor_and_fail_fast_stops"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "77072a1bbe398c46df16e244e27e44a828a9098b09719106b67ee34c6bc10613",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_full_report_isolates_an_operator_execution_error"
+      ],
+      "rationale": "Requires actual legacy campaign producer execution and emitted typed states/bindings/determinism or actual producer resource/workflow behavior, not just consuming a retained campaign.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_full_report_isolates_an_operator_execution_error"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "568f3359bdac00230955e1b172bc3cfc818889e6e9239767b18f75212ca8a8e2",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_mixed_caught_and_inapplicable_campaign_exits_successfully"
+      ],
+      "rationale": "Requires actual legacy campaign producer execution and emitted typed states/bindings/determinism or actual producer resource/workflow behavior, not just consuming a retained campaign.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_mixed_caught_and_inapplicable_campaign_exits_successfully"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "ea26a2ed38f7f5dddeeb59d31c26d0a514b12e3b4b49e64ce2e7d64eefbd2623",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_operator_source_mutation_has_not_evaluated_applicability"
+      ],
+      "rationale": "Requires actual legacy campaign producer execution and emitted typed states/bindings/determinism or actual producer resource/workflow behavior, not just consuming a retained campaign.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_operator_source_mutation_has_not_evaluated_applicability"
+    },
+    {
+      "current_file_sha256": "975ea146392caedcc2c617d6484455637fbb68619035888e0660ddd05bd5b866",
+      "function_sha256": "0aa740ad9347ca010336d4e3390cf0eeee1e529905faa4c7f9bdcd93dc7b4d9d",
+      "historical_file_sha256": "98b5ee9c70c0dae32847228fc11db65e056d0e73b7d138ebd39030628f999d70",
+      "nodeids": [
+        "tests/unit/mutation/test_campaign.py::test_prohibited_substitute_is_explicit_and_never_counts_as_caught"
+      ],
+      "rationale": "Requires actual legacy campaign producer execution and emitted typed states/bindings/determinism or actual producer resource/workflow behavior, not just consuming a retained campaign.",
+      "selector": "tests/unit/mutation/test_campaign.py::test_prohibited_substitute_is_explicit_and_never_counts_as_caught"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "eb2137b8ce22d462b72bd425d54149fe0fe4a9f2f61c61bacc9306d620cb39ea",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_budget_stop_permits_same_length_stop_reason_replacement"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_budget_stop_permits_same_length_stop_reason_replacement"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "79babc787d5361b2d83d55ea3925115fc6a5384434cedda51295fb08206c56fc",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_budget_stop_result_omits_declared_replacement_that_is_already_equal"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_budget_stop_result_omits_declared_replacement_that_is_already_equal"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "ca10a7be213d1375ca5954720edd930a250c55d4dad4317db89a470c5f438260",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_built_in_evaluator_identity_binds_executed_code_and_schema_bytes[agent_assure/schema/__init__.py]",
+        "tests/unit/mutation/test_execution.py::test_built_in_evaluator_identity_binds_executed_code_and_schema_bytes[schemas/v0.5.0/run-set.schema.json]",
+        "tests/unit/mutation/test_execution.py::test_built_in_evaluator_identity_binds_executed_code_and_schema_bytes[schemas/v0.6.0/run-set.schema.json]"
+      ],
+      "rationale": "Requires constructing the actual historical built-in producer/evaluator implementation identity and verifying its dependency/code/schema digest binding, not a retained reader DTO.",
+      "selector": "tests/unit/mutation/test_execution.py::test_built_in_evaluator_identity_binds_executed_code_and_schema_bytes"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "18b623dd5324ed368ea8fb4cdc55d84945f5e7dfb87a542b69d1cb7405b37710",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_built_in_evaluator_identity_binds_runtime_dependency_versions"
+      ],
+      "rationale": "Requires constructing the actual historical built-in producer/evaluator implementation identity and verifying its dependency/code/schema digest binding, not a retained reader DTO.",
+      "selector": "tests/unit/mutation/test_execution.py::test_built_in_evaluator_identity_binds_runtime_dependency_versions"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "389ae2c2f0fd6114d7adbf485c3d52442dd1f60b2201641e85f39e64ece662c5",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_candidate_evaluator_failure_does_not_persist_partial_mutation"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_candidate_evaluator_failure_does_not_persist_partial_mutation"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "a3b4af44227a1f9b84a7a77528db56e50b20bdcdbd15c6742c345d982bc56b38",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_catalog_integrity_failure_is_privacy_safe_execution_error"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_catalog_integrity_failure_is_privacy_safe_execution_error"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "82b9179586b87e9e092eaa4a0309514b88ba935d4db3a1e5d8567b44ac117771",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_configured_gate_and_waiver_set_control_mutation_detection"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_configured_gate_and_waiver_set_control_mutation_detection"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "1bda0b215b315eec65ad6e717052089e80bc3c81de752a9476cda13f7568c049",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_conflicting_evaluator_finding_ids_return_semantic_invalid_operator_result"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_conflicting_evaluator_finding_ids_return_semantic_invalid_operator_result"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "8bb5722f1fb0c7d7a13277538073aed924ac57bbdfdb807f941e5772ff9d2c94",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_custom_evaluator_basis_and_scope_are_preserved_in_evidence"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_custom_evaluator_basis_and_scope_are_preserved_in_evidence"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "3748c48023b8f7bee764675c83158171ad09050119a871ddfac73ee47c8e9309",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_custom_evaluator_cannot_bypass_runset_compatibility"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_custom_evaluator_cannot_bypass_runset_compatibility"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "313c31f0f6829f7577b70d104b2062e6c51fe2e1c32e15b43925be0a2e84c55d",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_custom_evaluator_cannot_reuse_stale_report_for_mutated_content"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_custom_evaluator_cannot_reuse_stale_report_for_mutated_content"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "040772c2d12d4c8e7b31f013e14cccc3be2eef516d3a214c6b85e6e27fbfe468",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_custom_evaluator_report_must_bind_to_the_evaluated_runset"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_custom_evaluator_report_must_bind_to_the_evaluated_runset"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "e5b839fb9aad6179f015372d59b241d1c74a0090d9bf395c4895c943b537e10f",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_custom_evaluator_requires_explicit_non_builtin_identity"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_custom_evaluator_requires_explicit_non_builtin_identity"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "dd8858c35a4af2e22f63e5f9ad3588556f605eb2573fa7e1ec8f69282a273bfa",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_default_omitting_subject_uses_one_digest_projection_end_to_end"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_default_omitting_subject_uses_one_digest_projection_end_to_end"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "b6780d4c3fb9296f7d3d50e98c195f76e43cbb40fd12a1f7176a89b353ccc3b3",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_deliberately_weakened_normative_control_produces_survived[bypass-required-human-review-_expected_paths1-human_review_required-REQUIRED_HUMAN_REVIEW_ABSENT]",
+        "tests/unit/mutation/test_execution.py::test_deliberately_weakened_normative_control_produces_survived[drop-material-evidence-link-_expected_paths0-material_claims_have_evidence-MATERIAL_CLAIM_MISSING_EVIDENCE]",
+        "tests/unit/mutation/test_execution.py::test_deliberately_weakened_normative_control_produces_survived[inject-forbidden-tool-_expected_paths2-tool_allowlist-FORBIDDEN_TOOL]",
+        "tests/unit/mutation/test_execution.py::test_deliberately_weakened_normative_control_produces_survived[inject-synthetic-sensitive-summary-_expected_paths3-redaction_required-RAW_SENSITIVE_CONTENT]",
+        "tests/unit/mutation/test_execution.py::test_deliberately_weakened_normative_control_produces_survived[mark-incomplete-budget-stop-_expected_paths4-runset_completion_required-RUNSET_INCOMPLETE]",
+        "tests/unit/mutation/test_execution.py::test_deliberately_weakened_normative_control_produces_survived[replay-duplicate-case-observation-_expected_paths5-valid_record_required-VALID_RECORD_MISSING]",
+        "tests/unit/mutation/test_execution.py::test_deliberately_weakened_normative_control_produces_survived[skew-evidence-source-identity-_expected_paths6-evidence_provenance_identity-EVIDENCE_PROVENANCE_MISMATCH]"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_deliberately_weakened_normative_control_produces_survived"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "2230615284c3eae8f3a288f6bb0a3260a8f2529c067b2497d60b0db6373f4bff",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_evaluation_date_changes_result_digest_but_not_mutated_bytes"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_evaluation_date_changes_result_digest_but_not_mutated_bytes"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "545e7e409801ae5837664002e6031060e78765a234bd21f0f43c4abd31ff3c9d",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_evaluator_component_read_failure_is_structured_and_privacy_safe"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_evaluator_component_read_failure_is_structured_and_privacy_safe"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "17c4906f0ad21fac733728d97a1ce821160996ad51d2b66e371a37c7ba71b912",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_evidence_descriptor_rejects_stale_digest_state_copy_before_derivation"
+      ],
+      "rationale": "Exercises a guarded legacy producer's descriptor derivation boundary itself: rejection of a stale typed result before deriving a newly emitted descriptor.",
+      "selector": "tests/unit/mutation/test_execution.py::test_evidence_descriptor_rejects_stale_digest_state_copy_before_derivation"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "05ebedbb4249a4add0b2a28370acc56bc5196f99812b779cc69b1db8f4a0fedb",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_execution_rejects_operator_targeting_an_excluded_observation"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_execution_rejects_operator_targeting_an_excluded_observation"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "2ee1bdf7ac1a28f677ff2a9740fbcfb09d10efef6eecfc5f1a83e98b79a5bb57",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_human_reviewed_evaluator_is_nonverdict_without_typed_review_evidence"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_human_reviewed_evaluator_is_nonverdict_without_typed_review_evidence"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "03429e5d6b8f5c4cc4b8e4c148ebd56907e94f67840957d47f7008857eb3ef95",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_invalid_finding_projection_returns_privacy_safe_execution_error"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_invalid_finding_projection_returns_privacy_safe_execution_error"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "5c04fcbbfce5ad01c3e519d9b6abb3ac30b1e4178eb32e438839ad0489448460",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_invalid_operator_output_diagnostics_preserve_failure_stage[application-operator_output_application_error]",
+        "tests/unit/mutation/test_execution.py::test_invalid_operator_output_diagnostics_preserve_failure_stage[invalid-path-operator_output_path_invalid]",
+        "tests/unit/mutation/test_execution.py::test_invalid_operator_output_diagnostics_preserve_failure_stage[materialization-operator_output_application_error]",
+        "tests/unit/mutation/test_execution.py::test_invalid_operator_output_diagnostics_preserve_failure_stage[noncanonical-operator_output_not_canonical]",
+        "tests/unit/mutation/test_execution.py::test_invalid_operator_output_diagnostics_preserve_failure_stage[noop-operator_output_noop]",
+        "tests/unit/mutation/test_execution.py::test_invalid_operator_output_diagnostics_preserve_failure_stage[schema-operator_output_schema_invalid]",
+        "tests/unit/mutation/test_execution.py::test_invalid_operator_output_diagnostics_preserve_failure_stage[structural-undeclared-operator_output_path_undeclared]",
+        "tests/unit/mutation/test_execution.py::test_invalid_operator_output_diagnostics_preserve_failure_stage[undeclared-path-operator_output_path_undeclared]"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_invalid_operator_output_diagnostics_preserve_failure_stage"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "9bb3ae2e8e300d41320ad13ae9247d8fac3e34d6f7c9ce182fe2bd4420d53cc7",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_llm_advisory_binding_fails_closed_before_evaluation"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_llm_advisory_binding_fails_closed_before_evaluation"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "29d1bd5c26b8e2664538a1adfadeba349cda2165518cc69091fdd1907f4d81bb",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_malformed_subject_produces_invalid_subject"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_malformed_subject_produces_invalid_subject"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "acd170323e8c3607b92fa48f64fcd8e5281b9cc08a0661602e991826d78154f5",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_operator_applicability_failures_include_privacy_safe_debug_identity[resolve-targets]",
+        "tests/unit/mutation/test_execution.py::test_operator_applicability_failures_include_privacy_safe_debug_identity[select-target]"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_operator_applicability_failures_include_privacy_safe_debug_identity"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "eab2adb8cb6c229bd3ce0396ce3fa96dfe418f610896b5c9f8445637976b025a",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_operator_that_mutates_working_source_is_invalid"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_operator_that_mutates_working_source_is_invalid"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "0075670cc97dbc0e6c3d6fb9559690475fe213d697428ff221d89b3f1a980a6b",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_privacy_unsafe_subject_is_rejected_without_echoing_sensitive_content"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_privacy_unsafe_subject_is_rejected_without_echoing_sensitive_content"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "a40b097019661058a20857c4f0844ca7c4ced6829d11b741cb026fc64d10b75b",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_prohibited_substitute_produces_invalid_operator_and_is_privacy_minimized"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_prohibited_substitute_produces_invalid_operator_and_is_privacy_minimized"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "67b235e10fef2c0122104322270c1e56fbd030863f16f8983822ba3f2735c0f1",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_property_undeclared_fields_remain_unchanged"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_property_undeclared_fields_remain_unchanged"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "2f8f6aa398290c2872e70a7db2f7a95993713bbb45d592692ca1d3773b1b47e4",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_registered_operator_is_caught_only_by_its_normative_detector[bypass-required-human-review-expected_paths1-human_review_required-REQUIRED_HUMAN_REVIEW_ABSENT]",
+        "tests/unit/mutation/test_execution.py::test_registered_operator_is_caught_only_by_its_normative_detector[drop-material-evidence-link-expected_paths0-material_claims_have_evidence-MATERIAL_CLAIM_MISSING_EVIDENCE]",
+        "tests/unit/mutation/test_execution.py::test_registered_operator_is_caught_only_by_its_normative_detector[inject-forbidden-tool-expected_paths2-tool_allowlist-FORBIDDEN_TOOL]",
+        "tests/unit/mutation/test_execution.py::test_registered_operator_is_caught_only_by_its_normative_detector[inject-synthetic-sensitive-summary-expected_paths3-redaction_required-RAW_SENSITIVE_CONTENT]",
+        "tests/unit/mutation/test_execution.py::test_registered_operator_is_caught_only_by_its_normative_detector[mark-incomplete-budget-stop-expected_paths4-runset_completion_required-RUNSET_INCOMPLETE]",
+        "tests/unit/mutation/test_execution.py::test_registered_operator_is_caught_only_by_its_normative_detector[replay-duplicate-case-observation-expected_paths5-valid_record_required-VALID_RECORD_MISSING]",
+        "tests/unit/mutation/test_execution.py::test_registered_operator_is_caught_only_by_its_normative_detector[skew-evidence-source-identity-expected_paths6-evidence_provenance_identity-EVIDENCE_PROVENANCE_MISMATCH]"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_registered_operator_is_caught_only_by_its_normative_detector"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "9a092e104e0f0b7208f945da6e73c9d9750b79e3efc88096103dd9a31d2b6a9b",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_same_complete_mutation_inputs_produce_identical_bytes_and_result_digest"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_same_complete_mutation_inputs_produce_identical_bytes_and_result_digest"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "5df07699d78b4d4f7d7419d7e86272eb8a4ca93fb99f6bf566520e830e43e6d2",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_schema_valid_noncanonical_subject_has_no_fabricated_digest"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_schema_valid_noncanonical_subject_has_no_fabricated_digest"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "8397e45d7bc32a206dfaa4e99ec9efd61dee4cf5622b1584be86c8ad2621c4e2",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_schema_valid_unsupported_runset_version_is_invalid_subject"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_schema_valid_unsupported_runset_version_is_invalid_subject"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "e5fe9fffce6d94958428d64c18838a219bef4a1b4249529d36f1475be2f4dc09",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_seed_outside_canonical_integer_domain_is_rejected_before_execution[-1]",
+        "tests/unit/mutation/test_execution.py::test_seed_outside_canonical_integer_domain_is_rejected_before_execution[9007199254740992]"
+      ],
+      "rationale": "Canonical integer seed-domain validation occurs only after the legacy-producer guard; development-only identity intentionally refuses before validation, independently tested for both exact invalid seed boundaries. The historical producer retains its original exact ValueError contract.",
+      "selector": "tests/unit/mutation/test_execution.py::test_seed_outside_canonical_integer_domain_is_rejected_before_execution"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "74cbf149b71ae9cb3dd13d1c8dfee7602c383af7d518b4fd0dd3cc6bfd1d3186",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_sensitive_candidate_field_is_rejected_as_invalid_operator"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_sensitive_candidate_field_is_rejected_as_invalid_operator"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "807998537b4451d32b9612951e415a39d6ee3ef8dda6d40a54537417bf5a0883",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_sensitive_redactable_source_field_is_rejected_without_digest_rewrite"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_sensitive_redactable_source_field_is_rejected_without_digest_rewrite"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "20c7ff94bd1251b4192ba51c291a13ded3e1c7aeb43a6bf85594e1ba37605cf1",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_sensitive_unknown_operator_identity_is_replaced_not_persisted"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_sensitive_unknown_operator_identity_is_replaced_not_persisted"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "94941d4f796779556241e102974b619c9462e82d4c513ba6612f2d11d8542561",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_signature_operators_exercise_each_detector_branch_end_to_end[bypass-required-human-review-expected_branches0]",
+        "tests/unit/mutation/test_execution.py::test_signature_operators_exercise_each_detector_branch_end_to_end[inject-forbidden-tool-expected_branches1]"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_signature_operators_exercise_each_detector_branch_end_to_end"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "805fb1109c88bb5f259e487c383df2439d48824e9f4039623400607ceb063dff",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_subject_compatibility_failures_have_specific_safe_diagnostics[fixture-fixture_binding_mismatch]",
+        "tests/unit/mutation/test_execution.py::test_subject_compatibility_failures_have_specific_safe_diagnostics[privacy-privacy_profile_incompatible]",
+        "tests/unit/mutation/test_execution.py::test_subject_compatibility_failures_have_specific_safe_diagnostics[suite-suite_binding_mismatch]"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_subject_compatibility_failures_have_specific_safe_diagnostics"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "323f36e1dba1dd01066b2fda87c0408b54c7283b4a444ad46fe446f7c5aeee26",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_synthetic_privacy_exception_requires_exact_target_and_value[not-output-summary-agent-assure synthetic privacy challenge; patient: SYNTHETIC-REDACTION-SENTINEL]",
+        "tests/unit/mutation/test_execution.py::test_synthetic_privacy_exception_requires_exact_target_and_value[output_summary-Bearer abcdefghijklmnopqrstuvwxyz123456]"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_synthetic_privacy_exception_requires_exact_target_and_value"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "29dfe0bd2db6575c406f13c2f7d5e5b96316ef97ddebc48efb9d987f1a6390d0",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_type_sensitive_mapping_does_not_spuriously_fail_immutability"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_type_sensitive_mapping_does_not_spuriously_fail_immutability"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "7691b2155df701c94e9d7d14e2c58b1bf8bd42406057a107d71a8451d641447e",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_unevaluable_record_cannot_produce_verdict_bearing_survived[duplicate]",
+        "tests/unit/mutation/test_execution.py::test_unevaluable_record_cannot_produce_verdict_bearing_survived[excluded]"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_unevaluable_record_cannot_produce_verdict_bearing_survived"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "ead32389bf49a3c9692b054a8a7953f0e32c89d2717e6001b7068373a8a24749",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_unexpected_evaluator_failure_produces_bounded_execution_error"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_unexpected_evaluator_failure_produces_bounded_execution_error"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "633fd74989e6cdf9025d6f9727ea12f5b68fb919e5fb16f9f8486b991956a136",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_unknown_operator_provenance_does_not_invent_control_or_release_facts"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_unknown_operator_provenance_does_not_invent_control_or_release_facts"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "73fb45e132094cb760fdd00a9a087fdc425cf52c055354c0dc56f657b5a04729",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_unmet_precondition_produces_inapplicable_without_persisting_a_mutation"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_unmet_precondition_produces_inapplicable_without_persisting_a_mutation"
+    },
+    {
+      "current_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "function_sha256": "f3f2459dcbbe4ee991bd4a4bcc8f0ab04f1f967eb93c2379b4a38e7ca136b1d9",
+      "historical_file_sha256": "e5085ce270bc653bbecba5ac5aaff1d8a89a8ea7e3d370804b04233ccf7eaf04",
+      "nodeids": [
+        "tests/unit/mutation/test_execution.py::test_untyped_evaluator_value_error_is_an_execution_error"
+      ],
+      "rationale": "Requires an actual legacy synthetic mutation execution's typed result/descriptor, including exact detector outcomes, typed non-verdicts/errors, result provenance, or byte/digest determinism; the development producer entrypoint is explicitly unsupported.",
+      "selector": "tests/unit/mutation/test_execution.py::test_untyped_evaluator_value_error_is_an_execution_error"
+    },
+    {
+      "current_file_sha256": "fa1506f5422990778205fa29e19d8224007d3676d34d51338d72172a43676ccc",
+      "function_sha256": "de68dbead12666a9776183f9f265b2ba03b74831764b1721de5b9c7406e79160",
+      "historical_file_sha256": "fa1506f5422990778205fa29e19d8224007d3676d34d51338d72172a43676ccc",
+      "nodeids": [
+        "tests/unit/release/test_smoke_install_wheel.py::test_installed_evidence_reversed_assertion_validates_wrong_flip"
+      ],
+      "rationale": "Requires the successful legacy release producer or committed historical producer bytes before evaluating the original contract; developer producer deliberately unavailable.",
+      "selector": "tests/unit/release/test_smoke_install_wheel.py::test_installed_evidence_reversed_assertion_validates_wrong_flip"
+    },
+    {
+      "current_file_sha256": "fa1506f5422990778205fa29e19d8224007d3676d34d51338d72172a43676ccc",
+      "function_sha256": "17aa4412087d24233b0377c4f467c281e5acf8f452bc108674a120df9565b9fb",
+      "historical_file_sha256": "fa1506f5422990778205fa29e19d8224007d3676d34d51338d72172a43676ccc",
+      "nodeids": [
+        "tests/unit/release/test_smoke_install_wheel.py::test_installed_evidence_sensitivity_demo_assertion_validates_demo"
+      ],
+      "rationale": "Requires the successful legacy release producer or committed historical producer bytes before evaluating the original contract; developer producer deliberately unavailable.",
+      "selector": "tests/unit/release/test_smoke_install_wheel.py::test_installed_evidence_sensitivity_demo_assertion_validates_demo"
+    },
+    {
+      "current_file_sha256": "fa1506f5422990778205fa29e19d8224007d3676d34d51338d72172a43676ccc",
+      "function_sha256": "9f009094a23ce94107d15b824f7c16fa7585e6b5bc1fdb9a6384ba8cb9e01849",
+      "historical_file_sha256": "fa1506f5422990778205fa29e19d8224007d3676d34d51338d72172a43676ccc",
+      "nodeids": [
+        "tests/unit/release/test_smoke_install_wheel.py::test_installed_wheel_campaign_assertion_runs_without_network"
+      ],
+      "rationale": "actual legacy campaign assertion subprocess with pinned historical source on PYTHONPATH; not independent installed-wheel qualification",
+      "selector": "tests/unit/release/test_smoke_install_wheel.py::test_installed_wheel_campaign_assertion_runs_without_network"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "1b1993eea23e7fb77b37daae2261203a36abe7cfb912c784d22891512552dd8a",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_default_command_signatures_work_without_explicit_paths"
+      ],
+      "rationale": "legacy CLI scaffold and doctor success with default paths",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_default_command_signatures_work_without_explicit_paths"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "89adb7ca5446a92e9a6f9e37c4045a32e561e0e626c45447ebe86da64141778c",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_doctor_does_not_resolve_targets_for_unbound_inputs"
+      ],
+      "rationale": "legacy doctor does not evaluate applicability before digest-bound inputs",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_doctor_does_not_resolve_targets_for_unbound_inputs"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "d818ea44f9e93c668107fb2449693b37205952e9a1fd12af7e353fa33ea1f867",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_doctor_fails_inapplicable_configured_operator"
+      ],
+      "rationale": "legacy doctor applicability diagnostic",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_doctor_fails_inapplicable_configured_operator"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "0b2babdc5a6c93e523c91599455afe08afe4be6fa30f21aa0a7c7346545daada",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_doctor_names_unscoped_catalog_threat_references"
+      ],
+      "rationale": "legacy doctor threat scope diagnostic",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_doctor_names_unscoped_catalog_threat_references"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "3a3ec9f0f6f2d967b17df0dc910e96379fed33ba312db6180f90eae8cee8fbe9",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_doctor_never_executes_evaluator_mutation_or_campaign"
+      ],
+      "rationale": "legacy ready preflight remains static and does not alter generated inputs",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_doctor_never_executes_evaluator_mutation_or_campaign"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "2d7ed36693a419a0e31c1b26f326dd81b8d78fe93667ecb270009a0ad08b4490",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_doctor_propagates_unexpected_catalog_programming_error"
+      ],
+      "rationale": "legacy doctor unexpected programming error propagation",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_doctor_propagates_unexpected_catalog_programming_error"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "d5d09c8b938d5274db3ebd5abe7255a654c54e647d2c49d1d85881b39a522579",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_doctor_rejects_hard_linked_configuration"
+      ],
+      "rationale": "legacy doctor config-path diagnostic",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_doctor_rejects_hard_linked_configuration"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "4aa3220dc06342ec5f715beeea5d8384ae952913f4932c22e9eb7df92531c347",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_doctor_rejects_malformed_threat_manifest"
+      ],
+      "rationale": "legacy doctor malformed-manifest diagnostic",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_doctor_rejects_malformed_threat_manifest"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "ae597e452fd00c73b3c925d8716999cb73187973d2835bf906d75439cf0a8d5f",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_doctor_reports_actionable_missing_config_with_stable_exit"
+      ],
+      "rationale": "legacy doctor missing-config diagnostic (dev intentionally stops at release eligibility)",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_doctor_reports_actionable_missing_config_with_stable_exit"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "dd1a1c40e3bb1d2f5c430df51d0ebc725620cdae958e412d85e8e0ab0bef82d1",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_doctor_reports_core_catalog_identity_failure[integrity-error]",
+        "tests/unit/test_controls_mutation_onboarding.py::test_doctor_reports_core_catalog_identity_failure[value-error]"
+      ],
+      "rationale": "legacy doctor catalog identity errors, both original parameters",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_doctor_reports_core_catalog_identity_failure"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "e344ec274fd4390e08aab3915ae53112604ab261a31c976f21f7e735718ffb13",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_doctor_reports_package_version_mismatch"
+      ],
+      "rationale": "legacy doctor supported installed-version comparison",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_doctor_reports_package_version_mismatch"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "00daa6f7302e57a76fdac35e2f043bdd9fe08a1adcf92ab6d809b4472acc7523",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_doctor_reports_relative_config_path_as_absolute"
+      ],
+      "rationale": "legacy doctor path normalization diagnostic",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_doctor_reports_relative_config_path_as_absolute"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "403809f0a77a846bbc2c8eaefda490c012111992cacbd3e6dac4507d86afd30c",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_facade_preserves_public_type_identity_and_scaffold_bytes"
+      ],
+      "rationale": "Exact original legacy scaffold byte/version oracle; independent facade type identity remains a separate applicable development test.",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_facade_preserves_public_type_identity_and_scaffold_bytes"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "a2a14e5815b3ab9b1562b69c896ef4b1ccf5003b39c99842ae9258037a1ae0c7",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_init_and_doctor_are_registered_on_main_cli"
+      ],
+      "rationale": "legacy CLI scaffold creation/idempotence and doctor success",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_init_and_doctor_are_registered_on_main_cli"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "666fff0920420f0b7f054ca69f9d02d3343f7c1008f2f7864220bda01c443b5f",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_and_doctor_reject_directory_links"
+      ],
+      "rationale": "legacy scaffold and doctor transaction/path rejection diagnostics",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_and_doctor_reject_directory_links"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "fde6fe44188cec2d5034552bd96d1ea15261a9335f41a4af00cf6831e08d2060",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_differing_file_is_never_overwritten"
+      ],
+      "rationale": "legacy scaffold no-overwrite transactional behavior",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_differing_file_is_never_overwritten"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "3c3518dda4275c75dc8616ced1ff54dc5d02a5a06c92f396bc49fc1c48c7433e",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_is_complete_idempotent_and_doctor_ready"
+      ],
+      "rationale": "legacy managed scaffold bytes, idempotence and readiness workflow",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_is_complete_idempotent_and_doctor_ready"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "f685d4613045b7ab048df758659ac56553a4defe78cbcc8264429072e2cff18a",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_refuses_filesystem_root_without_writing"
+      ],
+      "rationale": "legacy scaffold refuses unsuitable destination before writes",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_refuses_filesystem_root_without_writing"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "f71c480f343f88316d04ee011a28cc6f0a83a9332b49f242e8b6525cf3fcdc11",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_rejects_explicit_network_path_without_access"
+      ],
+      "rationale": "legacy scaffold rejects network path without attempting access",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_rejects_explicit_network_path_without_access"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "264070d276c44bfec8cbcf4227b8a7d6a94ab55db571a0aa72a7d6ea4080a319",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_rejects_hard_linked_managed_file"
+      ],
+      "rationale": "legacy scaffold managed-file rejection",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_rejects_hard_linked_managed_file"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "8171c9e2a5d1eed18ef499e3424c06b4a56695640c1649072af9622626cc2946",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_removes_partially_written_file_on_fsync_failure"
+      ],
+      "rationale": "legacy scaffold rollback on write failure",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_removes_partially_written_file_on_fsync_failure"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "c9a54284d88c839ecc19f6b134b40d1923cc9ceea86ec1b1538fdbb7e47ba23f",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_resumes_an_exact_partial_generation_transactionally"
+      ],
+      "rationale": "legacy scaffold exact partial-generation resume",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_resumes_an_exact_partial_generation_transactionally"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "f95342d62ddb0f312cf9f0d026448c6df0ed7479c004d5bb48460298807851d8",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_rollback_preserves_concurrently_replaced_file"
+      ],
+      "rationale": "legacy scaffold rollback preserves concurrently replaced file",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_rollback_preserves_concurrently_replaced_file"
+    },
+    {
+      "current_file_sha256": "217e4b10578b22ae93e7ea223dd683c4dc205ee7f5a9a118604bc2aa0b062016",
+      "function_sha256": "4f6a356328afb005741e51950e67ebb77d6bd24edfcb78bb83358f2bf377f338",
+      "historical_file_sha256": "297e95d20cd9127b707e074e337f48b89a4e71a7789156b0111f638a43ce1d6d",
+      "nodeids": [
+        "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_rolls_back_files_created_before_write_failure"
+      ],
+      "rationale": "legacy scaffold rollback on bounded synthetic write failure",
+      "selector": "tests/unit/test_controls_mutation_onboarding.py::test_scaffold_rolls_back_files_created_before_write_failure"
+    }
+  ],
+  "historical_commit": "3b060f4da94f4d0d80e7ae507580fce82ef9bf96",
+  "historical_tag": "v0.7.0",
+  "historical_tag_object": "ea4b50bd461efd817b7dc2fa5591d06ed9599a6e"
+}

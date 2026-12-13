@@ -1,0 +1,1075 @@
+{
+  "$defs": {
+    "ClaimScopeComposition": {
+      "additionalProperties": false,
+      "properties": {
+        "disjointness_proof_reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/V1ExternalReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "population_claim_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Population Claim Id",
+          "type": "string"
+        },
+        "population_scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Population Scope Digest",
+          "type": "string"
+        },
+        "rule": {
+          "enum": [
+            "universal-veto-dominates/v1",
+            "scope-disjointness-proof/v1"
+          ],
+          "title": "Rule",
+          "type": "string"
+        },
+        "universal_claim_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Universal Claim Id",
+          "type": "string"
+        },
+        "universal_scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Universal Scope Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "universal_claim_id",
+        "population_claim_id",
+        "universal_scope_digest",
+        "population_scope_digest",
+        "rule",
+        "disjointness_proof_reference"
+      ],
+      "title": "ClaimScopeComposition",
+      "type": "object"
+    },
+    "RequiredClaimRow": {
+      "additionalProperties": false,
+      "properties": {
+        "admission_reference": {
+          "$ref": "#/$defs/V1ExternalReference"
+        },
+        "allocation_reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/V1ExternalReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approval_use_semantics": {
+          "enum": [
+            "observed_consumption",
+            "declared_allocator",
+            "allocation_feasibility"
+          ],
+          "title": "Approval Use Semantics",
+          "type": "string"
+        },
+        "authority_reference": {
+          "$ref": "#/$defs/V1ExternalReference"
+        },
+        "baseline_nonapplicability_reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/V1ExternalReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "baseline_subject_digest": {
+          "anyOf": [
+            {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Baseline Subject Digest"
+        },
+        "candidate_subject_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Candidate Subject Digest",
+          "type": "string"
+        },
+        "claim_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "combination_group_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Combination Group Id",
+          "type": "string"
+        },
+        "combination_rule_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Combination Rule Id",
+          "type": "string"
+        },
+        "combination_rule_reference": {
+          "$ref": "#/$defs/V1ExternalReference"
+        },
+        "consumer_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Consumer Id",
+          "type": "string"
+        },
+        "coverage_policy_reference": {
+          "$ref": "#/$defs/V1ExternalReference"
+        },
+        "eligibility_policy_reference": {
+          "$ref": "#/$defs/V1ExternalReference"
+        },
+        "evidence_contract_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Evidence Contract Id",
+          "type": "string"
+        },
+        "evidence_mode_id": {
+          "enum": [
+            "universal-per-run/v1",
+            "population-rate/v1"
+          ],
+          "title": "Evidence Mode Id",
+          "type": "string"
+        },
+        "exposure_unit_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Exposure Unit Id",
+          "type": "string"
+        },
+        "method_qualification_reference": {
+          "$ref": "#/$defs/V1ExternalReference"
+        },
+        "method_reference": {
+          "$ref": "#/$defs/V1ExternalReference"
+        },
+        "minimum_exposure": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Minimum Exposure",
+          "type": "integer"
+        },
+        "quantifier_definition_reference": {
+          "$ref": "#/$defs/V1ExternalReference"
+        },
+        "quantifier_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Quantifier Id",
+          "type": "string"
+        },
+        "requirement_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Scope Digest",
+          "type": "string"
+        },
+        "scope_selector": {
+          "$ref": "#/$defs/ScopeSelectorReference"
+        },
+        "source_obligation_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Source Obligation Id",
+          "type": "string"
+        },
+        "statistical_policy_reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/V1ExternalReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "requirement_id",
+        "claim_id",
+        "source_obligation_id",
+        "evidence_mode_id",
+        "quantifier_id",
+        "quantifier_definition_reference",
+        "consumer_id",
+        "combination_group_id",
+        "combination_rule_id",
+        "combination_rule_reference",
+        "evidence_contract_id",
+        "candidate_subject_digest",
+        "baseline_subject_digest",
+        "baseline_nonapplicability_reference",
+        "scope_selector",
+        "scope_digest",
+        "minimum_exposure",
+        "exposure_unit_id",
+        "coverage_policy_reference",
+        "eligibility_policy_reference",
+        "approval_use_semantics",
+        "authority_reference",
+        "admission_reference",
+        "method_reference",
+        "method_qualification_reference",
+        "statistical_policy_reference",
+        "allocation_reference"
+      ],
+      "title": "RequiredClaimRow",
+      "type": "object"
+    },
+    "ScopeSelectorReference": {
+      "additionalProperties": false,
+      "description": "Exact policy selector handle, never an untyped predicate or an invented selector.",
+      "properties": {
+        "definition_reference": {
+          "$ref": "#/$defs/V1ExternalReference"
+        },
+        "selector_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Selector Digest",
+          "type": "string"
+        },
+        "selector_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Selector Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "selector_id",
+        "selector_digest",
+        "definition_reference"
+      ],
+      "title": "ScopeSelectorReference",
+      "type": "object"
+    },
+    "V1ContractReference": {
+      "additionalProperties": false,
+      "properties": {
+        "contract_id": {
+          "enum": [
+            "approval-allocation-proof-bundle/v1",
+            "approval-receipt/v1",
+            "assurance-head-commit-proof/v1",
+            "assurance-registry-descriptor/v1",
+            "assurance-release-head/v1",
+            "authorization-artifact/v1",
+            "authorization-capability-preflight/v1",
+            "candidate-equivalence-transfer/v1",
+            "candidate-install-verification/v1",
+            "channel-artifact-manifest/v1",
+            "channel-publication-receipt/v1",
+            "dispatch-context/v1",
+            "evidence-consumer-disposition/v1",
+            "evidence-consumer-drain-completion/v1",
+            "exceptional-deployment-authorization/v1",
+            "model-identity/v1",
+            "optional-train-start-threshold-evaluation/v1",
+            "pilot-bundle/v1",
+            "pilot-readiness/v1",
+            "preview-publication/v1",
+            "product-evidence-snapshot/v1",
+            "product-exposure-floor-evaluation/v1",
+            "product-gate-generation/v1",
+            "product-gate-producer-consumer-binding/v1",
+            "product-gate-record/v1",
+            "product-gate-sequence-head/v1",
+            "product-gate-series-controller/v1",
+            "product-gate-trusted-time-order/v1",
+            "product-threshold-definition/v1",
+            "profile-lifecycle-transition/v1",
+            "qualification-bundle/v1",
+            "release-candidate-manifest/v1",
+            "required-claim-manifest/v1",
+            "rollback-consumption-receipt/v1",
+            "rollback-nonce-state/v1",
+            "signature-envelope/v1",
+            "source-event-identity/v1",
+            "statistical-bundle-close-receipt/v1",
+            "statistical-checkpoint/v1",
+            "statistical-registration/v1",
+            "structural-exploratory-topology-report/v1",
+            "veto-record/v1"
+          ],
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Digest",
+          "type": "string"
+        },
+        "instance_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Instance Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "contract",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "contract_id",
+        "instance_id",
+        "digest"
+      ],
+      "title": "V1ContractReference",
+      "type": "object"
+    },
+    "V1CurrentDependency": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "current",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/V1ContractReference"
+        }
+      },
+      "required": [
+        "kind",
+        "target"
+      ],
+      "title": "V1CurrentDependency",
+      "type": "object"
+    },
+    "V1CurrentSubjectReference": {
+      "additionalProperties": false,
+      "description": "The current subject has no own digest inside its embedded graph.",
+      "properties": {
+        "kind": {
+          "const": "subject",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "V1CurrentSubjectReference",
+      "type": "object"
+    },
+    "V1DependencyEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "dependency": {
+          "discriminator": {
+            "mapping": {
+              "current": "#/$defs/V1CurrentDependency",
+              "external": "#/$defs/V1ExternalDependency",
+              "historical": "#/$defs/V1HistoricalDependency",
+              "projection": "#/$defs/V1ProjectionDependency"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/V1CurrentDependency"
+            },
+            {
+              "$ref": "#/$defs/V1ProjectionDependency"
+            },
+            {
+              "$ref": "#/$defs/V1ExternalDependency"
+            },
+            {
+              "$ref": "#/$defs/V1HistoricalDependency"
+            }
+          ],
+          "title": "Dependency"
+        },
+        "source": {
+          "discriminator": {
+            "mapping": {
+              "contract": "#/$defs/V1ContractReference",
+              "external": "#/$defs/V1ExternalReference",
+              "projection": "#/$defs/V1ProjectionReference",
+              "subject": "#/$defs/V1CurrentSubjectReference"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/V1CurrentSubjectReference"
+            },
+            {
+              "$ref": "#/$defs/V1ContractReference"
+            },
+            {
+              "$ref": "#/$defs/V1ProjectionReference"
+            },
+            {
+              "$ref": "#/$defs/V1ExternalReference"
+            }
+          ],
+          "title": "Source"
+        }
+      },
+      "required": [
+        "source",
+        "dependency"
+      ],
+      "title": "V1DependencyEdge",
+      "type": "object"
+    },
+    "V1DigestGraph": {
+      "additionalProperties": false,
+      "description": "Complete declared instance graph; structural validity is not authentication.",
+      "properties": {
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/V1DependencyEdge"
+          },
+          "maxItems": 8192,
+          "title": "Edges",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/V1DigestNode"
+          },
+          "maxItems": 1024,
+          "title": "Nodes",
+          "type": "array"
+        },
+        "subject": {
+          "$ref": "#/$defs/V1DigestSubject"
+        }
+      },
+      "required": [
+        "subject",
+        "nodes",
+        "edges"
+      ],
+      "title": "V1DigestGraph",
+      "type": "object"
+    },
+    "V1DigestNode": {
+      "additionalProperties": false,
+      "properties": {
+        "dependencies": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "current": "#/$defs/V1CurrentDependency",
+                "external": "#/$defs/V1ExternalDependency",
+                "historical": "#/$defs/V1HistoricalDependency",
+                "projection": "#/$defs/V1ProjectionDependency"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/V1CurrentDependency"
+              },
+              {
+                "$ref": "#/$defs/V1ProjectionDependency"
+              },
+              {
+                "$ref": "#/$defs/V1ExternalDependency"
+              },
+              {
+                "$ref": "#/$defs/V1HistoricalDependency"
+              }
+            ]
+          },
+          "maxItems": 2048,
+          "title": "Dependencies",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "lineage_positions": {
+          "items": {
+            "$ref": "#/$defs/V1LineagePosition"
+          },
+          "maxItems": 16,
+          "title": "Lineage Positions",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "reference": {
+          "discriminator": {
+            "mapping": {
+              "contract": "#/$defs/V1ContractReference",
+              "external": "#/$defs/V1ExternalReference",
+              "projection": "#/$defs/V1ProjectionReference"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/V1ContractReference"
+            },
+            {
+              "$ref": "#/$defs/V1ProjectionReference"
+            },
+            {
+              "$ref": "#/$defs/V1ExternalReference"
+            }
+          ],
+          "title": "Reference"
+        },
+        "scope_digest": {
+          "anyOf": [
+            {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Scope Digest"
+        }
+      },
+      "required": [
+        "reference",
+        "scope_digest",
+        "lineage_positions",
+        "dependencies"
+      ],
+      "title": "V1DigestNode",
+      "type": "object"
+    },
+    "V1DigestSubject": {
+      "additionalProperties": false,
+      "properties": {
+        "contract_id": {
+          "enum": [
+            "approval-allocation-proof-bundle/v1",
+            "approval-receipt/v1",
+            "assurance-head-commit-proof/v1",
+            "assurance-registry-descriptor/v1",
+            "assurance-release-head/v1",
+            "authorization-artifact/v1",
+            "authorization-capability-preflight/v1",
+            "candidate-equivalence-transfer/v1",
+            "candidate-install-verification/v1",
+            "channel-artifact-manifest/v1",
+            "channel-publication-receipt/v1",
+            "dispatch-context/v1",
+            "evidence-consumer-disposition/v1",
+            "evidence-consumer-drain-completion/v1",
+            "exceptional-deployment-authorization/v1",
+            "model-identity/v1",
+            "optional-train-start-threshold-evaluation/v1",
+            "pilot-bundle/v1",
+            "pilot-readiness/v1",
+            "preview-publication/v1",
+            "product-evidence-snapshot/v1",
+            "product-exposure-floor-evaluation/v1",
+            "product-gate-generation/v1",
+            "product-gate-producer-consumer-binding/v1",
+            "product-gate-record/v1",
+            "product-gate-sequence-head/v1",
+            "product-gate-series-controller/v1",
+            "product-gate-trusted-time-order/v1",
+            "product-threshold-definition/v1",
+            "profile-lifecycle-transition/v1",
+            "qualification-bundle/v1",
+            "release-candidate-manifest/v1",
+            "required-claim-manifest/v1",
+            "rollback-consumption-receipt/v1",
+            "rollback-nonce-state/v1",
+            "signature-envelope/v1",
+            "source-event-identity/v1",
+            "statistical-bundle-close-receipt/v1",
+            "statistical-checkpoint/v1",
+            "statistical-registration/v1",
+            "structural-exploratory-topology-report/v1",
+            "veto-record/v1"
+          ],
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "dependencies": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "current": "#/$defs/V1CurrentDependency",
+                "external": "#/$defs/V1ExternalDependency",
+                "historical": "#/$defs/V1HistoricalDependency",
+                "projection": "#/$defs/V1ProjectionDependency"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/V1CurrentDependency"
+              },
+              {
+                "$ref": "#/$defs/V1ProjectionDependency"
+              },
+              {
+                "$ref": "#/$defs/V1ExternalDependency"
+              },
+              {
+                "$ref": "#/$defs/V1HistoricalDependency"
+              }
+            ]
+          },
+          "maxItems": 2048,
+          "title": "Dependencies",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "instance_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Instance Id",
+          "type": "string"
+        },
+        "lineage_positions": {
+          "items": {
+            "$ref": "#/$defs/V1LineagePosition"
+          },
+          "maxItems": 16,
+          "title": "Lineage Positions",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "scope_digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Scope Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_id",
+        "instance_id",
+        "scope_digest",
+        "lineage_positions",
+        "dependencies"
+      ],
+      "title": "V1DigestSubject",
+      "type": "object"
+    },
+    "V1ExternalDependency": {
+      "additionalProperties": false,
+      "properties": {
+        "binding_role": {
+          "enum": [
+            "policy",
+            "trust",
+            "schema",
+            "build",
+            "method",
+            "source-ledger"
+          ],
+          "title": "Binding Role",
+          "type": "string"
+        },
+        "kind": {
+          "const": "external",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/V1ExternalReference"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "binding_role"
+      ],
+      "title": "V1ExternalDependency",
+      "type": "object"
+    },
+    "V1ExternalReference": {
+      "additionalProperties": false,
+      "properties": {
+        "dependency_kind": {
+          "enum": [
+            "policy",
+            "trust",
+            "schema",
+            "build",
+            "method",
+            "source-ledger"
+          ],
+          "title": "Dependency Kind",
+          "type": "string"
+        },
+        "digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Digest",
+          "type": "string"
+        },
+        "digest_basis": {
+          "enum": [
+            "exact-file-bytes",
+            "domain-separated-projection"
+          ],
+          "title": "Digest Basis",
+          "type": "string"
+        },
+        "instance_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Instance Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "external",
+          "title": "Kind",
+          "type": "string"
+        },
+        "projection_domain": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Projection Domain"
+        }
+      },
+      "required": [
+        "kind",
+        "dependency_kind",
+        "instance_id",
+        "digest",
+        "digest_basis",
+        "projection_domain"
+      ],
+      "title": "V1ExternalReference",
+      "type": "object"
+    },
+    "V1HistoricalDependency": {
+      "additionalProperties": false,
+      "properties": {
+        "ancestry_proof": {
+          "$ref": "#/$defs/V1ExternalReference"
+        },
+        "binding_role": {
+          "enum": [
+            "source_candidate",
+            "expected_predecessor",
+            "committed_predecessor_release_basis",
+            "parent_generation",
+            "already_committed_basis_time",
+            "signed_predecessor_state",
+            "expected_store_predecessor",
+            "accepted_predecessor_checkpoint"
+          ],
+          "title": "Binding Role",
+          "type": "string"
+        },
+        "kind": {
+          "const": "historical",
+          "title": "Kind",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/V1LineageScope"
+        },
+        "source_index": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Source Index",
+          "type": "integer"
+        },
+        "target": {
+          "$ref": "#/$defs/V1ContractReference"
+        },
+        "target_index": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Target Index",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "binding_role",
+        "scope",
+        "source_index",
+        "target_index",
+        "ancestry_proof"
+      ],
+      "title": "V1HistoricalDependency",
+      "type": "object"
+    },
+    "V1LineagePosition": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "scope": {
+          "$ref": "#/$defs/V1LineageScope"
+        }
+      },
+      "required": [
+        "scope",
+        "index"
+      ],
+      "title": "V1LineagePosition",
+      "type": "object"
+    },
+    "V1LineageScope": {
+      "additionalProperties": false,
+      "properties": {
+        "scope_id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Scope Id",
+          "type": "string"
+        },
+        "scope_kind": {
+          "enum": [
+            "series",
+            "family",
+            "registry"
+          ],
+          "title": "Scope Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope_kind",
+        "scope_id"
+      ],
+      "title": "V1LineageScope",
+      "type": "object"
+    },
+    "V1ProjectionDependency": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "projection",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "discriminator": {
+            "mapping": {
+              "contract": "#/$defs/V1ContractReference",
+              "projection": "#/$defs/V1ProjectionReference"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/V1ContractReference"
+            },
+            {
+              "$ref": "#/$defs/V1ProjectionReference"
+            }
+          ],
+          "title": "Target"
+        }
+      },
+      "required": [
+        "kind",
+        "target"
+      ],
+      "title": "V1ProjectionDependency",
+      "type": "object"
+    },
+    "V1ProjectionReference": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+          "title": "Digest",
+          "type": "string"
+        },
+        "kind": {
+          "const": "projection",
+          "title": "Kind",
+          "type": "string"
+        },
+        "projection_id": {
+          "enum": [
+            "complete-pair-universe/v1",
+            "matching-graph/v1",
+            "matching-history-projection/v1",
+            "matching-witness-candidate-set/v1"
+          ],
+          "title": "Projection Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "projection_id",
+        "digest"
+      ],
+      "title": "V1ProjectionReference",
+      "type": "object"
+    }
+  },
+  "$id": "https://acblabs.github.io/agent-assure/schemas/v1.0.0rc1/required-claim-manifest.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_kind": {
+      "const": "required-claim-manifest",
+      "title": "Artifact Kind",
+      "type": "string"
+    },
+    "candidate_subject_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Candidate Subject Digest",
+      "type": "string"
+    },
+    "compiler_profile_reference": {
+      "$ref": "#/$defs/V1ExternalReference"
+    },
+    "compositions": {
+      "items": {
+        "$ref": "#/$defs/ClaimScopeComposition"
+      },
+      "maxItems": 256,
+      "title": "Compositions",
+      "type": "array"
+    },
+    "contract_id": {
+      "const": "required-claim-manifest/v1",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "dependency_graph": {
+      "$ref": "#/$defs/V1DigestGraph"
+    },
+    "policy_reference": {
+      "$ref": "#/$defs/V1ExternalReference"
+    },
+    "record_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Record Id",
+      "type": "string"
+    },
+    "requirements": {
+      "items": {
+        "$ref": "#/$defs/RequiredClaimRow"
+      },
+      "maxItems": 256,
+      "minItems": 1,
+      "title": "Requirements",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0.0rc1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Scope Digest",
+      "type": "string"
+    },
+    "self_digest": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+      "title": "Self Digest",
+      "type": "string"
+    },
+    "signature_policy_reference": {
+      "$ref": "#/$defs/V1ExternalReference"
+    },
+    "signature_profile": {
+      "const": "signature-envelope/v1",
+      "title": "Signature Profile",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract_id",
+    "artifact_kind",
+    "schema_version",
+    "record_id",
+    "scope_digest",
+    "self_digest",
+    "dependency_graph",
+    "candidate_subject_digest",
+    "policy_reference",
+    "compiler_profile_reference",
+    "signature_profile",
+    "signature_policy_reference",
+    "requirements",
+    "compositions"
+  ],
+  "title": "RequiredClaimManifest",
+  "type": "object"
+}

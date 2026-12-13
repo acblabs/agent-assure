@@ -46,7 +46,10 @@ from agent_assure.onboarding.path_safety import (
 )
 from agent_assure.privacy.detectors import PRIVACY_PROFILE_DIGEST, PRIVACY_PROFILE_ID
 from agent_assure.schema.campaign import CORE_MUTATION_CATALOG_ID
-from agent_assure.schema.common import MACHINE_IDENTIFIER_SCHEMA_VERSION
+from agent_assure.schema.common import (
+    MACHINE_IDENTIFIER_SCHEMA_VERSION,
+    require_legacy_emission_supported,
+)
 from agent_assure.schema.efficacy import ThreatApplicabilityManifest
 from agent_assure.schema.provenance import Provenance
 from agent_assure.schema.run import (
@@ -147,6 +150,7 @@ def scaffold_controls_mutation(directory: Path) -> ScaffoldResult:
 
 def expected_scaffold_files() -> dict[str, bytes]:
     """Return the complete byte-stable managed generation."""
+    require_legacy_emission_supported(__version__, operation="expected_scaffold_files")
     suite_bytes = _suite_yaml().encode("utf-8")
     threat_manifest_text = _threat_manifest_yaml()
     loaded = load_yaml_nodes_text(suite_bytes.decode("utf-8"), label="onboarding suite YAML")

@@ -1,0 +1,110 @@
+{
+  "artifact_kind": "run-set",
+  "completion_status": "complete",
+  "execution_mode": "fixture",
+  "fixture_manifest_digest": "17e6f96f8acb1d6724eed1a8a54de185a2956e205d22689ee9ba90cd3964dec5",
+  "privacy_profile_digest": "c14c0f46e64c25be871235d93c6123c3a3bf3e92fa86824bbf33dbe8bc2a720d",
+  "privacy_profile_id": "agent-assure/privacy-detectors/v9",
+  "protocol_digest": null,
+  "protocol_id": null,
+  "runs": [
+    {
+      "adapter_id": null,
+      "artifact_kind": "agent-run-record",
+      "attempt_count": null,
+      "case_id": "material-evidence-case",
+      "claim_evidence_links": [
+        {
+          "artifact_kind": "claim-evidence-link",
+          "claim_id": "material-claim",
+          "evidence_ref_id": "synthetic-evidence",
+          "schema_version": "0.6.6"
+        }
+      ],
+      "claims": [
+        {
+          "artifact_kind": "claim-record",
+          "claim_id": "material-claim",
+          "schema_version": "0.6.6"
+        }
+      ],
+      "cluster_id": null,
+      "completed_at_utc": null,
+      "completion_tokens": null,
+      "estimated_cost_source": null,
+      "estimated_cost_usd": null,
+      "evidence_items": [
+        {
+          "artifact_kind": "evidence-item",
+          "content_digest": "057983ab20cddf781a72fa7e7abd22799791e4334e3f612ffef8670571979f2c",
+          "ref_id": "synthetic-evidence",
+          "schema_version": "0.6.6",
+          "source_id": "synthetic-source"
+        }
+      ],
+      "evidence_refs": [
+        {
+          "artifact_kind": "evidence-ref",
+          "claim_ids": [
+            "material-claim"
+          ],
+          "ref_id": "synthetic-evidence",
+          "schema_version": "0.6.6",
+          "source_id": "synthetic-source"
+        }
+      ],
+      "exclusion_reason": null,
+      "execution_mode": "fixture",
+      "human_review_performed": false,
+      "human_review_required": false,
+      "input_summary": "Synthetic fixture input.",
+      "latency_ms": null,
+      "model": null,
+      "observation_id": null,
+      "observation_status": "included",
+      "outcome": "approved",
+      "output_summary": "Synthetic fixture output supported by local evidence.",
+      "pipeline_id": "controls-mutation.quickstart",
+      "policy_results": [],
+      "prompt_tokens": null,
+      "provenance": {
+        "artifact_kind": "provenance",
+        "code_digest": null,
+        "configuration_digest": null,
+        "fixture_manifest_digest": "17e6f96f8acb1d6724eed1a8a54de185a2956e205d22689ee9ba90cd3964dec5",
+        "model_identifier": null,
+        "policy_bundle_digest": null,
+        "prompt_digest": null,
+        "retrieval_corpus_digest": null,
+        "schema_version": "0.6.6",
+        "tool_schema_digest": null
+      },
+      "provider": null,
+      "provider_api_version": null,
+      "provider_region": null,
+      "provider_response_id": null,
+      "provider_sdk": null,
+      "randomization_block_id": null,
+      "rate_limit_events": null,
+      "recommendation": "approve",
+      "repetition_index": null,
+      "resolved_model": null,
+      "retry_count": null,
+      "run_id": "material-evidence-case-run",
+      "schedule_index": null,
+      "schema_version": "0.6.6",
+      "source_group_id": null,
+      "started_at_utc": null,
+      "tools": [],
+      "total_tokens": null,
+      "traceparent": null,
+      "tracestate": null
+    }
+  ],
+  "runset_id": "controls-mutation-quickstart-runset",
+  "schema_version": "0.6.6",
+  "stop_reasons": [],
+  "suite_digest": "09ec7c0dfc259c6899cc3ec548da69031fe3c4eda8738797bc426db4e397cb44",
+  "suite_id": "controls-mutation-quickstart",
+  "suite_version": "1.0.0"
+}
