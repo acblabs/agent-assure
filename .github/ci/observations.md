@@ -4,6 +4,11 @@ The `engineering checks` aggregate requires all 12 source jobs. The original 11
 jobs run their existing checks. The `development-policy` job runs the transport
 tests, including two offline observations of the same source attempt.
 
+The minimum-dependency lane uses CPython 3.11.17 for its Python 3.11 job.
+This is the tagged release's verified interpreter with the same dependency
+lock and complete test suite. The rolling Python 3.11 release check remains
+in the main test matrix.
+
 After a successful push to `main`, the read-only `Engineering evidence`
 workflow verifies the source workflow ID, tested commit and tree, all 22
 expanded jobs including the aggregate, and the uploaded ZIP digest. It reads

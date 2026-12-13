@@ -72,7 +72,9 @@ def test_ci_qualifies_declared_dependency_lower_bounds_on_supported_python_edges
     setup = next(
         step for step in steps if str(step.get("uses", "")).startswith("actions/setup-python@")
     )
-    assert setup["with"]["python-version"] == "${{ matrix.python-version }}"
+    assert setup["with"]["python-version"] == (
+        "${{ matrix.python-version == '3.11' && '3.11.17' || matrix.python-version }}"
+    )
 
     commands = "\n".join(str(step.get("run", "")) for step in steps)
     assert "python -m pip install --require-hashes -r requirements-min.lock" in commands
