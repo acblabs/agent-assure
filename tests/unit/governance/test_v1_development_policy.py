@@ -318,7 +318,7 @@ def checks(
 
 
 def test_january_7_isolation_integration_and_revocation(
-    authority_repo: tuple[Path, str, str], tmp_path: Path
+    authority_repo: tuple[Path, str, str], tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     repo, base, tree = authority_repo
     numeric = ["--operation", "isolated"]
@@ -339,7 +339,11 @@ def test_january_7_isolation_integration_and_revocation(
     for upper, expected in ((lower, 1), (Fraction(333334, 1000000), 0)):
         passed = all(lower <= value <= upper for value in (lower, Fraction(1, 3)))
         evidence = checks(report, state, grant, base, tree, passed)
+        capsys.readouterr()
         assert policy.main(integration + evidence, now=JANUARY_7) == expected
+    output = json.loads(capsys.readouterr().out)
+    assert output["trusted_head"] == head
+    assert output["check_report_digest"] == policy.digest(report.read_bytes())
     passing = json.loads(report.read_bytes())
     for replacement in (
         {"checks": {"exact-boundaries": "passed"}},
@@ -747,6 +751,24 @@ def test_local_preflight_reports_cached_scope_without_granting_authority(
         "candidate": base,
         "status": "within_cached_scope",
     }
+    isolated = ["--operation", "isolated"]
+    check = arguments(repo, head, base, "V1-NUM-99", "enclosures")
+    assert policy.main(check + isolated, now=JANUARY_7) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "effect": "isolated",
+        "ticket": "V1-NUM-99",
+        "scope": "enclosures",
+        "work_package": None,
+        "candidate": base,
+        "tree": tree,
+        "trusted_head": head,
+    }
+    invalid_head = "synthetic-invalid-head"
+    rejected = arguments(repo, invalid_head, base, "V1-NUM-99", "enclosures")
+    assert policy.main(rejected + isolated, now=JANUARY_7) == 1
+    rejected_output = capsys.readouterr()
+    assert rejected_output.out == ""
+    assert invalid_head not in rejected_output.err
     state.batches[0].status = "revoked"
     select(repo, state)
     assert policy.main(command, now=JANUARY_7) == 1

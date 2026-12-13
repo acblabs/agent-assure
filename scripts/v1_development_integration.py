@@ -182,7 +182,8 @@ def check_integration(
     if args.checks is None or args.trusted_checks_digest is None:
         raise PolicyError("trusted CI check evidence required")
     raw = Path(args.checks).read_bytes()
-    if digest(raw) != args.trusted_checks_digest:
+    report_digest = digest(raw)
+    if report_digest != args.trusted_checks_digest:
         raise PolicyError("CI report differs from the trusted job output digest")
     report = CheckReport.read(raw)
     bindings = (state.policy_digest, batch.id, grant.ticket, grant.scope, candidate, tree)
@@ -227,7 +228,7 @@ def check_integration(
             wheel_digest = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
         if wheel_digest != report.wheel_digest:
             raise PolicyError("installed wheel identity mismatch")
-    decision["check_report_digest"] = args.trusted_checks_digest
+    decision["check_report_digest"] = report_digest
     if args.operation == "integrate-writer":
         decision["writer_acceptance_digests"] = check_writers(
             args, state, grant, report, batch.dependency_locks

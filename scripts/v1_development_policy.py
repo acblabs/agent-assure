@@ -364,17 +364,17 @@ def dispatch(args: argparse.Namespace, *, now: datetime) -> dict[str, object]:
         "work_package": grant.work_package,
         "candidate": candidate,
         "tree": tree,
-        "trusted_head": args.trusted_head,
     }
     if args.operation != "isolated":
         from scripts.v1_development_integration import check_integration
 
         decision.update(check_integration(args, state, batch, grant, candidate, tree))
-    if (
+    current_head = oid(
         git(repo, "rev-parse", "--verify", PROTECTED_REF + "^{commit}").decode().strip()
-        != args.trusted_head
-    ):
+    )
+    if current_head != args.trusted_head:
         raise PolicyError("protected owner head changed during verification")
+    decision["trusted_head"] = current_head
     return decision
 
 
@@ -427,17 +427,18 @@ def main(argv: list[str] | None = None, *, now: datetime | None = None) -> int:
             else:
                 print(policy_digest(args.repo, args.commit, isolated=args.operation == "isolated"))
         elif args.command == "preflight":
-            args.trusted_head = (
+            cached_head = oid(
                 git(args.repo, "rev-parse", "--verify", PROTECTED_REF + "^{commit}")
                 .decode()
                 .strip()
             )
+            args.trusted_head = cached_head
             dispatch(args, now=now or datetime.now(UTC))
             print(
                 json.dumps(
                     {
                         "authorization_effect": "none",
-                        "cached_head": args.trusted_head,
+                        "cached_head": cached_head,
                         "candidate": args.candidate,
                         "status": "within_cached_scope",
                     },
