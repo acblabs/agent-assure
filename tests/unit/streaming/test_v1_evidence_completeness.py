@@ -49,7 +49,9 @@ def observation(label: str) -> ordering.OrderingObservation:
     epoch, raw_index, *extra = label.split(":")
     index = int(raw_index)
     variant = extra[0] if extra else ""
-    mode = "transport_only" if variant == "transport" else "authoritative_producer_local"
+    mode: ordering.OrderingBasis = (
+        "transport_only" if variant == "transport" else "authoritative_producer_local"
+    )
     selected = domain(epoch)
     return ordering.OrderingObservation(
         identity=SourceEventIdentity(
@@ -131,9 +133,8 @@ def fixture_admission(
             for item in shard.observations
             if item.source_sequence is not None
         )
-        requests.update(
-            item.admission_request() for item in (*shard.markers, *shard.gap_clearances)
-        )
+        requests.update(item.admission_request() for item in shard.markers)
+        requests.update(item.admission_request() for item in shard.gap_clearances)
     bindings = {
         item: ordering.AdmissionBinding(request=item, verification_evidence_digest=VERIFIED)
         for item in requests
@@ -148,7 +149,7 @@ def test_frozen_consumer_cases_and_every_restart(case: dict[str, Any]) -> None:
     shards = tuple(map(decode, frames))
     admission = fixture_admission(shards)
     full = evidence.replay_fixture_coverage(shards, admission=admission)
-    accepted = {}
+    accepted: dict[ordering.SequenceDomain, ordering.TerminalClosure] = {}
     for length, frame in enumerate(frames, start=1):
         prefix = evidence.replay_fixture_coverage(shards[:length], admission=admission)
         result = prefix.result
