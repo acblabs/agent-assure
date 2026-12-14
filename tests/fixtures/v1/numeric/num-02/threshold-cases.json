@@ -1,0 +1,128 @@
+[
+  {
+    "id": "margin-below",
+    "threshold": "1/2",
+    "lower": "499/1000",
+    "upper": "499/1000",
+    "quantum": "1/1000",
+    "exact": "strictly_below",
+    "enclosed": "strictly_below"
+  },
+  {
+    "id": "margin-equal",
+    "threshold": "1/2",
+    "lower": "1/2",
+    "upper": "1/2",
+    "quantum": "1/1000",
+    "exact": "inconclusive",
+    "enclosed": "inconclusive"
+  },
+  {
+    "id": "margin-above",
+    "threshold": "1/2",
+    "lower": "501/1000",
+    "upper": "501/1000",
+    "quantum": "1/1000",
+    "exact": "strictly_above",
+    "enclosed": "strictly_above"
+  },
+  {
+    "id": "margin-above-too-coarse",
+    "threshold": "1/2",
+    "lower": "501/1000",
+    "upper": "503/1000",
+    "quantum": "1/100",
+    "exact": "strictly_above",
+    "enclosed": "inconclusive"
+  },
+  {
+    "id": "alpha-below",
+    "threshold": "1/20",
+    "lower": "49/1000",
+    "upper": "49/1000",
+    "quantum": "1/1000",
+    "exact": "strictly_below",
+    "enclosed": "strictly_below"
+  },
+  {
+    "id": "alpha-equal",
+    "threshold": "1/20",
+    "lower": "1/20",
+    "upper": "1/20",
+    "quantum": "1/1000",
+    "exact": "inconclusive",
+    "enclosed": "inconclusive"
+  },
+  {
+    "id": "alpha-above",
+    "threshold": "1/20",
+    "lower": "51/1000",
+    "upper": "51/1000",
+    "quantum": "1/1000",
+    "exact": "strictly_above",
+    "enclosed": "strictly_above"
+  },
+  {
+    "id": "alpha-below-too-coarse",
+    "threshold": "1/20",
+    "lower": "47/1000",
+    "upper": "49/1000",
+    "quantum": "1/100",
+    "exact": "strictly_below",
+    "enclosed": "inconclusive"
+  },
+  {
+    "id": "alpha-lower-touch",
+    "threshold": "1/20",
+    "lower": "1/20",
+    "upper": "51/1000",
+    "quantum": "1/1000",
+    "exact": "inconclusive",
+    "enclosed": "inconclusive"
+  },
+  {
+    "id": "alpha-upper-touch",
+    "threshold": "1/20",
+    "lower": "49/1000",
+    "upper": "1/20",
+    "quantum": "1/1000",
+    "exact": "inconclusive",
+    "enclosed": "inconclusive"
+  },
+  {
+    "id": "margin-straddled",
+    "threshold": "1/2",
+    "lower": "499/1000",
+    "upper": "501/1000",
+    "quantum": "1/100",
+    "exact": "inconclusive",
+    "enclosed": "inconclusive"
+  },
+  {
+    "id": "negative-threshold-below",
+    "threshold": "-1/3",
+    "lower": "-7/20",
+    "upper": "-17/50",
+    "quantum": "1/100",
+    "exact": "strictly_below",
+    "enclosed": "strictly_below"
+  },
+  {
+    "id": "below-binary64-resolution",
+    "threshold": "1",
+    "lower": "99999999999999999999/100000000000000000000",
+    "upper": "99999999999999999999/100000000000000000000",
+    "quantum": "1/100000000000000000000",
+    "exact": "strictly_below",
+    "enclosed": "strictly_below"
+  },
+  {
+    "id": "above-binary64-resolution",
+    "threshold": "1",
+    "lower": "100000000000000000001/100000000000000000000",
+    "upper": "100000000000000000001/100000000000000000000",
+    "quantum": "1/100000000000000000000",
+    "exact": "strictly_above",
+    "enclosed": "strictly_above"
+  }
+]
