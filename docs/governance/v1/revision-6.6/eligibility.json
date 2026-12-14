@@ -12,6 +12,13 @@
         "V1-TRUST-01"
       ],
       "packages": {}
+    },
+    "V1-EVID-01": {
+      "inputs": [
+        "V1-BASE-02",
+        "V1-SCHEMA-01"
+      ],
+      "packages": {}
     }
   }
 }
