@@ -256,3 +256,52 @@ def test_evaluation_requires_replay_context_and_is_bounded(monkeypatch: pytest.M
     monkeypatch.setattr(evidence, "MAX_ORDERING_PROJECTION_BYTES", 1)
     with pytest.raises(ValueError, match="projection byte bound"):
         evidence.replay_fixture_coverage((original,), admission=lambda _: None)
+
+
+def test_resume_keeps_exact_prefix_admissions_with_suffix_only_resolver() -> None:
+    case = next(
+        item
+        for item in CASES
+        if item["name"] == "restart creates an obligation despite closed predecessor"
+    )
+    shards = tuple(map(decode, case["frames"]))
+    prefix = evidence.replay_fixture_coverage(shards[:1], admission=fixture_admission(shards[:1]))
+    original = prefix.result.domains[0].accepted_closure
+    assert original is not None
+    assert original.marker_subject_digest is not None and original.gap_subject_digest is not None
+    suffix = shards[1:]
+    resumed = prefix.resume(suffix, admission=fixture_admission(suffix)).result
+    assert resumed.status == "complete"
+    assert resumed.domains[0].accepted_closure == original
+    assert (
+        resumed
+        == evidence.replay_fixture_coverage(shards, admission=fixture_admission(shards)).result
+    )
+
+
+def test_resume_keeps_rejected_prefix_bindings_and_admits_new_exact_clearance() -> None:
+    first = decode(
+        {
+            "roster": ["e1"],
+            "records": ["e1:7", "e1:8"],
+            "markers": ["e1"],
+            "gaps": ["e1"],
+        }
+    )
+    prefix = evidence.replay_fixture_coverage(
+        (first,), admission=fixture_admission((first,), withhold="gap_clearance")
+    )
+    assert prefix.result.status == "incomplete"
+    repeated = prefix.resume((first,), admission=fixture_admission((first,)))
+    assert repeated.result.status == "incomplete"
+    assert repeated.result.domains[0].accepted_closure is None
+
+    later_receipt = ordering.GapClearance.model_validate(
+        first.gap_clearances[0].model_dump() | {"provenance_digest": VERIFIED}
+    )
+    suffix = evidence.EvidenceShard(roster=first.roster, gap_clearances=(later_receipt,))
+    completed = repeated.resume((suffix,), admission=fixture_admission((suffix,))).result
+    selected = completed.domains[0].accepted_closure
+    assert completed.status == "complete"
+    assert selected is not None
+    assert selected.gap_subject_digest == later_receipt.admission_request().subject_digest

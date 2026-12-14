@@ -84,16 +84,28 @@ class EvidenceCoverage:
 
 @dataclass(frozen=True)
 class EvidenceCoverageReplay:
-    """Fixture inputs and their conditional coverage result."""
+    """Verifier-owned in-memory fixture inputs and their conditional result."""
 
     shards: tuple[EvidenceShard, ...]
     result: EvidenceCoverage
+    _admissions: tuple[tuple[AdmissionRequest, AdmissionBinding | None], ...] = field(repr=False)
 
     def resume(
         self, shards: Iterable[EvidenceShard], *, admission: AdmissionResolver
     ) -> EvidenceCoverageReplay:
-        """Replay retained inputs with a suffix under verifier-supplied admission."""
-        return replay_fixture_coverage(chain(self.shards, shards), admission=admission)
+        """Replay the exact prefix bindings and resolve new requests in the suffix.
+
+        Remember missing bindings as well as accepted ones so the suffix cannot
+        retroactively admit a prefix. Derive results from the replayed inputs.
+        """
+        prior = dict(self._admissions)
+
+        def resolve(request: AdmissionRequest) -> AdmissionBinding | None:
+            if request in prior:
+                return prior[request]
+            return admission(request)
+
+        return replay_fixture_coverage(chain(self.shards, shards), admission=resolve)
 
 
 @dataclass
@@ -304,4 +316,6 @@ def replay_fixture_coverage(
         history.append(shard)
     if not history:
         raise ValueError("evidence replay requires an initial shard with a predicate roster")
-    return EvidenceCoverageReplay(tuple(history), replay.result(history[-1].roster))
+    return EvidenceCoverageReplay(
+        tuple(history), replay.result(history[-1].roster), tuple(replay.admissions.items())
+    )
