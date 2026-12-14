@@ -1,14 +1,91 @@
 {
   "format": "agent-assure-development-authority/1",
   "revision": "6.6",
-  "status": "proposed",
-  "owner": null,
-  "owner_control_verified": false,
-  "policy_digest": null,
-  "isolated_policy_digest": null,
-  "effective_at": null,
+  "status": "adopted",
+  "owner": "acblabs",
+  "owner_control_verified": true,
+  "policy_digest": "sha256:92f3866023d609648d6b2baba4428e115046123072880e7e5d0c32fe30038094",
+  "isolated_policy_digest": "sha256:7c280f47c22f8dcc4024399095dbdcfb104c6afdf125b924e85f19e59434855c",
+  "effective_at": "2026-12-14T02:45:16Z",
   "schema_competence_evidence": null,
   "writer_contracts": [],
   "accepted_writer_digests": [],
-  "batches": []
+  "batches": [
+    {
+      "id": "s4-num-trust-isolated-01",
+      "sprint": 4,
+      "status": "active",
+      "base_commit": "300cd530aaa21ddb4e0beb074571fccafaac8693",
+      "base_tree": "c78c5c809e25e5e071c1b8232290681fb9ea09ec",
+      "dependency_locks": {
+        "requirements.lock": "sha256:2de9fca12aabe466ecbc6b6586b6fd24333c0401a60f65fb627627399d65fea2"
+      },
+      "grants": [
+        {
+          "ticket": "V1-NUM-02",
+          "scope": "decision-serialization",
+          "work_package": null,
+          "eligibility_digest": "sha256:1320dd1dc57f1138fb29a18520825c7039ab0270a9fcb3372e359b53c1b5b90a",
+          "integration": "none",
+          "design_inputs": {
+            "docs/adr/0006-canonicalization-profile.md": "sha256:f339ee40021baaebf7ce696f4cfa84b355ae115c6afae18a56ef6819067994e8",
+            "docs/adr/0013-deterministic-and-stochastic-semantics.md": "sha256:86055c01998ac9122d754d830f8e2637ffb8124c34e8a1149cde56737388c16b",
+            "src/agent_assure/canonical/v1_numbers.py": "sha256:5e62e260965ca0d7cd904249cff350b7b7358371713c58bb2319a714275f21f7",
+            "src/agent_assure/schema/v1_base.py": "sha256:09cbaa3709eba81e5352aafa4f0b3bac7f9fb7d32cdcbd8c93cc3aaeb249ba01",
+            "src/agent_assure/schema/v1_statistics.py": "sha256:b40c48b646e47abf2202513b6bda3447274a5dd221eb2fe27cc9d647214f1b74",
+            "src/agent_assure/statistics/v1_number_serialization.py": "sha256:998f1e1ff756dd5ac98ada8d8f58297da2df8b48aab089ed2404071dd3b8729c",
+            "tests/fixtures/v1/numeric/NUM-01A-vectors.json": "sha256:f6569c963cde073f5165fa4255d047bef4765c03c9e7e016fcbf69a0f4a9bfa6",
+            "tests/unit/canonical/test_v1_numbers.py": "sha256:210a562fbb1e9a209d4cc12680253d2375594bbfd6bf446f16ee398cc1b332e4",
+            "tests/unit/statistics/test_v1_number_serialization.py": "sha256:362fffc849a799c5f1cb6464428b680f1c590b015761808deddf62253d0a963b"
+          },
+          "change_roots": [
+            "src/agent_assure/canonical/v1_decision_serialization.py",
+            "tests/unit/canonical/test_v1_decision_serialization.py",
+            "tests/fixtures/v1/numeric/num-02"
+          ],
+          "interface_checks": {},
+          "outside_scope_inputs": {},
+          "writers": [],
+          "writer_consumer": null,
+          "check_recipe": null,
+          "check_recipe_digest": null,
+          "required_checks": [],
+          "wheel_required": false
+        },
+        {
+          "ticket": "V1-TRUST-02",
+          "scope": "synthetic-trust-eligibility",
+          "work_package": null,
+          "eligibility_digest": "sha256:7cef0ca30de79c696b180af5fc9acacaaac8fd8c1a04ebefee5830f86fb36a37",
+          "integration": "none",
+          "design_inputs": {
+            "docs/adr/0012-signature-claim-boundary.md": "sha256:355817ec60371ad24c3457810a5370fe353ee5929cdcd7ccc14d82ad5989af3e",
+            "docs/adr/0014-llm-judgments-are-advisory.md": "sha256:dd772f4779338d1ac5e6e9b942bd5e89e7f693ed60223de065984652034082ff",
+            "schemas/v1.0.0rc1/compatibility-matrix.json": "sha256:871646cd5e417b21bcd811610c3c4d69d5a1f5e669ab2e69c8f9632e7600aff0",
+            "schemas/v1.0.0rc1/signature-envelope.schema.json": "sha256:ea60c19851499877ee01b640d61d2adbdbae99c9cdeae85cb75e1bdfba9b0c4b",
+            "src/agent_assure/release_trust/v1_serialization.py": "sha256:73fcdd5926c07dccbb425d58b63923054b25521ee161019c0cd7e3a9984887b9",
+            "src/agent_assure/schema/run.py": "sha256:6e9e9895634bc76f46e32e394c8b054c61dae49d0fc918f4ffa4e2be28d000c6",
+            "src/agent_assure/schema/v1_identity.py": "sha256:023b3126edc1d9c54eeae2b1046eef712f08dee7d0bddd4538ab96ed6eab3706",
+            "tests/fixtures/v1/trust-01a-cases.json": "sha256:22bc6d3f62f6fa24cc082d2b0a6b07dcdf926b529d1393cfa9801f60a5941157",
+            "tests/fixtures/v1/trust-01a-standard-envelope.json": "sha256:feae3b8bfdad11ebb28145af6e0314f18f2ff66e86e2d15d4dd435a2ee49faec",
+            "tests/fixtures/v1/trust-01a-urlsafe-envelope.json": "sha256:d530a076052a8cc512240b0926cefa915f81fb0e503ba6e88c4655e21f8a5a01",
+            "tests/unit/release/test_v1_trust_serialization.py": "sha256:d96f738ffa95f659cdb54ceea5f757168078caf80ef736afcd429b85197fb2bb"
+          },
+          "change_roots": [
+            "src/agent_assure/policies/v1_trust_eligibility.py",
+            "tests/unit/policies/test_v1_trust_eligibility.py",
+            "tests/fixtures/v1/trust-02"
+          ],
+          "interface_checks": {},
+          "outside_scope_inputs": {},
+          "writers": [],
+          "writer_consumer": null,
+          "check_recipe": null,
+          "check_recipe_digest": null,
+          "required_checks": [],
+          "wheel_required": false
+        }
+      ]
+    }
+  ]
 }

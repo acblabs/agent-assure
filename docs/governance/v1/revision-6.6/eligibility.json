@@ -1,4 +1,17 @@
 {
   "format": "agent-assure-development-eligibility/1",
-  "tickets": {}
+  "tickets": {
+    "V1-NUM-02": {
+      "inputs": [
+        "V1-NUM-01"
+      ],
+      "packages": {}
+    },
+    "V1-TRUST-02": {
+      "inputs": [
+        "V1-TRUST-01"
+      ],
+      "packages": {}
+    }
+  }
 }
