@@ -32,6 +32,31 @@ jobs:
         run: test "$GITHUB_JOB" = test
       - name: Check current development static and dependency contracts
         run: make lint type dependency-lock-freshness
+      - name: Check Sprint 4 decision serialization and numeric regressions
+        if: matrix.python-version == '3.11'
+        shell: bash
+        run: |
+          tests=(
+            tests/unit/canonical/test_v1_numbers.py
+            tests/unit/statistics/test_v1_number_serialization.py
+          )
+          prototype=tests/unit/canonical/test_v1_decision_serialization.py
+          if git cat-file -e "HEAD:$prototype" 2>/dev/null; then
+            tests+=("$prototype")
+          fi
+          python -m pytest -p no:cacheprovider --fail-on-skip \
+            --basetemp "$RUNNER_TEMP/pytest-s4-numeric" "${tests[@]}"
+      - name: Check Sprint 4 synthetic trust eligibility and signature regressions
+        if: matrix.python-version == '3.11'
+        shell: bash
+        run: |
+          tests=(tests/unit/release/test_v1_trust_serialization.py)
+          prototype=tests/unit/policies/test_v1_trust_eligibility.py
+          if git cat-file -e "HEAD:$prototype" 2>/dev/null; then
+            tests+=("$prototype")
+          fi
+          python -m pytest -p no:cacheprovider --fail-on-skip \
+            --basetemp "$RUNNER_TEMP/pytest-s4-trust" "${tests[@]}"
       - name: Run every applicable development test at this Python version
         run: >-
           python -m pytest -p no:cacheprovider --s3e3-development-lane
