@@ -1,0 +1,120 @@
+{
+  "cases": [
+    {
+      "name": "complete predicate roster",
+      "frames": [
+        {"roster": ["e1", "other"], "records": ["other:7", "e1:8", "e1:7"], "markers": ["e1", "other"], "gaps": ["e1", "other"], "status": "complete", "domains": {"e1": "complete", "other": "complete"}, "accepted": ["e1", "other"]}
+      ]
+    },
+    {
+      "name": "one required producer remains open",
+      "frames": [
+        {"roster": ["e1", "other"], "records": ["e1:7", "e1:8"], "markers": ["e1"], "gaps": ["e1"], "status": "incomplete", "domains": {"e1": "complete", "other": "incomplete"}, "accepted": ["e1"]}
+      ]
+    },
+    {
+      "name": "early marker then existing epoch closes",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:8"], "markers": ["e1"], "gaps": ["e1"], "status": "incomplete", "domains": {"e1": "incomplete"}, "accepted": []},
+        {"roster": ["e1"], "records": ["e1:7"], "status": "complete", "domains": {"e1": "complete"}, "accepted": ["e1"]}
+      ]
+    },
+    {
+      "name": "mismatched counts fail closed",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:7", "e1:8"], "markers": ["e1:count"], "gaps": ["e1:count"], "status": "invalid", "domains": {"e1": "invalid"}, "accepted": []}
+      ]
+    },
+    {
+      "name": "complete range with wrong ordered identities is invalid without gap clearance",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:7", "e1:8"], "markers": ["e1:reversed"], "status": "invalid", "domains": {"e1": "invalid"}, "accepted": []}
+      ]
+    },
+    {
+      "name": "missing and mismatched clearance cannot close",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:7", "e1:8"], "markers": ["e1"], "gaps": ["e1:reversed"], "status": "incomplete", "domains": {"e1": "incomplete"}, "accepted": []},
+        {"roster": ["e1"], "gaps": ["e1"], "status": "complete", "domains": {"e1": "complete"}, "accepted": ["e1"]}
+      ]
+    },
+    {
+      "name": "restart keeps open predecessor and known loss",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:7", "e1:8"], "markers": ["e1"], "gaps": ["e1"], "loss": ["e1"], "status": "incomplete", "domains": {"e1": "incomplete"}, "accepted": []},
+        {"roster": ["e1", "e2"], "records": ["e2:7", "e2:8"], "markers": ["e2"], "gaps": ["e2"], "status": "incomplete", "domains": {"e1": "incomplete", "e2": "complete"}, "accepted": ["e2"]}
+      ]
+    },
+    {
+      "name": "restart creates an obligation despite closed predecessor",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:7", "e1:8"], "markers": ["e1"], "gaps": ["e1"], "status": "complete", "domains": {"e1": "complete"}, "accepted": ["e1"]},
+        {"roster": ["e1", "e2"], "status": "incomplete", "domains": {"e1": "complete", "e2": "incomplete"}, "accepted": ["e1"]},
+        {"roster": ["e1", "e2"], "records": ["e2:8", "e2:7"], "markers": ["e2"], "gaps": ["e2"], "status": "complete", "domains": {"e1": "complete", "e2": "complete"}, "accepted": ["e1", "e2"]}
+      ]
+    },
+    {
+      "name": "normal producer exit leaves open coverage open",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:7"], "status": "incomplete", "domains": {"e1": "incomplete"}, "accepted": []},
+        {"roster": ["e1"], "producer_exit": "normal", "status": "incomplete", "domains": {"e1": "incomplete"}, "accepted": []}
+      ]
+    },
+    {
+      "name": "equal payloads have distinct identities and exact redelivery is idempotent",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:8", "e1:7"], "markers": ["e1"], "gaps": ["e1"], "status": "complete", "domains": {"e1": "complete"}, "accepted": ["e1"]},
+        {"roster": ["e1"], "records": ["e1:7:again"], "status": "complete", "domains": {"e1": "complete"}, "accepted": ["e1"]}
+      ]
+    },
+    {
+      "name": "conflicting cross shard redelivery preserves the accepted closure",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:7", "e1:8"], "markers": ["e1"], "gaps": ["e1"], "status": "complete", "domains": {"e1": "complete"}, "accepted": ["e1"]},
+        {"roster": ["e1"], "records": ["e1:7:conflict"], "status": "invalid", "domains": {"e1": "invalid"}, "accepted": ["e1"]}
+      ]
+    },
+    {
+      "name": "late qualified position contradicts accepted closure",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:7", "e1:8"], "markers": ["e1"], "gaps": ["e1"], "status": "complete", "domains": {"e1": "complete"}, "accepted": ["e1"]},
+        {"roster": ["e1"], "records": ["e1:9"], "status": "invalid", "domains": {"e1": "invalid"}, "accepted": ["e1"], "closure": {"e1":"profile_required"}}
+      ]
+    },
+    {
+      "name": "admitted global redelivery with changed content invalidates accepted local coverage",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:7", "e1:8"], "markers": ["e1"], "gaps": ["e1"], "status": "complete", "domains": {"e1": "complete"}, "accepted": ["e1"]},
+        {"roster": ["e1"], "records": ["e1:7:global-conflict"], "status": "invalid", "domains": {"e1": "invalid"}, "accepted": ["e1"]}
+      ]
+    },
+    {
+      "name": "global positions deduplicate but cannot close a producer local range",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:7:global", "e1:8:global"], "markers": ["e1"], "gaps": ["e1"], "status": "incomplete", "domains": {"e1": "incomplete"}, "accepted": []},
+        {"roster": ["e1"], "records": ["e1:7:global-again"], "status": "incomplete", "domains": {"e1": "incomplete"}, "accepted": []},
+        {"roster": ["e1"], "records": ["e1:7"], "status": "invalid", "domains": {"e1": "invalid"}, "accepted": []}
+      ]
+    },
+    {
+      "name": "late distinct identity invalidates only its accepted epoch",
+      "frames": [
+        {"roster": ["e1", "e2"], "records": ["e1:7", "e1:8", "e2:7", "e2:8"], "markers": ["e1", "e2"], "gaps": ["e1", "e2"], "status": "complete", "domains": {"e1": "complete", "e2": "complete"}, "accepted": ["e1", "e2"]},
+        {"roster": ["e1", "e2"], "records": ["e1:7:distinct"], "status": "invalid", "domains": {"e1": "invalid", "e2": "complete"}, "accepted": ["e1", "e2"], "closure": {"e1":"invalid", "e2":"closed"}}
+      ]
+    },
+    {
+      "name": "unrecognized in-scope domain holds while foreign scope stays separate",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:7", "e1:8", "foreign:7"], "markers": ["e1"], "gaps": ["e1"], "status": "complete", "domains": {"e1": "complete"}, "accepted": ["e1"]},
+        {"roster": ["e1"], "records": ["e2:7"], "status": "incomplete", "domains": {"e1": "complete"}, "accepted": ["e1"], "unknown": ["e2"]}
+      ]
+    },
+    {
+      "name": "unresolved predicate membership blocks complete domains",
+      "frames": [
+        {"roster": ["e1"], "resolved": false, "records": ["e1:7", "e1:8"], "markers": ["e1"], "gaps": ["e1"], "status": "incomplete", "domains": {"e1": "complete"}, "accepted": ["e1"]}
+      ]
+    }
+  ]
+}
