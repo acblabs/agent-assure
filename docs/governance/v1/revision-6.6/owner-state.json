@@ -217,6 +217,61 @@
           "wheel_required": false
         }
       ]
+    },
+    {
+      "id": "s4-evid-consumer-01",
+      "sprint": 4,
+      "status": "active",
+      "base_commit": "179b912fa70867e23ad72645ee2edb0ae1216f8d",
+      "base_tree": "b4986d70e65a17d0bc04fe18b2a22be5123242b3",
+      "dependency_locks": {
+        "requirements.lock": "sha256:2de9fca12aabe466ecbc6b6586b6fd24333c0401a60f65fb627627399d65fea2"
+      },
+      "grants": [
+        {
+          "ticket": "V1-EVID-01",
+          "scope": "evidence-completeness-restart",
+          "work_package": null,
+          "eligibility_digest": "sha256:e0b661efb7032fbd886e04a62531fc24326fe33efdd77fdb8492b020688757f3",
+          "integration": "consumer",
+          "design_inputs": {
+            "docs/governance/v1/revision-6.6/design/evid-01-completeness-restart.md": "sha256:576e525de9973ca240ef6248e234eb3bc6128259365e96565a7e3225b206cf2f",
+            "src/agent_assure/schema/v1_ordering.py": "sha256:349a6ab1d098ea423d5c0098b5c8a1333f885a090f56b927f275ee97e4bafcfd",
+            "src/agent_assure/schema/v1_identity.py": "sha256:023b3126edc1d9c54eeae2b1046eef712f08dee7d0bddd4538ab96ed6eab3706",
+            "src/agent_assure/schema/v1_base.py": "sha256:09cbaa3709eba81e5352aafa4f0b3bac7f9fb7d32cdcbd8c93cc3aaeb249ba01",
+            "src/agent_assure/canonical/v1.py": "sha256:4f553c93692b199f57f49de44f4a98fcd01f3d8a47ab5bf2ba581cf6820f043c",
+            "schemas/v1.0.0rc1/source-event-identity.schema.json": "sha256:8a0d1158ffce4ffd68d60ee0a3bf16322d26cc3abf1eb150ac51eaf788e73fe0",
+            "tests/fixtures/v1/schema/wave2/ordering-terminal-count-cases.json": "sha256:578354d5b3d49521d5d5717c03b0e14c5cd607e3d05765129fcc7a3b030ae5d7",
+            "tests/unit/schema/test_v1_ordering.py": "sha256:59b7aa3548a1ca0c078213f340d17b1dd6f9684de310d71f7ae5aefa78668188",
+            "tests/unit/schema/test_v1_wire_contracts.py": "sha256:e14868cc323f7a7a4d9c54bc145512b91ed13cd491e10f37f4a37d0382d6826d",
+            "src/agent_assure/canonical/jcs.py": "sha256:ae015ae926e488ca2f0ae33cfd0e59581a93f302c3a2c87ef693a8ec2ac57a38"
+          },
+          "change_roots": [
+            "src/agent_assure/streaming/v1_evidence_completeness.py",
+            "tests/unit/streaming/test_v1_evidence_completeness.py",
+            "tests/fixtures/v1/evid-01"
+          ],
+          "interface_checks": {
+            "V1-BASE-02": [
+              "evidence-completeness-restart"
+            ],
+            "V1-SCHEMA-01": [
+              "evidence-completeness-restart",
+              "source-identity-wire-contracts"
+            ]
+          },
+          "outside_scope_inputs": {},
+          "writers": [],
+          "writer_consumer": null,
+          "check_recipe": "docs/governance/v1/revision-6.6/recipes/s4-evid-01-consumer.json",
+          "check_recipe_digest": "sha256:1ac75ee26c97cbfcc6fe3882ad3a99ea41789c39d215b0821e5a8c2acaf34f63",
+          "required_checks": [
+            "evidence-completeness-restart",
+            "source-identity-wire-contracts"
+          ],
+          "wheel_required": false
+        }
+      ]
     }
   ]
 }
