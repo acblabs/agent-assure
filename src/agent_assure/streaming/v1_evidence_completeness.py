@@ -207,15 +207,16 @@ class _Replay:
         if not roster.covers(sequence.domain):
             return
         ledger = self._ledger(sequence.domain)
-        if sequence.basis != "authoritative_producer_local":
-            return
         request = item.sequence_admission_request()
         if not self._admitted(request):
             return
         prior = self.identities.get(item.identity)
         if prior is None:
             self.identities[item.identity] = (sequence.domain, item)
-            ledger.records.append(item)
+            # All admitted identities participate in contradiction checks.
+            # A terminal-count marker covers only producer-local positions.
+            if sequence.basis == "authoritative_producer_local":
+                ledger.records.append(item)
         elif (prior[1].content_digest, prior[1].source_sequence) != (
             item.content_digest,
             item.source_sequence,

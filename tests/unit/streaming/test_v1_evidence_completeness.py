@@ -49,9 +49,13 @@ def observation(label: str) -> ordering.OrderingObservation:
     epoch, raw_index, *extra = label.split(":")
     index = int(raw_index)
     variant = extra[0] if extra else ""
-    mode: ordering.OrderingBasis = (
-        "transport_only" if variant == "transport" else "authoritative_producer_local"
-    )
+    mode: ordering.OrderingBasis
+    if variant == "transport":
+        mode = "transport_only"
+    elif variant.startswith("global"):
+        mode = "authoritative_global"
+    else:
+        mode = "authoritative_producer_local"
     selected = domain(epoch)
     return ordering.OrderingObservation(
         identity=SourceEventIdentity(
@@ -61,17 +65,17 @@ def observation(label: str) -> ordering.OrderingObservation:
             producer_epoch=selected.producer_epoch,
             event_id=f"event-{index}" if variant != "distinct" else f"late-event-{index}",
         ),
-        content_digest=OTHER_CONTENT if variant == "conflict" else CONTENT,
-        transport_ordinal=100 if variant == "again" else 10 - index,
+        content_digest=OTHER_CONTENT if variant in {"conflict", "global-conflict"} else CONTENT,
+        transport_ordinal=100 if variant in {"again", "global-again"} else 10 - index,
         basis=mode,
         source_sequence=(
             None
             if mode == "transport_only"
             else ordering.QualifiedSequence(
-                basis="authoritative_producer_local",
+                basis=mode,
                 domain=selected,
                 index=index,
-                global_sequence_epoch=None,
+                global_sequence_epoch="global-1" if mode == "authoritative_global" else None,
                 provenance_digest=PROVENANCE,
             )
         ),
@@ -233,7 +237,11 @@ def test_unadmitted_positions_and_conflicting_delivery_cannot_invalidate_closure
     closed = decode(CASES[0]["frames"][0])
     tail = evidence.EvidenceShard(
         roster=closed.roster,
-        observations=(observation("e1:9"), observation("e1:7:conflict")),
+        observations=(
+            observation("e1:9"),
+            observation("e1:7:conflict"),
+            observation("e1:7:global-conflict"),
+        ),
     )
     admission = fixture_admission((closed,))
     base = evidence.replay_fixture_coverage((closed,), admission=admission)

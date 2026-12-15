@@ -82,6 +82,21 @@
       ]
     },
     {
+      "name": "admitted global redelivery with changed content invalidates accepted local coverage",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:7", "e1:8"], "markers": ["e1"], "gaps": ["e1"], "status": "complete", "domains": {"e1": "complete"}, "accepted": ["e1"]},
+        {"roster": ["e1"], "records": ["e1:7:global-conflict"], "status": "invalid", "domains": {"e1": "invalid"}, "accepted": ["e1"]}
+      ]
+    },
+    {
+      "name": "global positions deduplicate but cannot close a producer local range",
+      "frames": [
+        {"roster": ["e1"], "records": ["e1:7:global", "e1:8:global"], "markers": ["e1"], "gaps": ["e1"], "status": "incomplete", "domains": {"e1": "incomplete"}, "accepted": []},
+        {"roster": ["e1"], "records": ["e1:7:global-again"], "status": "incomplete", "domains": {"e1": "incomplete"}, "accepted": []},
+        {"roster": ["e1"], "records": ["e1:7"], "status": "invalid", "domains": {"e1": "invalid"}, "accepted": []}
+      ]
+    },
+    {
       "name": "late distinct identity invalidates only its accepted epoch",
       "frames": [
         {"roster": ["e1", "e2"], "records": ["e1:7", "e1:8", "e2:7", "e2:8"], "markers": ["e1", "e2"], "gaps": ["e1", "e2"], "status": "complete", "domains": {"e1": "complete", "e2": "complete"}, "accepted": ["e1", "e2"]},
