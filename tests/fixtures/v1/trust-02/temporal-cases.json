@@ -1,0 +1,63 @@
+{
+  "format": "agent-assure-synthetic-trust-eligibility-cases/1",
+  "key_valid_from": "2026-11-10T19:00:00Z",
+  "key_valid_until": "2026-11-10T21:00:00Z",
+  "cases": [
+    {
+      "id": "at-start",
+      "time": "2026-11-10T19:00:00Z",
+      "state": "not_revoked",
+      "effective_at": null,
+      "expected": "eligible"
+    },
+    {
+      "id": "before-start",
+      "time": "2026-11-10T18:59:59.999999Z",
+      "state": "not_revoked",
+      "effective_at": null,
+      "expected": "key_not_yet_valid"
+    },
+    {
+      "id": "before-expiry",
+      "time": "2026-11-10T20:59:59.999999Z",
+      "state": "not_revoked",
+      "effective_at": null,
+      "expected": "eligible"
+    },
+    {
+      "id": "at-expiry",
+      "time": "2026-11-10T21:00:00Z",
+      "state": "not_revoked",
+      "effective_at": null,
+      "expected": "key_expired"
+    },
+    {
+      "id": "after-expiry",
+      "time": "2026-11-10T21:00:00.000001Z",
+      "state": "not_revoked",
+      "effective_at": null,
+      "expected": "key_expired"
+    },
+    {
+      "id": "revoked-at-decision",
+      "time": "2026-11-10T20:00:00Z",
+      "state": "revoked",
+      "effective_at": "2026-11-10T20:00:00Z",
+      "expected": "key_revoked"
+    },
+    {
+      "id": "revoked-before-decision",
+      "time": "2026-11-10T20:00:00Z",
+      "state": "revoked",
+      "effective_at": "2026-11-10T19:59:59.999999Z",
+      "expected": "key_revoked"
+    },
+    {
+      "id": "revocation-unresolved",
+      "time": "2026-11-10T20:00:00Z",
+      "state": "unresolved",
+      "effective_at": null,
+      "expected": "revocation_unresolved"
+    }
+  ]
+}
