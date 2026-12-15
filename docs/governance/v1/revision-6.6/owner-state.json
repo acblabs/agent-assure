@@ -272,6 +272,48 @@
           "wheel_required": false
         }
       ]
+    },
+    {
+      "id": "s4-io-isolated-01",
+      "sprint": 4,
+      "status": "active",
+      "base_commit": "b7828e823e4b4c4385d218cf4296ab2a12c832b6",
+      "base_tree": "82a9676397f9bddb7bdc6b7257ac602419fb9d9b",
+      "dependency_locks": {
+        "requirements.lock": "sha256:2de9fca12aabe466ecbc6b6586b6fd24333c0401a60f65fb627627399d65fea2"
+      },
+      "grants": [
+        {
+          "ticket": "V1-IO-01",
+          "scope": "canonical-serialization-bounded-input",
+          "work_package": null,
+          "eligibility_digest": "sha256:fa745c12d0e3d490770c351776da79ae8cfcd419dd70742c796d7f91cd568ef8",
+          "integration": "none",
+          "design_inputs": {
+            "docs/governance/v1/revision-6.6/design/io-01-canonical-serialization-bounded-input.md": "sha256:18f9604300ae26f92cd4bf46b5c4daedbc8fe654704bd48990ade9e522dc8320",
+            "docs/adr/0006-canonicalization-profile.md": "sha256:f339ee40021baaebf7ce696f4cfa84b355ae115c6afae18a56ef6819067994e8",
+            "src/agent_assure/canonical/jcs.py": "sha256:ae015ae926e488ca2f0ae33cfd0e59581a93f302c3a2c87ef693a8ec2ac57a38",
+            "src/agent_assure/io_limits.py": "sha256:00de60c3cf9ac471f1c695974d9617a54c5868cd4de36035e45ba07d4e82b2d2",
+            "src/agent_assure/rooted_io.py": "sha256:275cf99413da4316edf761a0efa7ae886b43aad877b4a919050b5a7a292c9f4b",
+            "tests/unit/test_io_limits.py": "sha256:a50f272c49cfcf3ff8930730770a4f34a4775a01e8ad9f36dee476f24e47635d",
+            "tests/unit/test_rooted_io.py": "sha256:48256ef5b3e30fb20118e57776f46fe06103e20b6bbba1b1e8abbc7d563b19bc",
+            "tests/unit/streaming/test_json_limits.py": "sha256:1476b2d410d19e2dd787378bc116c9bc1575b37744780907383ba05e80d2b244"
+          },
+          "change_roots": [
+            "src/agent_assure/streaming/v1_artifact_io.py",
+            "tests/unit/streaming/test_v1_artifact_io.py",
+            "tests/fixtures/v1/io-01"
+          ],
+          "interface_checks": {},
+          "outside_scope_inputs": {},
+          "writers": [],
+          "writer_consumer": null,
+          "check_recipe": null,
+          "check_recipe_digest": null,
+          "required_checks": [],
+          "wheel_required": false
+        }
+      ]
     }
   ]
 }

@@ -19,6 +19,13 @@
         "V1-SCHEMA-01"
       ],
       "packages": {}
+    },
+    "V1-IO-01": {
+      "inputs": [
+        "V1-BASE-05",
+        "V1-SCHEMA-01"
+      ],
+      "packages": {}
     }
   }
 }
