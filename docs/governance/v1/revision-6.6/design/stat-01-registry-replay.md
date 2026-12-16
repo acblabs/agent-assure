@@ -1,0 +1,20 @@
+# V1-STAT-01 statistical registry and ordered replay fixtures
+
+This selection covers isolated Sprint 4 validation of synthetic registry, replay, close, and drain inputs. Start with independent exact-arithmetic fixtures and use the protected registration, checkpoint, close receipt, and consumer drain contracts. The historical `V1-BASE-04` design is ADR 0019, identified by `sha256:3e7e85501ee3ffd1002b1062b846f42aca5db15f535edfb17f433cdda02babd1`. The fixture results have `authorization_effect=none`.
+
+## Registry and close/drain checks
+
+- Validate the registration with the complete protected model. Bind each requested method and role to its exact registered endpoint and protocol. Use `bounded-mean-directional-e/v1` for registered PASS or FAIL directions and `uniform-beta-binomial/v1` for reporting. Reject unregistered method, direction, role or endpoint combinations and preserve the selected sampling and filtration bindings. Registry conformance establishes fixture consistency. Method admission and provider qualification require their own evidence.
+- Validate a synthetic checkpoint and bundle-close receipt with their complete protected models. Bind registration identity and digest, the exact final checkpoint, endpoint order, decision prefix, and launched positions. Exercise a close at the registered decision prefix with a pending drain. Validate the completion against its exact close reference and the complete launched-position-by-consumer matrix. Include launched positions after the statistical decision prefix where the contracts require them. Reject missing, substituted or pending cells and retain the protected veto disposition.
+
+## Exact historical replay
+
+- Replay `uniform-beta-binomial/v1` on a complete ordered binary fixture ledger for an exact rational candidate mean `m` strictly inside `(0, 1)` and an exact rational level `alpha` strictly inside `(0, 1)`. For prefix `s` with `k` successes, use the exact wealth `1 / ((s+1) * binomial(s,k) * m**k * (1-m)**(s-k))`. Include initial wealth one, preserve the current wealth and historical maximum separately, and identify the first prefix whose wealth is strictly greater than `1/alpha`. Equality stays inside the retained set. These are finite reporting fixtures.
+- Bind replay to the exact ordered consumed positions and their binary values. A missing ordered prefix for a historical query returns `REPLAY_STATE_INSUFFICIENT`. Validate any supplied moments against the complete prefix before using it. Reject contradictory or reordered state relative to the selected registered history. For the independent fixture with `m=1/4` and threshold four, `110` and `011` both finish at wealth `16/9` with moments `(3,2,2)`. Their historical maxima are `16/3` and `16/9`, respectively.
+- Exercise inclusive threshold comparison against the frozen numerical contracts. Exact equality and an enclosure that touches or straddles the threshold fail to establish a crossing. The isolated replay checks fixture arithmetic and consistency within this profile. The selected scope covers read-back and validation of close and drain inputs.
+
+## Finite fixture limits
+
+- At most 16 registered endpoints, 64 ordered replay observations, 64 launched positions, and eight drain consumers, with at most 512 drain cells. Apply stricter protected wire bounds wherever they govern the input. The replay fixture represents one selected rational mean and one selected level per call.
+- Limit the numerator magnitude and denominator of the replay mean and level to 1,024. Run exact arithmetic over the selected finite prefix without rounding, resampling or deriving missing positions from moments. Check these limits before computing the prefix sequence.
+- Include controls for exact replay and restart, both threshold sides and equality, moment-matched histories with different prior crossings, insufficient restart state, registration mismatch, and valid and invalid close/drain fixtures. Preserve the existing wire and numeric oracles. Record exact source, dependency and fixture digests.
