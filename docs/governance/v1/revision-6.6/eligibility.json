@@ -26,6 +26,13 @@
         "V1-SCHEMA-01"
       ],
       "packages": {}
+    },
+    "V1-STAT-01": {
+      "inputs": [
+        "V1-BASE-04",
+        "V1-NUM-01"
+      ],
+      "packages": {}
     }
   }
 }
