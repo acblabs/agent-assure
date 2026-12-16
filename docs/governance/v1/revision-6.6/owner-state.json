@@ -366,6 +366,58 @@
           "wheel_required": false
         }
       ]
+    },
+    {
+      "id": "s4-dist-engineering-01",
+      "sprint": 4,
+      "status": "active",
+      "base_commit": "f54fa296691a2e711c9d070fdf84fdb4a8f9c94a",
+      "base_tree": "228a92306de5a8cf9b259ecaa8d6cf912ecade35",
+      "dependency_locks": {
+        "requirements.lock": "sha256:2de9fca12aabe466ecbc6b6586b6fd24333c0401a60f65fb627627399d65fea2"
+      },
+      "grants": [
+        {
+          "ticket": "V1-DIST-01",
+          "scope": "reproducible-development-wheel",
+          "work_package": null,
+          "eligibility_digest": "sha256:0d03ec6faba2d5c702a35b5f9d13c02ae442e0e55a97ca6093d4cc854c0f982c",
+          "integration": "none",
+          "design_inputs": {
+            ".github/workflows/ci.yml": "sha256:a84f4d7ea526c55c6c9ef13d3a1db6d1162c7faa024cc66b1362c406c7ed3062",
+            "docs/governance/v1/revision-6.6/design/io-01-canonical-serialization-bounded-input.md": "sha256:18f9604300ae26f92cd4bf46b5c4daedbc8fe654704bd48990ade9e522dc8320",
+            "docs/governance/v1/revision-6.6/design/stat-01-registry-replay.md": "sha256:b7808d8bebfb271588112f86d93f053b5fc98cdf55b0156b9bb032c8f2825942",
+            "pyproject.toml": "sha256:8e1e79fe46acbff9d453e7eaac1e91c2668ebf4494d6e50349549381adc1048f",
+            "src/agent_assure/statistics/v1_fixture_replay.py": "sha256:013b352665b2762e334f032d82d965abc9a5fbaa2046523251c3d7ac60e2b9cc",
+            "src/agent_assure/streaming/v1_artifact_io.py": "sha256:08f569fa8cc006b64901f6f402d67dfae524950ead91617da80642087685df07",
+            "tests/conftest.py": "sha256:cdaba7440156b7c28e9a60ff491c4705c68a77ef6c50d238ef7d944831b20630",
+            "tests/fixtures/v1/io-01/canonical/events-00000000.jsonl": "sha256:32a806f1ae498c2d4adbfd2b064027fa0bca40ef9bd441c520e9e6698b35bc24",
+            "tests/fixtures/v1/io-01/canonical/events-00000001.jsonl": "sha256:42aad8244a9a1aaa108a79e4ae986fe2b778291678f9bebc89621c486b3d15f0",
+            "tests/fixtures/v1/io-01/canonical/manifest.json": "sha256:9089ed65e8242d31ca90726541d2fdaf6c87bdce281fddcce8fa5fd626298e67",
+            "tests/fixtures/v1/stat-01/close-drain/checkpoint.json": "sha256:8a407a86aed2fa48d72b55a8b7ef5b96f32135a2c65093c9c14b9c61d1bdcdcb",
+            "tests/fixtures/v1/stat-01/close-drain/close.json": "sha256:14824bc9d0d08e9395f5afd2d3d8850eb55abababff8e53082fd08da23ba17fe",
+            "tests/fixtures/v1/stat-01/close-drain/drain.json": "sha256:d1a7051cbec7b4cde494515d92829437204d06af6366ef38ffddbdd41090e74d",
+            "tests/fixtures/v1/stat-01/close-drain/negative.json": "sha256:4e235face92650b3c11fba9ea362d36485240c2af8d1308de822cc7dce55e211",
+            "tests/fixtures/v1/stat-01/close-drain/registration.json": "sha256:dbb5512c62f642efbbdac2f14ea6dbbfcab05991e92fd24b5c4f1b5218e3d858",
+            "tests/fixtures/v1/stat-01/registry.json": "sha256:0ded9b53f6d27d6b67d53b9ee6f26a3c077e1f91c94f0ba5dbcc2bcccb584249",
+            "tests/fixtures/v1/stat-01/replay-cases.json": "sha256:d7bc5127f1ce985c9d345681518137df0b25fdba99bf4d811279449705978519",
+            "tests/integration/test_v1_numeric_wheel.py": "sha256:97b5466af407d94057002d80b540711a97f06235b770537a38b09b5773979328",
+            "tests/integration/test_v1_schema_migration_wheel.py": "sha256:8cf301ab0a99e1706bf5a9cf71bf3df35a2e6cf50598889011732d9426c9fbad",
+            "tests/integration/test_v1_temporal_wheel.py": "sha256:d6c5d218ffad7fe7db33cba5300a1777be1dd569b704a62a0c8ef05cf809854c",
+            "tests/unit/statistics/test_v1_fixture_replay.py": "sha256:d310387b1be739f07725b4142c2b1e6f93ecf806e0e6303baed77847b23d08f1",
+            "tests/unit/streaming/test_v1_artifact_io.py": "sha256:2a1031ea580298df2ea5df291ef60921d689430910ded74bf83748b2bbc1c66b"
+          },
+          "change_roots": [
+            "src/agent_assure/statistics/v1_fixture_replay.py",
+            "src/agent_assure/streaming/v1_artifact_io.py",
+            "tests/fixtures/v1/io-01",
+            "tests/fixtures/v1/stat-01",
+            "tests/unit/statistics/test_v1_fixture_replay.py",
+            "tests/unit/streaming/test_v1_artifact_io.py"
+          ],
+          "wheel_required": true
+        }
+      ]
     }
   ]
 }

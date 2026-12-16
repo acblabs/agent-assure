@@ -33,6 +33,13 @@
         "V1-NUM-01"
       ],
       "packages": {}
+    },
+    "V1-DIST-01": {
+      "inputs": [
+        "V1-IO-01",
+        "V1-STAT-01"
+      ],
+      "packages": {}
     }
   }
 }
