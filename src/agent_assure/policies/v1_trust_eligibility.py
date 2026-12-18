@@ -9,8 +9,10 @@ authority and has no registry, network, signer, or consumer integration.
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
+from types import MappingProxyType
 from typing import Literal
 
 from agent_assure.canonical.v1 import source_event_identity_projection_bytes
@@ -30,16 +32,27 @@ from agent_assure.schema.v1_identity import (
     SourceEventIdentity,
 )
 
+_SYNTHETIC_SCOPE_ROLES = MappingProxyType(
+    {
+        ("observation", "observed_execution"): "fixture-independent-observer",
+        ("approval", "observed_approval"): "fixture-human-approver",
+    }
+)
+_PRINCIPAL_DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+
 EvidenceKind = Literal["independent_observation", "llm_judgment", "self_report", "unqualified"]
 EligibilityReason = Literal[
     "eligible",
     "missing_evidence",
     "invalid_envelope",
     "invalid_signature",
+    "verifier_error",
     "scope_mismatch",
     "unsupported_claim_context",
     "subject_mismatch",
     "signer_mismatch",
+    "signer_role_not_allowed",
+    "signer_key_reused",
     "time_mismatch",
     "key_not_yet_valid",
     "key_expired",
@@ -49,6 +62,10 @@ EligibilityReason = Literal[
     "independent_evidence_missing",
     ReasonCode.LLM_JUDGE_VERDICT_BEARING_NOT_SUPPORTED,
 ]
+
+
+class SignatureRejected(Exception):
+    """The synthetic verifier has definitively rejected the signature."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,19 +79,21 @@ class SignedSyntheticEvidence:
 
 @dataclass(frozen=True, slots=True)
 class SyntheticTrustedSigner:
-    """Expected exact signer context and public key from the synthetic roster."""
+    """Verifier-selected signer, key and resolved principal from the synthetic roster."""
 
     context: RuntimeSignerContext
     key: SuppliedPublicKey
+    principal_digest: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class SyntheticEvidenceSubject:
-    """Verifier-owned lineage classification for an exact source-event identity."""
+    """Verifier-owned lineage classification and resolved producer principal."""
 
     identity: SourceEventIdentity
     schema_digest: str
     kind: EvidenceKind
+    principal_digest: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -169,13 +188,43 @@ def _signer_status(
     return None
 
 
+def _has_independent_principals(
+    subject: SyntheticEvidenceSubject, signers: tuple[SyntheticTrustedSigner, ...]
+) -> bool:
+    # Only the verifier can resolve aliases to an authenticated principal. An exact
+    # event identity must retain its original spelling for envelope subject checks.
+    producer = subject.principal_digest
+    if type(producer) is not str or _PRINCIPAL_DIGEST.fullmatch(producer) is None:
+        return False
+    seen = {producer}
+    for row in signers:
+        principal = row.principal_digest
+        if (
+            type(principal) is not str
+            or _PRINCIPAL_DIGEST.fullmatch(principal) is None
+            or principal in seen
+            or row.context.signer_id == subject.identity.producer_id
+        ):
+            return False
+        seen.add(principal)
+    return True
+
+
 def assess_synthetic_eligibility(
     evidence: SignedSyntheticEvidence | None,
     *,
     context: SyntheticTrustContext,
     verifier: PublicSignatureVerifier,
 ) -> SyntheticEligibility:
-    """Evaluate this fixture claim against independent pins and public key verification."""
+    """Evaluate this fixture claim against independent pins and public key verification.
+
+    A verifier adapter must translate only a definitive backend rejection to
+    ``SignatureRejected``. Other verification failures leave the result indeterminate.
+    Each signer must have the role selected for the fixture scope and a distinct
+    public key. For independent evidence, the verifier must supply canonical principal
+    digests from authenticated lineage outside the envelope. The producer and all
+    signers must represent distinct principals.
+    """
     if evidence is None:
         return SyntheticEligibility("missing_evidence")
     try:
@@ -188,7 +237,8 @@ def assess_synthetic_eligibility(
         return SyntheticEligibility("invalid_envelope")
 
     claim = readback.prepared.claim
-    if not _same_scope(claim, context):
+    allowed_role = _SYNTHETIC_SCOPE_ROLES.get((claim.authority_domain, claim.scope_id))
+    if allowed_role is None or not _same_scope(claim, context):
         return SyntheticEligibility("scope_mismatch")
     # This fixture binds explicit nonapplicability records for replay and
     # event time. Claims requiring those obligations need a different verifier.
@@ -210,7 +260,11 @@ def assess_synthetic_eligibility(
         for row in context.signers
     ):
         return SyntheticEligibility("signer_mismatch")
+    if len({row.key.public_key_bytes for row in context.signers}) != len(context.signers):
+        return SyntheticEligibility("signer_key_reused")
     for row in context.signers:
+        if row.context.role != allowed_role:
+            return SyntheticEligibility("signer_role_not_allowed")
         signer_issue = _signer_status(row.context, decision_time)
         if signer_issue is not None:
             return SyntheticEligibility(signer_issue)
@@ -228,13 +282,15 @@ def assess_synthetic_eligibility(
             supplied_keys=tuple(row.key for row in context.signers),
             verifier=verifier,
         )
-    except ValueError:
+    except SignatureRejected:
         return SyntheticEligibility("invalid_signature")
+    except Exception:
+        return SyntheticEligibility("verifier_error")
 
     if subject.kind == "llm_judgment":
         return SyntheticEligibility(ReasonCode.LLM_JUDGE_VERDICT_BEARING_NOT_SUPPORTED)
-    if subject.kind != "independent_observation" or any(
-        row.context.signer_id == subject.identity.producer_id for row in context.signers
+    if subject.kind != "independent_observation" or not _has_independent_principals(
+        subject, context.signers
     ):
         return SyntheticEligibility("independent_evidence_missing")
     return SyntheticEligibility("eligible")

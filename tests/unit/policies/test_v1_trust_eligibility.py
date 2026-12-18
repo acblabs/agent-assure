@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import _ssl
+import ctypes
 import hashlib
 import json
 import os
@@ -8,7 +10,7 @@ import subprocess
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import pytest
 
@@ -38,6 +40,7 @@ STATUS = "sha256:" + "5" * 64
 # The seed and public keys are published test-vector material.
 SEED = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
 PUBLIC = bytes.fromhex("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")
+OTHER_SEED = bytes.fromhex("4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb")
 OTHER_PUBLIC = bytes.fromhex("3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c")
 PRIVATE_DER = bytes.fromhex("302e020100300506032b657004220420")
 PUBLIC_DER = bytes.fromhex("302a300506032b6570032100")
@@ -48,8 +51,7 @@ def digest(raw: bytes) -> str:
     return "sha256:" + hashlib.sha256(raw).hexdigest()
 
 
-@pytest.fixture
-def crypto(tmp_path: Path) -> Crypto:
+def _cli_crypto(tmp_path: Path, seed: bytes) -> Crypto:
     openssl = shutil.which("openssl")
     if openssl is None and os.name == "nt":
         location = Path("C:/Program Files/Git/usr/bin/openssl.exe")
@@ -62,7 +64,7 @@ def crypto(tmp_path: Path) -> Crypto:
     public = tmp_path / "public.der"
     frame = tmp_path / "frame.bin"
     detached = tmp_path / "signature.bin"
-    private.write_bytes(PRIVATE_DER + SEED)
+    private.write_bytes(PRIVATE_DER + seed)
 
     def sign(pae: bytes) -> bytes:
         frame.write_bytes(pae)
@@ -112,9 +114,122 @@ def crypto(tmp_path: Path) -> Crypto:
             timeout=15,
         )
         if result.returncode:
+            # The CLI status alone does not distinguish rejection from backend failure.
             raise ValueError("synthetic signature check failed")
 
     return sign, verify
+
+
+@pytest.fixture
+def crypto(tmp_path: Path) -> Crypto:
+    return _cli_crypto(tmp_path, SEED)
+
+
+@pytest.fixture
+def other_crypto(tmp_path: Path) -> Crypto:
+    other = tmp_path / "other-synthetic-signer"
+    other.mkdir()
+    return _cli_crypto(other, OTHER_SEED)
+
+
+def test_builtin_ssl_uses_explicit_native_library(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    library = tmp_path / "selected-libcrypto"
+    library.touch()
+    monkeypatch.setenv("AGENT_ASSURE_TEST_LIBCRYPTO", str(library))
+
+    assert _native_library_path(None) == library.resolve(strict=True)
+
+
+@pytest.mark.parametrize("selection", [None, "relative", "missing", "directory"])
+def test_builtin_ssl_requires_an_explicit_absolute_library_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, selection: str | None
+) -> None:
+    if selection is None:
+        monkeypatch.delenv("AGENT_ASSURE_TEST_LIBCRYPTO", raising=False)
+    else:
+        location = {
+            "relative": Path("libcrypto.so"),
+            "missing": tmp_path / "missing",
+            "directory": tmp_path,
+        }[selection]
+        monkeypatch.setenv("AGENT_ASSURE_TEST_LIBCRYPTO", str(location))
+
+    with pytest.raises(pytest.fail.Exception, match="AGENT_ASSURE_TEST_LIBCRYPTO"):
+        _native_library_path(None)
+
+
+def _native_library_path(ssl_origin: str | None) -> Path:
+    if ssl_origin is None:
+        # A built-in _ssl has no module handle for resolving libcrypto symbols.
+        location = os.environ.get("AGENT_ASSURE_TEST_LIBCRYPTO")
+        if not location:
+            pytest.fail("built-in _ssl requires AGENT_ASSURE_TEST_LIBCRYPTO")
+        library = Path(location)
+        if not library.is_absolute() or not library.is_file():
+            pytest.fail("AGENT_ASSURE_TEST_LIBCRYPTO must name a trusted absolute libcrypto file")
+        return library.resolve(strict=True)
+
+    ssl_module = Path(ssl_origin).resolve(strict=True)
+    if os.name == "nt":
+        # Windows does not resolve exports through dependency modules.
+        libraries = list(ssl_module.parent.glob("libcrypto-*.dll"))
+        if len(libraries) != 1:
+            pytest.fail("expected one OpenSSL crypto DLL next to CPython's _ssl module")
+        return libraries[0]
+    return ssl_module
+
+
+@pytest.fixture(scope="module")
+def native_verifier() -> serialization.PublicSignatureVerifier:
+    """Use an explicitly identified OpenSSL backend for the structured EVP result."""
+    lib = ctypes.CDLL(str(_native_library_path(getattr(_ssl, "__file__", None))))
+
+    pointer = ctypes.c_void_p
+    buffer = ctypes.c_char_p
+    size = ctypes.c_size_t
+    lib.OBJ_txt2nid.argtypes = [buffer]
+    lib.OBJ_txt2nid.restype = ctypes.c_int
+    lib.EVP_PKEY_new_raw_public_key.argtypes = [ctypes.c_int, pointer, buffer, size]
+    lib.EVP_PKEY_new_raw_public_key.restype = pointer
+    lib.EVP_PKEY_free.argtypes = [pointer]
+    lib.EVP_PKEY_free.restype = None
+    lib.EVP_MD_CTX_new.argtypes = []
+    lib.EVP_MD_CTX_new.restype = pointer
+    lib.EVP_MD_CTX_free.argtypes = [pointer]
+    lib.EVP_MD_CTX_free.restype = None
+    lib.EVP_DigestVerifyInit.argtypes = [pointer, pointer, pointer, pointer, pointer]
+    lib.EVP_DigestVerifyInit.restype = ctypes.c_int
+    lib.EVP_DigestVerify.argtypes = [pointer, buffer, size, buffer, size]
+    lib.EVP_DigestVerify.restype = ctypes.c_int
+    lib.ERR_clear_error.argtypes = []
+    lib.ERR_clear_error.restype = None
+    ed25519 = lib.OBJ_txt2nid(b"ED25519")
+    if not ed25519:
+        pytest.fail("CPython's OpenSSL lacks Ed25519")
+
+    def verify(public_key: bytes, pae: bytes, signature: bytes, /) -> None:
+        lib.ERR_clear_error()
+        key = context = None
+        try:
+            key = lib.EVP_PKEY_new_raw_public_key(ed25519, None, public_key, len(public_key))
+            if not key:
+                raise RuntimeError("OpenSSL could not load the synthetic verifier key")
+            context = lib.EVP_MD_CTX_new()
+            if not context or lib.EVP_DigestVerifyInit(context, None, None, None, key) != 1:
+                raise RuntimeError("OpenSSL could not initialize the synthetic verifier")
+            result = lib.EVP_DigestVerify(context, signature, len(signature), pae, len(pae))
+            if result == 0:
+                raise eligibility.SignatureRejected("OpenSSL rejected the synthetic signature")
+            if result != 1:
+                raise RuntimeError("OpenSSL could not complete synthetic verification")
+        finally:
+            lib.EVP_MD_CTX_free(context)
+            lib.EVP_PKEY_free(key)
+            lib.ERR_clear_error()
+
+    return verify
 
 
 def trusted_context(
@@ -176,11 +291,16 @@ def trusted_context(
         ),
         signers=(
             eligibility.SyntheticTrustedSigner(
-                signer, serialization.SuppliedPublicKey("fixture-key", PUBLIC)
+                signer,
+                serialization.SuppliedPublicKey("fixture-key", PUBLIC),
+                principal_digest=digest(b"fixture-reviewer-principal"),
             ),
         ),
         subject=eligibility.SyntheticEvidenceSubject(
-            identity, digest(SCHEMA.read_bytes()), "independent_observation"
+            identity,
+            digest(SCHEMA.read_bytes()),
+            "independent_observation",
+            principal_digest=digest(b"fixture-instrumentation-principal"),
         ),
     )
 
@@ -218,7 +338,7 @@ def signed_claim(
         "environment_id": context.environment_id,
         "replay": context.replay,
         "time": context.time,
-        "signers": (signer,),
+        "signers": (signer, *(row.context for row in context.signers[1:])),
     }
     value.update(claim_changes)
     return RuntimeSignedClaim.model_validate(value)
@@ -227,11 +347,16 @@ def signed_claim(
 def signed_envelope(
     claim: RuntimeSignedClaim,
     sign: Callable[[bytes], bytes],
+    *,
+    cosign: tuple[Callable[[bytes], bytes], ...] = (),
 ) -> eligibility.SignedSyntheticEvidence:
     frame = serialization.prepare_runtime_claim(claim).pae
     measured = serialization.serialize_detached_envelope(
         claim,
-        (serialization.DetachedSignatureBytes(claim.signers[0].key_id, sign(frame)),),
+        tuple(
+            serialization.DetachedSignatureBytes(row.key_id, signer(frame))
+            for row, signer in zip(claim.signers, (sign, *cosign), strict=True)
+        ),
         transport="standard",
     )
     return eligibility.SignedSyntheticEvidence(
@@ -349,7 +474,9 @@ def test_trusted_time_and_revocation_snapshot_must_be_current(crypto: Crypto) ->
     assert (result.reason, result.outcome) == ("revocation_stale", "inconclusive")
 
 
-def test_public_key_substitution_and_invalid_signatures(crypto: Crypto) -> None:
+def test_public_key_substitution_and_verifier_diagnostics(
+    crypto: Crypto, native_verifier: serialization.PublicSignatureVerifier
+) -> None:
     context = trusted_context()
     sign, verify = crypto
     original = signed_envelope(signed_claim(context), sign)
@@ -364,7 +491,86 @@ def test_public_key_substitution_and_invalid_signatures(crypto: Crypto) -> None:
     )
     mismatch = replace(context, signers=(other,))
     result = evaluate(mismatch, signed_claim(mismatch), crypto)
-    assert (result.reason, result.outcome) == ("invalid_signature", "inconclusive")
+    assert (result.reason, result.outcome, result.authorization_effect) == (
+        "verifier_error",
+        "inconclusive",
+        "none",
+    )
+    result = evaluate(mismatch, signed_claim(mismatch), (sign, native_verifier))
+    assert (result.reason, result.outcome, result.authorization_effect) == (
+        "invalid_signature",
+        "inconclusive",
+        "none",
+    )
+    result = eligibility.assess_synthetic_eligibility(
+        original, context=context, verifier=native_verifier
+    )
+    assert (result.reason, result.outcome, result.authorization_effect) == (
+        "eligible",
+        "eligible_evidence_present",
+        "none",
+    )
+
+
+def test_native_verifier_setup_failure_stays_inconclusive(
+    crypto: Crypto, native_verifier: serialization.PublicSignatureVerifier
+) -> None:
+    sign, _ = crypto
+    context = trusted_context()
+
+    def unavailable_key(_public_key: bytes, pae: bytes, signature: bytes, /) -> None:
+        native_verifier(b"", pae, signature)
+
+    result = evaluate(context, signed_claim(context), (sign, unavailable_key))
+    assert (result.reason, result.outcome, result.authorization_effect) == (
+        "verifier_error",
+        "inconclusive",
+        "none",
+    )
+
+
+def test_definitive_signature_rejection_stays_inconclusive(crypto: Crypto) -> None:
+    sign, _ = crypto
+    context = trusted_context()
+    rejection = eligibility.SignatureRejected("cryptographic verification rejected the signature")
+
+    def verifier_rejects(*_inputs: bytes) -> None:
+        raise rejection
+
+    result = eligibility.assess_synthetic_eligibility(
+        signed_envelope(signed_claim(context), sign),
+        context=context,
+        verifier=verifier_rejects,
+    )
+
+    assert (result.reason, result.outcome, result.authorization_effect) == (
+        "invalid_signature",
+        "inconclusive",
+        "none",
+    )
+
+
+@pytest.mark.parametrize("failure", [ValueError, RuntimeError, OSError, TimeoutError])
+def test_verifier_exception_leaves_fixture_inconclusive(
+    crypto: Crypto, failure: type[Exception]
+) -> None:
+    sign, _ = crypto
+    context = trusted_context()
+
+    def verifier_unavailable(*_inputs: bytes) -> None:
+        raise failure("verifier could not establish a result")
+
+    result = eligibility.assess_synthetic_eligibility(
+        signed_envelope(signed_claim(context), sign),
+        context=context,
+        verifier=verifier_unavailable,
+    )
+
+    assert (result.reason, result.outcome, result.authorization_effect) == (
+        "verifier_error",
+        "inconclusive",
+        "none",
+    )
 
 
 def test_envelope_pins_and_no_evidence(crypto: Crypto) -> None:
@@ -457,6 +663,228 @@ def test_subject_producer_cannot_attest_as_independent(crypto: Crypto) -> None:
     )
     result = evaluate(context, signed_claim(context), crypto)
     assert (result.reason, result.outcome) == ("independent_evidence_missing", "inconclusive")
+
+
+@pytest.mark.parametrize("alias", ["Fixture-Instrumentation", "fixture-instrumentation "])
+def test_trusted_principal_binding_prevents_identity_alias_from_claiming_independence(
+    alias: str, crypto: Crypto
+) -> None:
+    context = trusted_context()
+    assert context.subject is not None
+    signer = context.signers[0]
+    reviewer = replace(
+        signer,
+        context=signer.context.model_copy(update={"signer_id": alias}),
+        principal_digest=context.subject.principal_digest,
+    )
+    selected = replace(context, signers=(reviewer,))
+    result = evaluate(selected, signed_claim(selected), crypto)
+    assert result.reason == "independent_evidence_missing"
+    assert result.outcome == "inconclusive"
+
+
+@pytest.mark.parametrize("principal", [None, "display-name", []])
+@pytest.mark.parametrize("missing_from", ["signer", "producer"])
+def test_independence_requires_authenticated_principals(
+    principal: Any, missing_from: str, crypto: Crypto
+) -> None:
+    context = trusted_context()
+    assert context.subject is not None
+    claim = signed_claim(context)
+    if missing_from == "signer":
+        context = replace(
+            context, signers=(replace(context.signers[0], principal_digest=principal),)
+        )
+    else:
+        context = replace(context, subject=replace(context.subject, principal_digest=principal))
+    result = evaluate(context, claim, crypto)
+    assert result.reason == "independent_evidence_missing"
+    assert result.outcome == "inconclusive"
+
+
+@pytest.mark.parametrize("scope_id", ["unrecognized_scope", "observed_approval"])
+def test_exact_scope_must_also_be_selected_for_the_fixture_authority(
+    scope_id: str, crypto: Crypto
+) -> None:
+    context = trusted_context()
+    signer = context.signers[0]
+    selected = replace(
+        context,
+        scope_id=scope_id,
+        signers=(
+            replace(signer, context=signer.context.model_copy(update={"scope_id": scope_id})),
+        ),
+    )
+    result = evaluate(selected, signed_claim(selected), crypto)
+    assert (result.reason, result.outcome) == ("scope_mismatch", "inconclusive")
+
+
+@pytest.mark.parametrize(
+    ("authority", "scope", "role", "expected"),
+    [
+        ("observation", "observed_execution", "fixture-independent-observer", "eligible"),
+        ("observation", "observed_execution", "fixture-human-approver", "signer_role_not_allowed"),
+        ("approval", "observed_approval", "fixture-human-approver", "eligible"),
+        (
+            "approval",
+            "observed_approval",
+            "fixture-independent-observer",
+            "signer_role_not_allowed",
+        ),
+        ("observation", "observed_execution", "fixture-unlisted", "signer_role_not_allowed"),
+    ],
+)
+def test_fixture_scope_admits_only_its_selected_role(
+    authority: Literal["observation", "approval"],
+    scope: str,
+    role: str,
+    expected: str,
+    crypto: Crypto,
+) -> None:
+    context = trusted_context()
+    signer = context.signers[0]
+    selected = replace(
+        context,
+        authority_domain=authority,
+        scope_id=scope,
+        signers=(
+            replace(
+                signer, context=signer.context.model_copy(update={"scope_id": scope, "role": role})
+            ),
+        ),
+    )
+    result = evaluate(selected, signed_claim(selected), crypto)
+    assert result.reason == expected
+    assert result.outcome == (
+        "eligible_evidence_present" if expected == "eligible" else "inconclusive"
+    )
+    assert result.authorization_effect == "none"
+
+
+@pytest.fixture
+def two_signer_context() -> eligibility.SyntheticTrustContext:
+    context = trusted_context()
+    reviewer = context.signers[0]
+    second = eligibility.SyntheticTrustedSigner(
+        reviewer.context.model_copy(
+            update={
+                "signer_id": "second-reviewer",
+                "key_id": "second-key",
+                "key_snapshot_digest": digest(OTHER_PUBLIC),
+            }
+        ),
+        serialization.SuppliedPublicKey("second-key", OTHER_PUBLIC),
+        principal_digest=digest(b"second-reviewer-principal"),
+    )
+    return replace(context, signers=(reviewer, second))
+
+
+def test_multisigner_requires_every_signature(
+    two_signer_context: eligibility.SyntheticTrustContext,
+    crypto: Crypto,
+    other_crypto: Crypto,
+    native_verifier: serialization.PublicSignatureVerifier,
+) -> None:
+    claim = signed_claim(two_signer_context)
+    sign, _ = crypto
+    cosign, _ = other_crypto
+    envelope = signed_envelope(claim, sign, cosign=(cosign,))
+    evaluate_envelope = eligibility.assess_synthetic_eligibility
+    result = evaluate_envelope(envelope, context=two_signer_context, verifier=native_verifier)
+    assert (result.reason, result.outcome) == ("eligible", "eligible_evidence_present")
+
+    substituted = signed_envelope(claim, sign, cosign=(sign,))
+    result = evaluate_envelope(substituted, context=two_signer_context, verifier=native_verifier)
+    assert (result.reason, result.outcome, result.authorization_effect) == (
+        "invalid_signature",
+        "inconclusive",
+        "none",
+    )
+
+
+def test_distinct_signer_ids_cannot_share_one_public_key(
+    two_signer_context: eligibility.SyntheticTrustContext,
+    crypto: Crypto,
+) -> None:
+    reviewer, second = two_signer_context.signers
+    second = replace(
+        second,
+        context=second.context.model_copy(
+            update={"key_snapshot_digest": reviewer.context.key_snapshot_digest}
+        ),
+        key=replace(second.key, public_key_bytes=reviewer.key.public_key_bytes),
+    )
+    selected = replace(two_signer_context, signers=(reviewer, second))
+    sign, verify = crypto
+    envelope = signed_envelope(signed_claim(selected), sign, cosign=(sign,))
+    result = eligibility.assess_synthetic_eligibility(envelope, context=selected, verifier=verify)
+    assert (result.reason, result.outcome, result.authorization_effect) == (
+        "signer_key_reused",
+        "inconclusive",
+        "none",
+    )
+
+
+@pytest.mark.parametrize("alias_of", ["producer", "first-signer"])
+def test_multisigner_evidence_requires_distinct_independent_principals(
+    alias_of: str,
+    two_signer_context: eligibility.SyntheticTrustContext,
+    crypto: Crypto,
+    other_crypto: Crypto,
+) -> None:
+    assert two_signer_context.subject is not None
+    reviewer, second = two_signer_context.signers
+    shared = (
+        two_signer_context.subject.principal_digest
+        if alias_of == "producer"
+        else reviewer.principal_digest
+    )
+    selected = replace(
+        two_signer_context, signers=(reviewer, replace(second, principal_digest=shared))
+    )
+    sign, verify = crypto
+    cosign, _ = other_crypto
+    envelope = signed_envelope(signed_claim(selected), sign, cosign=(cosign,))
+    result = eligibility.assess_synthetic_eligibility(envelope, context=selected, verifier=verify)
+    assert (result.reason, result.outcome, result.authorization_effect) == (
+        "independent_evidence_missing",
+        "inconclusive",
+        "none",
+    )
+
+
+@pytest.mark.parametrize(
+    ("context_changes", "expected"),
+    [
+        ({"key_valid_until": NOW}, "key_expired"),
+        ({"revocation_state": "revoked", "revocation_effective_at": NOW}, "key_revoked"),
+        ({"role": "fixture-human-approver"}, "signer_role_not_allowed"),
+    ],
+)
+def test_multisigner_evidence_checks_every_signer_policy(
+    context_changes: dict[str, str],
+    expected: str,
+    two_signer_context: eligibility.SyntheticTrustContext,
+    crypto: Crypto,
+    other_crypto: Crypto,
+) -> None:
+    reviewer, second = two_signer_context.signers
+    selected = replace(
+        two_signer_context,
+        signers=(
+            reviewer,
+            replace(second, context=second.context.model_copy(update=context_changes)),
+        ),
+    )
+    sign, verify = crypto
+    cosign, _ = other_crypto
+    envelope = signed_envelope(signed_claim(selected), sign, cosign=(cosign,))
+    result = eligibility.assess_synthetic_eligibility(envelope, context=selected, verifier=verify)
+    assert (result.reason, result.outcome, result.authorization_effect) == (
+        expected,
+        "inconclusive",
+        "none",
+    )
 
 
 def test_fixture_requires_no_candidate_replay_or_event_time_obligation(crypto: Crypto) -> None:
