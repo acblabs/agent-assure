@@ -392,18 +392,18 @@ def test_otel_contract_installs_locked_dependencies_and_cannot_silently_skip() -
     assert "test_emit_span_plans_pins_resource_sampler_limits_and_root_context" not in otel_job
 
     lockfile = (ROOT / "requirements-otel.lock").read_text(encoding="utf-8")
-    assert "\nopentelemetry-api==1.44.0" in lockfile
-    assert "\nopentelemetry-sdk==1.44.0" in lockfile
-    assert "\nopentelemetry-exporter-otlp-proto-http==1.44.0" in lockfile
+    assert "\nopentelemetry-api==1.45.2" in lockfile
+    assert "\nopentelemetry-sdk==1.45.2" in lockfile
+    assert "\nopentelemetry-exporter-otlp-proto-http==1.45.2" in lockfile
     generator_command = lockfile.splitlines()[1]
     assert "--universal" in generator_command
     assert "--python-platform" not in generator_command
 
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert project["project"]["optional-dependencies"]["otel"] == [
-        "opentelemetry-api==1.44.0",
-        "opentelemetry-sdk==1.44.0",
-        "opentelemetry-exporter-otlp-proto-http==1.44.0",
+        "opentelemetry-api==1.45.2",
+        "opentelemetry-sdk==1.45.2",
+        "opentelemetry-exporter-otlp-proto-http==1.45.2",
     ]
 
 

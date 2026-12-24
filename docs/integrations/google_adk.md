@@ -9,10 +9,10 @@ pip install "agent-assure[adk]"
 ```
 
 The optional extra targets the Google ADK 2.x event and workflow line with
-`google-adk>=2.4,<3`. PyPI release metadata records `google-adk` 2.4.0 files
-uploaded on July 7, 2026; that release is the compatibility floor for this
-experimental adapter. The adapter itself can be imported without Google ADK
-installed so tests and fixture examples stay offline.
+`google-adk>=2.17.1,<3`. This minimum allows the updated authentication and
+OpenTelemetry dependencies used by the hash-locked compatibility job. The
+adapter itself can be imported without Google ADK installed so tests and
+fixture examples stay offline.
 
 ## How It Works
 
@@ -23,9 +23,9 @@ also accepts explicit fixture mappings under `metadata`, `state_delta`, or
 nested workflow-node updates. It ignores raw event content, message parts,
 function-call arguments, completions, and unredacted summaries.
 
-The `[adk]` extra installs Google ADK only. It does not instrument an ADK app
-or provide a first-class runner/session helper. Assurance still requires the
-application to emit privacy-filtered `agent_assure` metadata into events that
+The `[adk]` extra installs Google ADK and its supported dependencies. It does not
+instrument an ADK app or provide a first-class runner/session helper. Assurance
+still requires the application to emit privacy-filtered `agent_assure` metadata into events that
 are passed to `GoogleADKAdapter.observations_from_events`.
 
 Application code should emit only privacy-filtered metadata, using compact

@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.metadata
 import ipaddress
 import math
+import os
 import re
 import socket
 import threading
@@ -58,12 +59,13 @@ MAX_OTEL_HEADERS = 32
 MAX_OTEL_HEADER_VALUE_CHARS = 8_192
 MAX_OTLP_HTTP_RESPONSE_BYTES = 64 * 1_024
 _OTLP_RESPONSE_READ_CHUNK_BYTES = 8 * 1_024
-_OTEL_COMPATIBILITY_VERSION = "1.44.0"
-_OTEL_COMPATIBILITY_DISTRIBUTIONS = (
-    "opentelemetry-api",
-    "opentelemetry-sdk",
-    "opentelemetry-exporter-otlp-proto-http",
-)
+_OTEL_COMPATIBILITY_VERSIONS = {
+    "opentelemetry-api": "1.45.2",
+    "opentelemetry-sdk": "1.45.2",
+    "opentelemetry-exporter-otlp-proto-http": "1.45.2",
+    "opentelemetry-exporter-http-transport": "0.66b2",
+    "opentelemetry-exporter-otlp-common": "0.66b2",
+}
 
 
 class _OTLPTransportDeadline:
@@ -305,7 +307,7 @@ class OTelExportResult:
 @dataclass(frozen=True)
 class _OtelSdk:
     always_on_sampler: Any
-    compression: Any | None
+    no_compression: Any | None
     context: Any
     propagate: Any
     tracer_provider: Any
@@ -314,6 +316,7 @@ class _OtelSdk:
     suppress_instrumentation: Any
     console_exporter: Any
     otlp_exporter: Any | None
+    otlp_transport: Any | None
     resource: Any
 
 
@@ -517,16 +520,19 @@ def _build_exporter(sdk: _OtelSdk, config: OTelExportConfig) -> Any:
         )
     if config.endpoint is None:
         raise ValueError("OTLP HTTP export requires an explicit endpoint")
-    if sdk.compression is None:
+    if sdk.otlp_transport is None or sdk.no_compression is None:
         raise OpenTelemetryUnavailable(
-            "OTLP exporter does not expose the required compression policy"
+            "OTLP exporter does not expose the required hardened transport contract"
         )
-    try:
-        no_compression = sdk.compression.NoCompression
-    except AttributeError as exc:
+    if os.environ.get("OTEL_EXPORTER_OTLP_TRACES_HEADERS") or os.environ.get(
+        "OTEL_EXPORTER_OTLP_HEADERS"
+    ):
+        # Upstream parses and can log malformed ambient headers even when the
+        # caller supplies an explicit mapping.
         raise OpenTelemetryUnavailable(
-            "OTLP exporter does not expose the required compression policy"
-        ) from exc
+            "OTLP HTTP export requires clearing ambient OTLP header variables "
+            "and supplying approved headers explicitly"
+        )
     parsed_endpoint = urllib.parse.urlparse(config.endpoint)
     endpoint_host = normalize_endpoint_host(parsed_endpoint.hostname or "")
     pinned_addresses = _screen_otlp_endpoint(
@@ -534,91 +540,69 @@ def _build_exporter(sdk: _OtelSdk, config: OTelExportConfig) -> Any:
         timeout_seconds=config.timeout_seconds,
     )
     endpoint_port = parsed_endpoint.port or 443
+    headers = _explicit_export_headers(config)
     session = _new_hardened_requests_session(
         expected_host=endpoint_host,
         expected_port=endpoint_port,
         pinned_addresses=pinned_addresses,
         timeout_seconds=config.timeout_seconds,
     )
-    headers = _explicit_export_headers(config)
-    kwargs: dict[str, Any] = {
-        # Explicit endpoint, headers, timeout, CA policy, and session prevent
-        # the upstream exporter from falling back to their OTEL_* environment
-        # channels. Client-certificate state is cleared immediately below.
-        "certificate_file": True,
-        "compression": no_compression,
-        "endpoint": config.endpoint,
-        "headers": headers,
-        "session": session,
-        "timeout": config.timeout_seconds,
-    }
     try:
-        exporter = sdk.otlp_exporter(**kwargs)
-    except (AttributeError, TypeError) as exc:
-        _close_transport_session(session)
-        raise OpenTelemetryUnavailable(
-            "OTLP exporter does not accept the required hardened transport contract"
-        ) from exc
-    try:
-        expected_values = {
-            "_certificate_file": True,
-            "_endpoint": config.endpoint,
-            "_headers": headers,
-            "_timeout": config.timeout_seconds,
-        }
-        for attribute, expected in expected_values.items():
-            if getattr(exporter, attribute) != expected:
-                raise AttributeError(attribute)
-        if exporter._compression is not no_compression:
+        # Supplying the transport directly bypasses upstream environment
+        # resolution for the session, CA bundle and client certificate.
+        transport = sdk.otlp_transport(session=session, verify=True, cert=None)
+        exporter = sdk.otlp_exporter(
+            compression=sdk.no_compression,
+            endpoint=config.endpoint,
+            headers=headers.copy(),
+            timeout=config.timeout_seconds,
+            _transport=transport,
+        )
+        client = exporter._client
+        if exporter._endpoint != config.endpoint or client._endpoint != config.endpoint:
+            raise AttributeError("_endpoint")
+        if client._timeout != config.timeout_seconds:
+            raise AttributeError("_timeout")
+        if (
+            exporter._compression is not sdk.no_compression
+            or client._compression is not sdk.no_compression
+        ):
             raise AttributeError("_compression")
-        if exporter._session is not session:
-            raise AttributeError("_session")
-        for attribute in (
-            "_client_cert",
-            "_client_key_file",
-            "_client_certificate_file",
-        ):
-            getattr(exporter, attribute)
-        # The upstream constructor has no explicit "disable client certificate"
-        # sentinel and otherwise consults OTEL_* client-key/certificate variables.
-        # Clear the resolved transport credential before any request can run.
-        exporter._client_cert = None
-        exporter._client_key_file = None
-        exporter._client_certificate_file = None
-        if any(
-            getattr(exporter, attribute) is not None
-            for attribute in (
-                "_client_cert",
-                "_client_key_file",
-                "_client_certificate_file",
-            )
-        ):
-            raise AttributeError("client certificate state")
-    except (AttributeError, TypeError) as exc:
+        if client._transport is not transport or transport._session is not session:
+            raise AttributeError("_transport")
+        if session.verify is not True or session.cert is not None or session.trust_env is not False:
+            raise AttributeError("TLS and environment policy")
+        # This exporter version merges ambient OTEL_* headers even when
+        # explicit headers are supplied. Replace the client's final map
+        # before any request can consume it.
+        if not isinstance(client._headers, dict):
+            raise AttributeError("_headers")
+        client._headers = headers.copy()
+        if client._headers != headers:
+            raise AttributeError("_headers")
+    except BaseException as exc:
         _close_transport_session(session)
-        raise OpenTelemetryUnavailable(
-            "OTLP exporter does not expose the required transport hardening contract"
-        ) from exc
+        if isinstance(exc, (AttributeError, TypeError)):
+            raise OpenTelemetryUnavailable(
+                "OTLP exporter does not honor the required transport hardening contract"
+            ) from exc
+        raise
     return exporter
 
 
 def _close_transport_session(session: Any) -> None:
     try:
         session.close()
-    except (AttributeError, RuntimeError):
+    except (AttributeError, OSError, RuntimeError):
         pass
 
 
 def _explicit_export_headers(config: OTelExportConfig) -> dict[str, str]:
-    # The upstream exporter uses ``headers or parse_env_headers(...)``. Keep the
-    # mapping non-empty even when the caller supplied no authentication header.
-    default_header = OTelHeader(name="User-Agent", value=f"agent-assure/{__version__}")
-    headers = {default_header.name: default_header.value}
-    for header in config.headers:
-        if header.name.lower() == "user-agent":
-            headers["User-Agent"] = header.value
-        else:
-            headers[header.name] = header.value
+    headers = {
+        "content-type": "application/x-protobuf",
+        "user-agent": f"agent-assure/{__version__}",
+    }
+    headers.update((header.name.lower(), header.value) for header in config.headers)
     return headers
 
 
@@ -1005,10 +989,12 @@ def _load_otel_sdk(*, require_otlp: bool) -> _OtelSdk:
             detach(token)
 
     otlp_exporter: Any | None = None
-    compression: Any | None = None
+    otlp_transport: Any | None = None
+    no_compression: Any | None = None
     if require_otlp:
         try:
-            from opentelemetry.exporter.otlp.proto.http import Compression
+            from opentelemetry.exporter.http.transport._requests import RequestsHTTPTransport
+            from opentelemetry.exporter.otlp.common.http import Compression
             from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
                 OTLPSpanExporter,
             )
@@ -1017,10 +1003,11 @@ def _load_otel_sdk(*, require_otlp: bool) -> _OtelSdk:
                 "OTLP export requires installing agent-assure[otel]"
             ) from exc
         otlp_exporter = OTLPSpanExporter
-        compression = Compression
+        otlp_transport = RequestsHTTPTransport
+        no_compression = Compression.NONE
     return _OtelSdk(
         always_on_sampler=ALWAYS_ON,
-        compression=compression,
+        no_compression=no_compression,
         context=Context,
         propagate=TraceContextTextMapPropagator(),
         tracer_provider=TracerProvider,
@@ -1029,28 +1016,24 @@ def _load_otel_sdk(*, require_otlp: bool) -> _OtelSdk:
         suppress_instrumentation=suppress_instrumentation,
         console_exporter=ConsoleSpanExporter,
         otlp_exporter=otlp_exporter,
+        otlp_transport=otlp_transport,
         resource=Resource,
     )
 
 
 def _assert_supported_otel_dependency_versions() -> None:
-    installed_versions: list[tuple[str, str]] = []
-    for distribution in _OTEL_COMPATIBILITY_DISTRIBUTIONS:
+    mismatches: list[str] = []
+    for distribution, expected_version in _OTEL_COMPATIBILITY_VERSIONS.items():
         try:
             installed_version = importlib.metadata.version(distribution)
         except importlib.metadata.PackageNotFoundError as exc:
             raise OpenTelemetryUnavailable(
                 "OpenTelemetry SDK support requires installing agent-assure[otel]"
             ) from exc
-        installed_versions.append((distribution, installed_version))
-    mismatches = tuple(
-        distribution
-        for distribution, installed_version in installed_versions
-        if installed_version != _OTEL_COMPATIBILITY_VERSION
-    )
+        if installed_version != expected_version:
+            mismatches.append(f"{distribution}=={expected_version}")
     if mismatches:
         raise OpenTelemetryUnavailable(
-            "OpenTelemetry API, SDK, and OTLP HTTP exporter must all use the "
-            f"exact tested version {_OTEL_COMPATIBILITY_VERSION}; mismatched: "
-            + ", ".join(mismatches)
+            "OpenTelemetry SDK and HTTP transport must use the exact tested versions; "
+            "mismatched: " + ", ".join(mismatches)
         )
