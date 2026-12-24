@@ -225,7 +225,7 @@
       "base_commit": "179b912fa70867e23ad72645ee2edb0ae1216f8d",
       "base_tree": "b4986d70e65a17d0bc04fe18b2a22be5123242b3",
       "dependency_locks": {
-        "requirements.lock": "sha256:2de9fca12aabe466ecbc6b6586b6fd24333c0401a60f65fb627627399d65fea2"
+        "requirements.lock": "sha256:bca9290237f4cc572b15a94c08fb7aa1627dd46e5c272c18ca3a46de47d14343"
       },
       "grants": [
         {
@@ -264,7 +264,7 @@
           "writers": [],
           "writer_consumer": null,
           "check_recipe": "docs/governance/v1/revision-6.6/recipes/s4-evid-01-consumer.json",
-          "check_recipe_digest": "sha256:1ac75ee26c97cbfcc6fe3882ad3a99ea41789c39d215b0821e5a8c2acaf34f63",
+          "check_recipe_digest": "sha256:be71bde9577637c265b9fcfefc4fb1ef836a01f9a9ff8fc4fe2e4a6b0495677a",
           "required_checks": [
             "evidence-completeness-restart",
             "source-identity-wire-contracts"
