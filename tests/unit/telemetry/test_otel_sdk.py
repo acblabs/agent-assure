@@ -3,12 +3,14 @@ from __future__ import annotations
 import socket
 import time
 from contextlib import nullcontext
+from importlib import metadata
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 import requests
 
+from agent_assure import __version__
 from agent_assure.schema.telemetry import SpanAttribute, SpanEvent, SpanPlan
 from agent_assure.telemetry import otel_sdk
 from agent_assure.telemetry.otel_sdk import OTelExportConfig, OTelHeader, emit_span_plans
@@ -151,7 +153,7 @@ def test_emit_span_plans_uses_sdk_span_with_extracted_context(monkeypatch) -> No
         "_load_otel_sdk",
         lambda *, require_otlp: SimpleNamespace(
             always_on_sampler=sampler,
-            compression=None,
+            no_compression=None,
             context=lambda: "root-context",
             propagate=FakePropagate,
             tracer_provider=FakeProvider,
@@ -160,6 +162,7 @@ def test_emit_span_plans_uses_sdk_span_with_extracted_context(monkeypatch) -> No
             suppress_instrumentation=nullcontext,
             console_exporter=FakeConsoleExporter,
             otlp_exporter=None,
+            otlp_transport=None,
             resource=fake_resource,
         ),
     )
@@ -218,24 +221,193 @@ def test_real_otlp_exporter_accepts_hardened_private_contract(
         return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]
 
     monkeypatch.setattr("agent_assure.live.config._bounded_getaddrinfo", fake_getaddrinfo)
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_TRACES_HEADERS", raising=False)
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_HEADERS", raising=False)
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_TRACES_CERTIFICATE", "unselected-ca.pem")
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_TRACES_CLIENT_CERTIFICATE", "unselected-cert.pem")
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_TRACES_CLIENT_KEY", "unselected-key.pem")
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_TRACES_COMPRESSION", "gzip")
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_TRACES_TIMEOUT", "99")
+    closed_sessions: list[requests.Session] = []
+    original_close = requests.Session.close
+    original_send = requests.Session.send
+
+    def close_session(session: requests.Session) -> None:
+        closed_sessions.append(session)
+        original_close(session)
+
+    monkeypatch.setattr(requests.Session, "close", close_session)
     config = OTelExportConfig(
         endpoint="https://collector.example.com/v1/traces",
         allowed_endpoint_hosts=("collector.example.com",),
+        headers=(OTelHeader(name="X-Approved-Header", value="fixture"),),
     )
     sdk = otel_sdk._load_otel_sdk(require_otlp=True)
     exporter = otel_sdk._build_exporter(sdk, config)
     try:
+        client = exporter._client
+        session = client._transport._session
         assert exporter._endpoint == config.endpoint
-        assert exporter._session.trust_env is False
-        assert exporter._client_cert is None
-        assert exporter._client_key_file is None
-        assert exporter._client_certificate_file is None
-        adapter = exporter._session.get_adapter(config.endpoint)
+        assert client._endpoint == config.endpoint
+        assert client._timeout == config.timeout_seconds
+        assert client._compression is sdk.no_compression
+        assert client._headers == {
+            "content-type": "application/x-protobuf",
+            "user-agent": f"agent-assure/{__version__}",
+            "x-approved-header": "fixture",
+        }
+        assert session.trust_env is False
+        assert session.verify is True
+        assert session.cert is None
+        adapter = session.get_adapter(config.endpoint)
         assert adapter._agent_assure_expected_host == "collector.example.com"
         assert adapter._agent_assure_expected_port == 443
         assert adapter._agent_assure_pinned_addresses == ("93.184.216.34",)
     finally:
         exporter.shutdown()
+    assert closed_sessions == [session]
+
+    sent: list[requests.PreparedRequest] = []
+
+    def local_response(
+        session: requests.Session, request: requests.PreparedRequest, **kwargs: object
+    ) -> requests.Response:
+        assert session.trust_env is False
+        assert kwargs["verify"] is True
+        assert kwargs["cert"] is None
+        assert kwargs["proxies"] == {}
+        assert kwargs["allow_redirects"] is False
+        assert request.method == "POST"
+        assert request.url == config.endpoint
+        assert request.headers["Content-Type"] == "application/x-protobuf"
+        assert request.headers["X-Approved-Header"] == "fixture"
+        assert request.headers["Accept-Encoding"] == "identity"
+        assert request.headers["Connection"] == "close"
+        assert isinstance(request.body, bytes) and request.body
+        sent.append(request)
+        response = requests.Response()
+        response.status_code = 200
+        response.raw = SimpleNamespace(
+            read=lambda *_args, **_kwargs: b"",
+            close=lambda: None,
+            release_conn=lambda: None,
+        )
+        return response
+
+    monkeypatch.setattr(requests.Session, "send", local_response)
+    assert emit_span_plans((_span_plan(),), config).span_count == 1
+    assert len(sent) == 1
+    assert len(closed_sessions) == 2
+
+    redirected_response_closed = False
+
+    def close_redirected_response() -> None:
+        nonlocal redirected_response_closed
+        redirected_response_closed = True
+
+    def local_redirect(
+        _adapter: requests.adapters.HTTPAdapter,
+        _request: requests.PreparedRequest,
+        **_kwargs: object,
+    ) -> requests.Response:
+        response = requests.Response()
+        response.status_code = 302
+        response.headers["Location"] = f"{config.endpoint}/new"
+        response.raw = SimpleNamespace(
+            close=close_redirected_response,
+            release_conn=lambda: None,
+        )
+        return response
+
+    monkeypatch.setattr(requests.Session, "send", original_send)
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", local_redirect)
+    with pytest.raises(otel_sdk.OpenTelemetryExportError):
+        emit_span_plans((_span_plan(),), config)
+    assert redirected_response_closed
+    assert len(closed_sessions) == 3
+
+
+@pytest.mark.parametrize(
+    "variable", ("OTEL_EXPORTER_OTLP_TRACES_HEADERS", "OTEL_EXPORTER_OTLP_HEADERS")
+)
+def test_otel_rejects_ambient_header_settings_before_exporter_creation(
+    monkeypatch: pytest.MonkeyPatch, variable: str
+) -> None:
+    def exporter_tripwire(**_kwargs: object) -> None:
+        raise AssertionError("Ambient headers must never reach the exporter constructor")
+
+    fixture = "fixture-without-equal-sign"
+    monkeypatch.setenv(variable, fixture)
+    monkeypatch.setattr(
+        otel_sdk, "_screen_otlp_endpoint", lambda *_args, **_kwargs: ("93.184.216.34",)
+    )
+    sdk = cast(
+        otel_sdk._OtelSdk,
+        SimpleNamespace(
+            otlp_exporter=exporter_tripwire,
+            otlp_transport=exporter_tripwire,
+            no_compression=object(),
+        ),
+    )
+    config = OTelExportConfig(
+        endpoint="https://collector.example.com/v1/traces",
+        allowed_endpoint_hosts=("collector.example.com",),
+    )
+    with pytest.raises(otel_sdk.OpenTelemetryUnavailable, match="ambient OTLP header") as error:
+        otel_sdk._build_exporter(sdk, config)
+    assert fixture not in str(error.value)
+
+
+@pytest.mark.parametrize("phase", ("transport", "exporter"))
+def test_otel_closes_owned_session_on_failed_initialization(
+    monkeypatch: pytest.MonkeyPatch, phase: str
+) -> None:
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_TRACES_HEADERS", raising=False)
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_HEADERS", raising=False)
+    monkeypatch.setattr(
+        otel_sdk, "_screen_otlp_endpoint", lambda *_args, **_kwargs: ("93.184.216.34",)
+    )
+    closed = False
+
+    def close() -> None:
+        nonlocal closed
+        closed = True
+
+    session = SimpleNamespace(close=close)
+    monkeypatch.setattr(otel_sdk, "_new_hardened_requests_session", lambda **_kwargs: session)
+
+    def initialize(**_kwargs: object) -> object:
+        raise RuntimeError("fixture constructor failure")
+
+    sdk = cast(
+        otel_sdk._OtelSdk,
+        SimpleNamespace(
+            otlp_exporter=initialize,
+            otlp_transport=initialize if phase == "transport" else lambda **_kwargs: object(),
+            no_compression=object(),
+        ),
+    )
+    config = OTelExportConfig(
+        endpoint="https://collector.example.com/v1/traces",
+        allowed_endpoint_hosts=("collector.example.com",),
+    )
+    with pytest.raises(RuntimeError, match="fixture constructor failure"):
+        otel_sdk._build_exporter(sdk, config)
+    assert closed
+
+
+def test_otel_dependency_guard_rejects_mismatched_private_transport(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    transport = "opentelemetry-exporter-http-transport"
+    versions = {
+        **otel_sdk._OTEL_COMPATIBILITY_VERSIONS,
+        transport: "0.66b1",
+    }
+    monkeypatch.setattr(metadata, "version", versions.__getitem__)
+
+    with pytest.raises(otel_sdk.OpenTelemetryUnavailable, match=transport):
+        otel_sdk._load_otel_sdk(require_otlp=True)
 
 
 def test_otlp_hardened_session_dials_screened_ip_without_dns(

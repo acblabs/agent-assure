@@ -6,13 +6,18 @@ optional `agent-assure[otel]` dependencies are installed. This remains an
 implementation feature, not a claim of adoption by the OpenTelemetry project.
 
 The API, SDK, and OTLP HTTP exporter optional dependencies are pinned to the
-exact tested OpenTelemetry 1.44.0 tuple. The hardened OTLP HTTP transport checks
-the upstream exporter's private endpoint, header, TLS, compression, session,
-timeout, and client-certificate state before a span can be sent. A dependency
-or private-contract mismatch
-fails as unavailable instead of silently falling back to ambient exporter
-configuration. A dedicated hash-locked CI job runs this contract against the
-real SDK and OTLP HTTP exporter.
+exact tested OpenTelemetry 1.45.2 tuple. The hardened OTLP HTTP exporter uses
+an explicitly supplied Requests transport. Before export it verifies the
+endpoint, headers, TLS, compression, timeout, client-certificate state, and
+that the active transport uses the screened session. A dependency or private
+transport mismatch makes OTLP export unavailable. A dedicated hash-locked CI
+job runs this contract against the real SDK and OTLP HTTP exporter.
+
+OpenTelemetry 1.45.2 reads ambient OTLP headers during initialization. Unset
+`OTEL_EXPORTER_OTLP_HEADERS` and `OTEL_EXPORTER_OTLP_TRACES_HEADERS` before
+using OTLP export. Supply approved headers explicitly with `--header-env` or
+`--header-file`. The exporter rejects nonempty ambient settings before
+initializing the SDK.
 
 Immediately before exporter construction, the OTLP HTTP transport re-resolves
 the configured hostname, rejects every disallowed A/AAAA result, and pins its

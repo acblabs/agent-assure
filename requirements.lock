@@ -4,7 +4,7 @@
 #
 #    pip-compile --all-build-deps --extra=dev --generate-hashes --output-file=requirements.lock pyproject.toml
 #
-# source-dependency-input-sha256: a33f787735799b9dd826c7598bab4eb961cad26ba60c0b00681d7a1cb54ea05f
+# source-dependency-input-sha256: 9d7e773fd0aa0f8d8f54472a028365f3f885d847149de53c0a9c858dd3f1ef96
 annotated-doc==0.0.4 \
     --hash=sha256:571ac1dc6991c450b25a9c2d84a3705e2ae7a53467b5d111c24fa8baabbed320 \
     --hash=sha256:fbcda96e87e9c92ad167c2e53839e57503ecfda18804ea28102353485033faa4
@@ -312,9 +312,9 @@ coverage[toml]==7.14.3 \
 cryptography==50.0.0 ; sys_platform == "linux" \
     --hash=sha256:82148ec5bddac30b51a5b3c1945075f896fa022cb93f8e4a01e9f6ee95292c5f
     # via secretstorage
-docutils==0.23 \
-    --hash=sha256:25d013af9bf23bc1c7b2b093dff4208166c53a94786c9e447808335ef1185fea \
-    --hash=sha256:746f5060322511280a1e50eb76846ed6bf2342984b2ac04dc42caa1a8d78799e
+docutils==0.23.1 \
+    --hash=sha256:08633ce67a7bf227823a363043f0b0e7b6d731e473276349f3a44f5cba39b0e4 \
+    --hash=sha256:8a83ac8810e41228b6f20e96a183abd2460a1757f78e2603e3d4b31fe7d29622
     # via readme-renderer
 editables==0.6 \
     --hash=sha256:1163834902381c4613787951c5914800fdf155ae08848a373b8ea5006780977c \

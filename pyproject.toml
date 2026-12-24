@@ -45,18 +45,25 @@ dependencies = [
 [project.optional-dependencies]
 # Experimental adapter targets the Google ADK 2.x event/workflow line.
 adk = [
-  "google-adk>=2.4,<3",
+  "google-adk>=2.17.1,<3",
+  # Keep the optional adapter above the current transitive security fixes.
+  "joserfc>=1.7.6",
+  "opentelemetry-sdk>=1.45.2",
+  "pyasn1>=0.6.5",
 ]
 # Experimental adapter tracks the LangGraph 1.x release line.
 langgraph = [
   "langgraph>=1.0,<2",
+  # These releases migrate both transitive orjson dependencies to meteorjson.
+  "langgraph-sdk>=0.4.16,<0.5",
+  "langsmith>=0.16.12,<1",
 ]
 otel = [
   # The hardened exporter validates private transport state. Keep this optional
   # surface at the exact version exercised by requirements-otel.lock.
-  "opentelemetry-api==1.44.0",
-  "opentelemetry-sdk==1.44.0",
-  "opentelemetry-exporter-otlp-proto-http==1.44.0",
+  "opentelemetry-api==1.45.2",
+  "opentelemetry-sdk==1.45.2",
+  "opentelemetry-exporter-otlp-proto-http==1.45.2",
 ]
 dev = [
   "pytest>=8",

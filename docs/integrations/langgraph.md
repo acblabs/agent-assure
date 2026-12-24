@@ -8,11 +8,10 @@ Install the optional dependency when running a real LangGraph graph:
 pip install "agent-assure[langgraph]"
 ```
 
-The optional extra uses LangGraph's stable 1.x line. The current integration
-smoke target was verified against LangGraph 1.2.8 on July 7, 2026; the
-integration remains experimental and does not yet maintain a broader version
-matrix. The adapter itself can be imported without LangGraph installed so
-tests and fixture examples stay offline.
+The optional extra uses LangGraph's stable 1.x line. The hash-locked smoke
+suite uses LangGraph 1.2.9 with LangGraph SDK 0.4.16 and LangSmith 0.16.12.
+The integration remains experimental. The adapter itself can be imported
+without LangGraph installed so tests and fixture examples stay offline.
 
 ## How It Works
 

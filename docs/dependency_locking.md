@@ -161,7 +161,7 @@ The ADK CI job also performs an unconditional `google.adk.events.event` import
 before pytest. A missing optional dependency therefore fails the compatibility
 job instead of producing a green skip.
 
-The OpenTelemetry extra is intentionally pinned to the exact tested 1.44.0
+The OpenTelemetry extra is intentionally pinned to the exact tested 1.45.2
 API, SDK, and OTLP HTTP exporter tuple because transport isolation verifies
 private OTLP HTTP exporter state before export. Refresh its universal Python
 3.11 lock with:
