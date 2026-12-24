@@ -190,33 +190,44 @@ jobs:
           merge-multiple: true
           path: .tmp/security-dist
       - name: Scan exact wheel and sdist for embedded credential material
+        id: check_distribution
         run: python scripts/check_wheel_contents.py --dist .tmp/security-dist
       # pypa/gh-action-pip-audit@v1.1.0
-      - uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
+      - name: Audit requirements.lock
+        if: ${{ !cancelled() && steps.check_distribution.outcome == 'success' }}
+        uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
         with:
           inputs: requirements.lock
           require-hashes: true
           no-deps: true
       # pypa/gh-action-pip-audit@v1.1.0
-      - uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
+      - name: Audit requirements-min.lock
+        if: ${{ !cancelled() && steps.check_distribution.outcome == 'success' }}
+        uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
         with:
           inputs: requirements-min.lock
           require-hashes: true
           no-deps: true
       # pypa/gh-action-pip-audit@v1.1.0
-      - uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
+      - name: Audit requirements-langgraph.lock
+        if: ${{ !cancelled() && steps.check_distribution.outcome == 'success' }}
+        uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
         with:
           inputs: requirements-langgraph.lock
           require-hashes: true
           no-deps: true
       # pypa/gh-action-pip-audit@v1.1.0
-      - uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
+      - name: Audit requirements-adk.lock
+        if: ${{ !cancelled() && steps.check_distribution.outcome == 'success' }}
+        uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
         with:
           inputs: requirements-adk.lock
           require-hashes: true
           no-deps: true
       # pypa/gh-action-pip-audit@v1.1.0
-      - uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
+      - name: Audit requirements-otel.lock
+        if: ${{ !cancelled() && steps.check_distribution.outcome == 'success' }}
+        uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
         with:
           inputs: requirements-otel.lock
           require-hashes: true
@@ -284,6 +295,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Verify exact candidate checkout
+        id: check_source
         env:
           EXPECTED_SOURCE_SHA: ${{ needs.build.outputs.source_sha }}
         shell: bash
@@ -291,31 +303,41 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "${EXPECTED_SOURCE_SHA}"
       # pypa/gh-action-pip-audit@v1.1.0
-      - uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
+      - name: Audit requirements.lock
+        if: ${{ !cancelled() && steps.check_source.outcome == 'success' }}
+        uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
         with:
           inputs: requirements.lock
           require-hashes: true
           no-deps: true
       # pypa/gh-action-pip-audit@v1.1.0
-      - uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
+      - name: Audit requirements-min.lock
+        if: ${{ !cancelled() && steps.check_source.outcome == 'success' }}
+        uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
         with:
           inputs: requirements-min.lock
           require-hashes: true
           no-deps: true
       # pypa/gh-action-pip-audit@v1.1.0
-      - uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
+      - name: Audit requirements-langgraph.lock
+        if: ${{ !cancelled() && steps.check_source.outcome == 'success' }}
+        uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
         with:
           inputs: requirements-langgraph.lock
           require-hashes: true
           no-deps: true
       # pypa/gh-action-pip-audit@v1.1.0
-      - uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
+      - name: Audit requirements-adk.lock
+        if: ${{ !cancelled() && steps.check_source.outcome == 'success' }}
+        uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
         with:
           inputs: requirements-adk.lock
           require-hashes: true
           no-deps: true
       # pypa/gh-action-pip-audit@v1.1.0
-      - uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
+      - name: Audit requirements-otel.lock
+        if: ${{ !cancelled() && steps.check_source.outcome == 'success' }}
+        uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266
         with:
           inputs: requirements-otel.lock
           require-hashes: true

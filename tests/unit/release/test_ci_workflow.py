@@ -1449,9 +1449,17 @@ def test_security_monitoring_is_repository_declared_and_sha_pinned() -> None:
         "matrix": {
             "os": ["ubuntu-24.04", "windows-2025"],
             "python-version": ["3.11", "3.14"],
+            "lock": [
+                "requirements.lock",
+                "requirements-min.lock",
+                "requirements-langgraph.lock",
+                "requirements-adk.lock",
+                "requirements-otel.lock",
+            ],
         },
     }
-    for event_name in ("push", "schedule", "workflow_dispatch"):
+    assert "continue-on-error" not in job
+    for event_name in ("pull_request", "push", "schedule", "workflow_dispatch"):
         assert f"github.event_name == '{event_name}'" in job["if"]
     checkout = next(
         step for step in job["steps"] if str(step.get("uses", "")).startswith("actions/checkout@")
@@ -1463,27 +1471,75 @@ def test_security_monitoring_is_repository_declared_and_sha_pinned() -> None:
         if str(step.get("uses", "")).startswith("actions/setup-python@")
     )
     assert setup["with"]["python-version"] == "${{ matrix.python-version }}"
-    expected_locks = {
-        "requirements.lock",
-        "requirements-min.lock",
-        "requirements-langgraph.lock",
-        "requirements-adk.lock",
-        "requirements-otel.lock",
-    }
     audit_steps = [
         step
         for step in job["steps"]
         if str(step.get("uses", "")).startswith("pypa/gh-action-pip-audit@")
     ]
-    assert {step["with"]["inputs"] for step in audit_steps} == expected_locks
-    assert len(audit_steps) == len(expected_locks)
-    for step in audit_steps:
-        assert step["uses"] == ("pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266")
-        assert step["with"]["require-hashes"] is True
-        assert step["with"]["no-deps"] is True
-        assert "continue-on-error" not in step
+    assert audit_steps == [
+        {
+            "uses": "pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266",
+            "with": {"inputs": "${{ matrix.lock }}", "require-hashes": True, "no-deps": True},
+        }
+    ]
+    result = parsed_workflow["jobs"]["dependency-audit-result"]
+    assert result["needs"] == "dependency-audit"
+    assert result["if"] == "${{ always() }}"
+    assert result["permissions"] == {}
+    assert "continue-on-error" not in result
+    assert result["steps"] == [
+        {
+            "name": "Require every lock audit to pass",
+            "if": "${{ !cancelled() }}",
+            "env": {"AUDIT_RESULT": "${{ needs.dependency-audit.result }}"},
+            "run": 'test "${AUDIT_RESULT}" = success',
+        },
+        {
+            "name": "Reject a cancelled audit",
+            "if": "${{ cancelled() }}",
+            "run": "exit 1",
+        },
+    ]
     assert "disable-pip" not in workflow
     assert (ROOT / ".github" / "dependabot.yml").is_file()
+
+
+def test_publication_lock_audits_continue_after_an_earlier_audit_fails() -> None:
+    readiness = {
+        "candidate-security": ("check_distribution", "check_wheel_contents.py --dist"),
+        "candidate-platform-audit": ("check_source", "git rev-parse HEAD"),
+        "recover-audit-locks": ("audit_python", "actions/setup-python@"),
+    }
+    for workflow_name in ("release.yml", "publish-testpypi.yml"):
+        workflow = yaml.safe_load(
+            (ROOT / ".github" / "workflows" / workflow_name).read_text(encoding="utf-8")
+        )
+        for job_name, (ready_id, marker) in readiness.items():
+            if job_name == "recover-audit-locks" and workflow_name == "publish-testpypi.yml":
+                continue
+            job = workflow["jobs"][job_name]
+            assert "continue-on-error" not in job
+            ready_index, ready_step = next(
+                (index, step)
+                for index, step in enumerate(job["steps"])
+                if step.get("id") == ready_id
+            )
+            assert marker in str(ready_step.get("run", ready_step.get("uses", "")))
+            assert "if" not in ready_step
+            assert "continue-on-error" not in ready_step
+            audit_indices = [
+                index
+                for index, step in enumerate(job["steps"])
+                if str(step.get("uses", "")).startswith("pypa/gh-action-pip-audit@")
+            ]
+            assert len(audit_indices) == (4 if job_name == "recover-audit-locks" else 5)
+            for index in audit_indices:
+                assert index > ready_index
+                step = job["steps"][index]
+                assert step["if"] == (
+                    "${{ !cancelled() && steps." + ready_id + ".outcome == 'success' }}"
+                )
+                assert "continue-on-error" not in step
 
 
 def test_security_workflow_scans_the_exact_source_built_release_payload() -> None:
