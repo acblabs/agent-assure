@@ -20,6 +20,7 @@ from agent_assure.schema.v1_ordering import (
     AdmissionResolver,
     GapClearance,
     OrderingObservation,
+    QualifiedSequence,
     SequenceDomain,
     TerminalClosure,
     TerminalCountMarker,
@@ -111,6 +112,7 @@ class EvidenceCoverageReplay:
 @dataclass
 class _DomainLedger:
     records: list[OrderingObservation] = field(default_factory=list)
+    has_global_only_observation: bool = False
     marker: TerminalCountMarker | None = None
     gaps: dict[str, GapClearance] = field(default_factory=dict)
     known_loss: bool = False
@@ -163,6 +165,9 @@ class _DomainLedger:
         elif self.known_loss:
             status = "incomplete"
             reason = "known loss in the required sequence domain"
+        elif closure.status == "closed" and self.has_global_only_observation:
+            status = "incomplete"
+            reason = "admitted observation lacks a verified producer-local position"
         elif closure.status == "closed":
             status = "complete"
             reason = closure.reason
@@ -172,12 +177,19 @@ class _DomainLedger:
         return DomainCoverage(domain, status, reason, self.known_loss, closure, self.accepted)
 
 
+@dataclass
+class _SourceIdentityLedger:
+    content_digest: str
+    content_conflict: bool = False
+    in_scope_sequence: QualifiedSequence | None = None
+
+
 class _Replay:
     def __init__(self, admission: AdmissionResolver) -> None:
         self.resolve = admission
         self.admissions: dict[AdmissionRequest, AdmissionBinding | None] = {}
         self.claimed: dict[SequenceDomain, _DomainLedger] = {}
-        self.identities: dict[SourceEventIdentity, tuple[SequenceDomain, OrderingObservation]] = {}
+        self.identities: dict[SourceEventIdentity, _SourceIdentityLedger] = {}
         self.roster: EvidenceRoster | None = None
         self.unresolved_source_membership = False
 
@@ -199,30 +211,38 @@ class _Replay:
         return self.claimed[domain]
 
     def _observation(self, item: OrderingObservation, roster: EvidenceRoster) -> None:
-        if item.source_sequence is None:
-            if item.identity.run_id == roster.run_id:
-                self.unresolved_source_membership = True
+        if item.identity.run_id != roster.run_id:
             return
         sequence = item.source_sequence
-        if not roster.covers(sequence.domain):
+        if sequence is None:
+            self.unresolved_source_membership = True
             return
-        ledger = self._ledger(sequence.domain)
-        request = item.sequence_admission_request()
-        if not self._admitted(request):
+        ledger = self._ledger(sequence.domain) if roster.covers(sequence.domain) else None
+        if not self._admitted(item.sequence_admission_request()):
             return
-        prior = self.identities.get(item.identity)
-        if prior is None:
-            self.identities[item.identity] = (sequence.domain, item)
-            # All admitted identities participate in contradiction checks.
-            # A terminal-count marker covers only producer-local positions.
-            if sequence.basis == "authoritative_producer_local":
-                ledger.records.append(item)
-        elif (prior[1].content_digest, prior[1].source_sequence) != (
-            item.content_digest,
-            item.source_sequence,
+
+        # An admitted observation can contradict an exact source identity across scopes.
+        # Its sequence and coverage obligations still belong to its own scope.
+        identity = self.identities.setdefault(
+            item.identity, _SourceIdentityLedger(item.content_digest)
+        )
+        if identity.content_digest != item.content_digest:
+            identity.content_conflict = True
+        prior = identity.in_scope_sequence
+        if identity.content_conflict or (
+            ledger is not None and prior is not None and prior != sequence
         ):
             reason = "conflicting admitted source identity"
-            ledger.conflict = self._ledger(prior[0]).conflict = reason
+            if prior is not None:
+                self._ledger(prior.domain).conflict = reason
+            if ledger is not None:
+                ledger.conflict = reason
+        if ledger is not None and prior is None:
+            identity.in_scope_sequence = sequence
+            if sequence.basis == "authoritative_producer_local":
+                ledger.records.append(item)
+            else:
+                ledger.has_global_only_observation = True
 
     def advance(self, shard: EvidenceShard) -> None:
         roster = shard.roster
@@ -294,7 +314,8 @@ def replay_fixture_coverage(
 
     A shard boundary can establish an accepted closure before later evidence
     contradicts it. Transport ordinals inside a shard carry no source authority.
-    The diagnostic result applies to the supplied predicate roster only.
+    The resolver can admit observations in other scopes of the selected run for
+    identity contradiction checks. Coverage applies only to the supplied roster.
     """
     replay = _Replay(admission)
     history: list[EvidenceShard] = []

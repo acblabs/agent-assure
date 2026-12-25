@@ -207,6 +207,191 @@ def test_same_run_transport_only_event_holds_membership() -> None:
     assert all(item.status == "complete" for item in result.domains)
 
 
+def test_global_observation_leaves_coverage_open_alongside_verified_local_count() -> None:
+    closed = decode(CASES[0]["frames"][0])
+    shard = closed.model_copy(
+        update={"observations": (*closed.observations, observation("e1:9:global"))}
+    )
+    result = evidence.replay_fixture_coverage(
+        (shard,), admission=fixture_admission((shard,))
+    ).result
+
+    assert result.status == "incomplete"
+    e1, other = result.domains
+    assert e1.status == "incomplete"
+    assert e1.closure.status == "closed"
+    assert e1.closure.accepted_count == 2
+    assert e1.accepted_closure == e1.closure
+    assert other.status == "complete"
+
+
+def test_admitted_global_observation_holds_its_epoch_after_restart() -> None:
+    closed = decode(CASES[0]["frames"][0])
+    restart = decode(
+        {
+            "roster": ["e1", "other", "e2"],
+            "records": ["e1:9:global", "e1:9:global-again", "e2:7", "e2:8"],
+            "markers": ["e2"],
+            "gaps": ["e2"],
+        }
+    )
+    prefix = evidence.replay_fixture_coverage((closed,), admission=fixture_admission((closed,)))
+    assert prefix.result.status == "complete"
+
+    resumed = prefix.resume((restart,), admission=fixture_admission((restart,))).result
+    assert resumed.status == "incomplete"
+    e1, other, e2 = resumed.domains
+    assert e1.status == "incomplete"
+    assert e1.accepted_closure == prefix.result.domains[0].accepted_closure
+    assert other.status == e2.status == "complete"
+    assert (
+        resumed
+        == evidence.replay_fixture_coverage(
+            (closed, restart), admission=fixture_admission((closed, restart))
+        ).result
+    )
+
+
+def _cross_scope_redelivery(
+    *, digest: str = OTHER_CONTENT, run_id: str = "run-1"
+) -> ordering.OrderingObservation:
+    original = observation("e1:7")
+    sequence = original.source_sequence
+    assert sequence is not None
+    return original.model_copy(
+        update={
+            "identity": original.identity.model_copy(update={"run_id": run_id}),
+            "content_digest": digest,
+            "source_sequence": sequence.model_copy(
+                update={
+                    "domain": sequence.domain.model_copy(
+                        update={"scope_digest": VERIFIED, "run_id": run_id}
+                    ),
+                    "index": 123,
+                }
+            ),
+        }
+    )
+
+
+@pytest.mark.parametrize("foreign_first", [False, True])
+def test_admitted_same_identity_conflict_across_scopes_invalidates_only_affected_coverage(
+    foreign_first: bool,
+) -> None:
+    closed = decode(CASES[0]["frames"][0])
+    foreign = evidence.EvidenceShard(
+        roster=closed.roster, observations=(_cross_scope_redelivery(),)
+    )
+    first, last = (foreign, closed) if foreign_first else (closed, foreign)
+    prefix = evidence.replay_fixture_coverage((first,), admission=fixture_admission((first,)))
+    result = prefix.resume((last,), admission=fixture_admission((last,))).result
+
+    assert (
+        result
+        == evidence.replay_fixture_coverage(
+            (first, last), admission=fixture_admission((first, last))
+        ).result
+    )
+    assert result.status == "invalid"
+    assert result.unknown_domains == ()
+    affected, unrelated = result.domains
+    assert affected.status == "invalid"
+    assert affected.reason == "conflicting admitted source identity"
+    assert unrelated.status == "complete"
+    if not foreign_first:
+        assert prefix.result.status == "complete"
+        assert affected.accepted_closure == prefix.result.domains[0].accepted_closure
+
+
+@pytest.mark.parametrize(
+    ("content_digest", "run_id", "admit"),
+    [
+        (CONTENT, "run-1", True),
+        (OTHER_CONTENT, "run-1", False),
+        (OTHER_CONTENT, "another-run", True),
+    ],
+)
+def test_foreign_domain_cannot_supply_coverage_or_an_unverified_contradiction(
+    content_digest: str, run_id: str, admit: bool
+) -> None:
+    closed = decode(CASES[0]["frames"][0])
+    foreign = evidence.EvidenceShard(
+        roster=closed.roster,
+        observations=(_cross_scope_redelivery(digest=content_digest, run_id=run_id),),
+    )
+    open_result = evidence.replay_fixture_coverage(
+        (foreign,), admission=fixture_admission((foreign,))
+    ).result
+    assert open_result.status == "incomplete"
+    assert open_result.unknown_domains == ()
+
+    shards = (foreign, closed)
+    result = evidence.replay_fixture_coverage(
+        shards, admission=fixture_admission(shards if admit else (closed,))
+    ).result
+    assert result.status == "complete"
+    assert result.unknown_domains == ()
+    assert all(row.status == "complete" for row in result.domains)
+
+
+def test_observation_from_another_run_never_reaches_admission() -> None:
+    closed = decode(CASES[0]["frames"][0])
+    original = observation("e1:7")
+    sequence = original.source_sequence
+    assert sequence is not None
+    foreign = original.model_copy(
+        update={
+            "identity": original.identity.model_copy(update={"run_id": "another-run"}),
+            "content_digest": OTHER_CONTENT,
+            "source_sequence": sequence.model_copy(
+                update={"domain": sequence.domain.model_copy(update={"run_id": "another-run"})}
+            ),
+        }
+    )
+    tail = evidence.EvidenceShard(roster=closed.roster, observations=(foreign,))
+    shards = (closed, tail)
+    resolve = fixture_admission(shards)
+    foreign_request = foreign.sequence_admission_request()
+
+    def scoped_resolver(request: ordering.AdmissionRequest) -> ordering.AdmissionBinding | None:
+        assert request != foreign_request, "observations from another run must be excluded first"
+        return resolve(request)
+
+    expected = evidence.replay_fixture_coverage((closed,), admission=fixture_admission((closed,)))
+    result = evidence.replay_fixture_coverage(shards, admission=scoped_resolver).result
+
+    assert expected.result.status == "complete"
+    assert result == expected.result
+
+
+def test_foreign_conflict_follows_identity_without_attributing_foreign_domains() -> None:
+    closed = decode(CASES[0]["frames"][0])
+    foreign = evidence.EvidenceShard(
+        roster=closed.roster,
+        observations=(_cross_scope_redelivery(digest=CONTENT), _cross_scope_redelivery()),
+    )
+    prefix = evidence.replay_fixture_coverage((foreign,), admission=fixture_admission((foreign,)))
+    assert prefix.result.status == "incomplete"
+    assert prefix.result.unknown_domains == ()
+
+    result = prefix.resume((closed,), admission=fixture_admission((closed,))).result
+    assert result.status == "invalid"
+    assert result.unknown_domains == ()
+    assert result.domains[0].reason == "conflicting admitted source identity"
+
+
+def test_resume_keeps_rejected_cross_scope_admission() -> None:
+    closed = decode(CASES[0]["frames"][0])
+    foreign = evidence.EvidenceShard(
+        roster=closed.roster, observations=(_cross_scope_redelivery(),)
+    )
+    prefix = evidence.replay_fixture_coverage((foreign,), admission=fixture_admission(()))
+    suffix = (closed, foreign)
+    result = prefix.resume(suffix, admission=fixture_admission(suffix)).result
+    assert result.status == "complete"
+    assert result.unknown_domains == ()
+
+
 def test_loss_is_retained_on_original_epoch_after_restart() -> None:
     case = next(
         item for item in CASES if item["name"] == "restart keeps open predecessor and known loss"
@@ -241,11 +426,41 @@ def test_unadmitted_positions_and_conflicting_delivery_cannot_invalidate_closure
             observation("e1:9"),
             observation("e1:7:conflict"),
             observation("e1:7:global-conflict"),
+            observation("e1:9:global"),
         ),
     )
     admission = fixture_admission((closed,))
     base = evidence.replay_fixture_coverage((closed,), admission=admission)
     assert base.resume((tail,), admission=admission).result == base.result
+
+
+def test_conflicting_admitted_terminal_markers_invalidate_closed_domain() -> None:
+    first = decode(
+        {
+            "roster": ["e1"],
+            "records": ["e1:7", "e1:8"],
+            "markers": ["e1"],
+            "gaps": ["e1"],
+        }
+    )
+    prefix = evidence.replay_fixture_coverage((first,), admission=fixture_admission((first,)))
+    accepted = prefix.result.domains[0].accepted_closure
+    assert prefix.result.status == "complete"
+    assert accepted is not None
+
+    redelivery = evidence.EvidenceShard(roster=first.roster, markers=first.markers)
+    repeated = prefix.resume((redelivery,), admission=fixture_admission((redelivery,)))
+    assert repeated.result == prefix.result
+
+    conflict = evidence.EvidenceShard(roster=first.roster, markers=(terminal("e1:reversed"),))
+    result = prefix.resume((conflict,), admission=fixture_admission((conflict,))).result
+    assert result.status == "invalid"
+    assert result.domains[0].status == "invalid"
+    assert result.domains[0].reason == "conflicting admitted terminal markers"
+    assert result.domains[0].accepted_closure == accepted
+    shards = (first, conflict)
+    replay = evidence.replay_fixture_coverage(shards, admission=fixture_admission(shards))
+    assert result == replay.result
 
 
 def test_evaluation_requires_replay_context_and_is_bounded(monkeypatch: pytest.MonkeyPatch) -> None:
