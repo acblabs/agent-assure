@@ -1,0 +1,13 @@
+{
+  "authorization_effect": "none",
+  "required_candidate_bytes": {
+    "src/agent_assure/streaming/_unicode16_nfc_license.txt": "sha256:e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+    "src/agent_assure/streaming/_unicode16_nfc_profile.json": "sha256:9005de127ac14ffbc8959158e274b40e246e41707ef4d8afd7ec9e1a9a11aa69",
+    "tests/fixtures/v1/io-01/canonical/events-00000000.jsonl": "sha256:32a806f1ae498c2d4adbfd2b064027fa0bca40ef9bd441c520e9e6698b35bc24",
+    "tests/fixtures/v1/io-01/canonical/events-00000001.jsonl": "sha256:42aad8244a9a1aaa108a79e4ae986fe2b778291678f9bebc89621c486b3d15f0",
+    "tests/fixtures/v1/io-01/canonical/manifest.json": "sha256:9089ed65e8242d31ca90726541d2fdaf6c87bdce281fddcce8fa5fd626298e67",
+    "tests/fixtures/v1/io-01/unicode16-nfc/events-00000000.jsonl": "sha256:2d06eae49e4ffbcf4525ef1fdf1e2929d7691bfbf0070d394dea0d3dc6f4584d",
+    "tests/fixtures/v1/io-01/unicode16-nfc/events-00000001.jsonl": "sha256:2cb5b8b25ab50dd27d998f80e1edb77704c1c94a366e63b4802b9bb7af631962",
+    "tests/fixtures/v1/io-01/unicode16-nfc/manifest.json": "sha256:1d78854f2e7aab3af9b37bc23af01c674411a4760d36154d6e0207a98883859e"
+  }
+}
