@@ -528,6 +528,65 @@
           "wheel_required": false
         }
       ]
+    },
+    {
+      "id": "s4-io-unicode16-isolated-01",
+      "sprint": 4,
+      "status": "active",
+      "base_commit": "3768c7ae7ded19fafafeb61f1610f6e1c9977128",
+      "base_tree": "8d85be072f027c43ebc118d02b0264448a6a5892",
+      "dependency_locks": {
+        "requirements.lock": "sha256:bca9290237f4cc572b15a94c08fb7aa1627dd46e5c272c18ca3a46de47d14343"
+      },
+      "grants": [
+        {
+          "change_roots": [
+            "src/agent_assure/streaming/_unicode16_nfc_license.txt",
+            "src/agent_assure/streaming/_unicode16_nfc_profile.json",
+            "src/agent_assure/streaming/v1_artifact_io.py",
+            "tests/fixtures/v1/io-01/canonical/events-00000000.jsonl",
+            "tests/fixtures/v1/io-01/canonical/events-00000001.jsonl",
+            "tests/fixtures/v1/io-01/canonical/manifest.json",
+            "tests/fixtures/v1/io-01/unicode16-nfc/events-00000000.jsonl",
+            "tests/fixtures/v1/io-01/unicode16-nfc/events-00000001.jsonl",
+            "tests/fixtures/v1/io-01/unicode16-nfc/manifest.json",
+            "tests/unit/streaming/test_v1_artifact_io.py"
+          ],
+          "check_recipe": null,
+          "check_recipe_digest": null,
+          "design_inputs": {
+            "docs/adr/0006-canonicalization-profile.md": "sha256:f339ee40021baaebf7ce696f4cfa84b355ae115c6afae18a56ef6819067994e8",
+            "docs/governance/v1/revision-6.6/design/io-01-canonical-serialization-bounded-input.md": "sha256:18f9604300ae26f92cd4bf46b5c4daedbc8fe654704bd48990ade9e522dc8320",
+            "docs/governance/v1/revision-6.6/design/io-01-unicode16-nfc.md": "sha256:50bd58863d912f37dd883c877ece106ee18ceb34dc471628121737ece6a80f58",
+            "docs/governance/v1/revision-6.6/design/io-01-unicode16/UNICODE-LICENSE.txt": "sha256:e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+            "docs/governance/v1/revision-6.6/design/io-01-unicode16/candidate-byte-pins.json": "sha256:4576936cc0d1f3bdaeccaa75d796a7958b6e52795bbe5f548d3449d56e363902",
+            "docs/governance/v1/revision-6.6/design/io-01-unicode16/consumer_contract.py": "sha256:2b2ed2f0bfc052d35f29f13b02ebcad40199b0a59d007fa42d5510afeb7a31a1",
+            "docs/governance/v1/revision-6.6/design/io-01-unicode16/fixture-manifest.schema.json": "sha256:79c4140bcb203bb4a368f72730be29d2a08fab51bb6ffb767d7f209bf84a9fb7",
+            "docs/governance/v1/revision-6.6/design/io-01-unicode16/generate_profile.py": "sha256:cb250dd4b8c54a833688164a4d7f9395fd0f51f7de748503ac05902ba9e98c2f",
+            "docs/governance/v1/revision-6.6/design/io-01-unicode16/profile.json": "sha256:9005de127ac14ffbc8959158e274b40e246e41707ef4d8afd7ec9e1a9a11aa69",
+            "src/agent_assure/canonical/jcs.py": "sha256:ae015ae926e488ca2f0ae33cfd0e59581a93f302c3a2c87ef693a8ec2ac57a38",
+            "src/agent_assure/canonical/normalize.py": "sha256:03ba69b5f4489f8759d31bd96cd28b2b58ab1e7c6f94f0c4ca4815b560e0c61d",
+            "src/agent_assure/io_limits.py": "sha256:00de60c3cf9ac471f1c695974d9617a54c5868cd4de36035e45ba07d4e82b2d2",
+            "src/agent_assure/rooted_io.py": "sha256:275cf99413da4316edf761a0efa7ae886b43aad877b4a919050b5a7a292c9f4b",
+            "src/agent_assure/schema/base.py": "sha256:5da5c0aa3b7fcc30ad0e2e88099699b95334705612d6a5dff25b5d7330752d8f",
+            "src/agent_assure/schema/v1_base.py": "sha256:09cbaa3709eba81e5352aafa4f0b3bac7f9fb7d32cdcbd8c93cc3aaeb249ba01",
+            "tests/unit/streaming/test_json_limits.py": "sha256:1476b2d410d19e2dd787378bc116c9bc1575b37744780907383ba05e80d2b244",
+            "tests/unit/test_io_limits.py": "sha256:a50f272c49cfcf3ff8930730770a4f34a4775a01e8ad9f36dee476f24e47635d",
+            "tests/unit/test_rooted_io.py": "sha256:48256ef5b3e30fb20118e57776f46fe06103e20b6bbba1b1e8abbc7d563b19bc"
+          },
+          "eligibility_digest": "sha256:fa745c12d0e3d490770c351776da79ae8cfcd419dd70742c796d7f91cd568ef8",
+          "integration": "none",
+          "interface_checks": {},
+          "outside_scope_inputs": {},
+          "required_checks": [],
+          "scope": "canonical-serialization-bounded-input-unicode16",
+          "ticket": "V1-IO-01",
+          "wheel_required": false,
+          "work_package": null,
+          "writer_consumer": null,
+          "writers": []
+        }
+      ]
     }
   ]
 }
