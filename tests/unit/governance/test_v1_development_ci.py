@@ -60,7 +60,8 @@ def test_push_and_pr_require_the_engineering_checks_without_final_owner_approval
     triggers = workflow.get("on", workflow.get(True))
     assert {"push", "pull_request"} <= set(triggers)
     jobs = workflow["jobs"]
-    assert len(REQUIRED_JOBS) == 18
+    assert len(REQUIRED_JOBS) == 19
+    assert "s4-io-windows" in REQUIRED_JOBS
     assert {"schema-contracts", "windows-governance", "development-policy"} <= REQUIRED_JOBS
     assert POST_RECEIPT.isdisjoint(jobs)
     for job in jobs.values():

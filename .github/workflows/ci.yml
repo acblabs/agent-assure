@@ -57,6 +57,31 @@ jobs:
           fi
           python -m pytest -p no:cacheprovider --fail-on-skip \
             --basetemp "$RUNNER_TEMP/pytest-s4-trust" "${tests[@]}"
+      - name: Check Sprint 4 Unicode 16 fixture consumer contract
+        if: hashFiles('tests/unit/streaming/test_v1_artifact_io.py') != ''
+        run: python scripts/check_s4_io_visibility.py --out "${{ runner.temp }}/s4-io-visibility"
+      - name: Retain the Sprint 4 Unicode 16 fixture results
+        if: hashFiles('tests/unit/streaming/test_v1_artifact_io.py') != ''
+        # actions/upload-artifact@v7
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: s4-io-qualifier-linux-${{ matrix.python-version }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/s4-io-visibility/
+          if-no-files-found: error
+      - name: Check Sprint 4 STAT-01 exact replay and close/drain
+        if: hashFiles('tests/unit/statistics/test_v1_fixture_replay.py') != ''
+        run: >-
+          python -m pytest -p no:cacheprovider --fail-on-skip
+          --basetemp "${{ runner.temp }}/pytest-s4-stat-replay"
+          tests/unit/statistics/test_v1_fixture_replay.py
+          tests/unit/governance/test_v1_statistical_contract_vectors.py
+          tests/unit/schema/test_v1_wire_contracts.py
+      - name: Check Sprint 4 STAT-01 typed estimand translation
+        if: hashFiles('tests/unit/statistics/test_v1_estimand_translation.py') != ''
+        run: >-
+          python -m pytest -p no:cacheprovider --fail-on-skip
+          --basetemp "${{ runner.temp }}/pytest-s4-stat-translation"
+          tests/unit/statistics/test_v1_estimand_translation.py
       - name: Run every applicable development test at this Python version
         run: >-
           python -m pytest -p no:cacheprovider --s3e3-development-lane
@@ -554,6 +579,43 @@ jobs:
           --critical-prefix src/agent_assure/policies/=85
           --critical-prefix src/agent_assure/statistics/=82
           --critical-prefix src/agent_assure/cli/=67
+  s4-io-windows:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      # actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Source job s4-io-windows
+        run: if ($env:GITHUB_JOB -ne 's4-io-windows') { exit 1 }
+      # actions/setup-python@v7
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        if: hashFiles('tests/unit/streaming/test_v1_artifact_io.py') != ''
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install checked IO qualification dependencies
+        if: hashFiles('tests/unit/streaming/test_v1_artifact_io.py') != ''
+        run: |
+          python -m pip install --require-hashes -r requirements.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-deps --no-build-isolation -e .
+      - name: Check Sprint 4 Unicode 16 fixture consumer contract
+        if: hashFiles('tests/unit/streaming/test_v1_artifact_io.py') != ''
+        run: python scripts/check_s4_io_visibility.py --out "${{ runner.temp }}/s4-io-visibility"
+      - name: Retain the Sprint 4 Unicode 16 fixture results
+        if: hashFiles('tests/unit/streaming/test_v1_artifact_io.py') != ''
+        # actions/upload-artifact@v7
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: s4-io-qualifier-windows-${{ matrix.python-version }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/s4-io-visibility/
+          if-no-files-found: error
   windows-containment:
     runs-on: windows-2025
     timeout-minutes: 60
@@ -811,6 +873,7 @@ jobs:
       - coverage-shards
       - coverage-gate
       - windows-containment
+      - s4-io-windows
       - schema-immutability
       - windows-governance
       - langgraph-smoke
@@ -833,6 +896,7 @@ jobs:
           needs.coverage-shards.result != 'success' ||
           needs.coverage-gate.result != 'success' ||
           needs.windows-containment.result != 'success' ||
+          needs.s4-io-windows.result != 'success' ||
           needs.schema-immutability.result != 'success' ||
           needs.windows-governance.result != 'success' ||
           needs.langgraph-smoke.result != 'success' ||
