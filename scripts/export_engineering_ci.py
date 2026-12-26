@@ -22,6 +22,7 @@ REQUIRED_JOBS = frozenset(
         "coverage-shards",
         "coverage-gate",
         "windows-containment",
+        "s4-io-windows",
         "schema-immutability",
         "windows-governance",
         "langgraph-smoke",

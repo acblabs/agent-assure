@@ -1,0 +1,107 @@
+{
+  "review_mode": "maintainer_development",
+  "independent_review": "NO_INDEPENDENT_REVIEW",
+  "authorization_effect": "none",
+  "cases": [
+    {
+      "id": "frozen-bnd-007-advisory",
+      "control": "Nine deterministic zeros followed by nine deterministic ones under the frozen conditional-mean law. Compute the exact directional path and keep the oracle mean advisory.",
+      "expected": {
+        "oracle_average_mean": "1/2",
+        "first_crossing_prefix": 9,
+        "wealth_at_crossing": "6561/256",
+        "historical_maximum": "6561/256",
+        "current_head_wealth": "72171/131072",
+        "historical_crossing_role": "reporting_only",
+        "authorization_supported": false,
+        "authorization_decision": "REVIEW",
+        "reason_code": "ESTIMAND_TRANSLATION_UNSATISFIED"
+      }
+    },
+    {
+      "id": "paired-exact-registration-and-bridge",
+      "control": "Compare two wire-valid synthetic D1 requests with the exact same registration, endpoint, direction, selected mean estimand, ordered observations and crossing. Withhold the independently selected bridge for one request. Supply the exact admissible synthetic bridge for the other.",
+      "expected_without_bridge": {
+        "reason_code": "ESTIMAND_TRANSLATION_UNSATISFIED",
+        "authorization_decision": "REVIEW",
+        "authorization_supported": false,
+        "historical_crossing_role": "reporting_only",
+        "authorization_effect": "none"
+      },
+      "expected_with_bridge": {
+        "fixture_applicability": "satisfied",
+        "authorization_effect": "none"
+      }
+    },
+    {
+      "id": "exact-bridge-binding-negatives",
+      "control": "Change one binding at a time in an otherwise valid synthetic bridge. Exercise registration or statistical identity, endpoint/protocol, method version or direction, target distribution, population or estimand, full filtration, within-draw protocol, admission subject and validity window.",
+      "expected": {
+        "bridge_usable": false,
+        "reason_code": "ESTIMAND_TRANSLATION_UNSATISFIED",
+        "authorization_effect": "none"
+      }
+    },
+    {
+      "id": "unsupported-bridge-interpretations",
+      "control": "Exercise a pre-batch marginal argument, a mutable provider alias with a stationarity claim, a sequence-average claim, and an otherwise exact context that omits earlier same-batch or other-endpoint information. Keep the frozen arithmetic controls unchanged.",
+      "expected": {
+        "bridge_usable": false,
+        "otherwise_applicable_d1_mean_threshold_reason_code": "ESTIMAND_TRANSLATION_UNSATISFIED",
+        "unsupported_method_or_design_reason_code": "METHOD_ASSUMPTIONS_UNSATISFIED",
+        "authorization_effect": "none"
+      }
+    },
+    {
+      "id": "same-observations-orthogonal-threshold-bridge-controls",
+      "control": "Hold the BND-007 observations fixed. Vary the conditional-mean law between deterministic by position and i.i.d. fair coin. Test the registered threshold and the exact historical-maximum threshold.",
+      "expected": {
+        "strict_threshold": "20",
+        "strict_first_crossing_for_each_law": 9,
+        "equality_threshold": "6561/256",
+        "equality_first_crossing_for_each_law": null,
+        "fair_coin_probability_of_path": "1/262144",
+        "deterministic_law_has_common_conditional_mean": false,
+        "fair_coin_law_has_common_conditional_mean": true
+      }
+    },
+    {
+      "id": "separate-wire-method-adapter-replay-paths",
+      "control": "Use malformed protected registration, unsupported registry binding, registered B1 for reporting, stable B1 threshold request, and a moments-only historical query.",
+      "expected": {
+        "malformed_registration": "ValidationError",
+        "unsupported_binding": "METHOD_ASSUMPTIONS_UNSATISFIED",
+        "b1_reporting": "applicable",
+        "b1_stable_threshold": "METHOD_DECISION_ADAPTER_UNADMITTED",
+        "absent_ordered_history": "REPLAY_STATE_INSUFFICIENT"
+      }
+    },
+    {
+      "id": "exact-ordered-replay-and-threshold",
+      "control": "Replay B1 moment-matched 110 and 011 and exact D1 PASS and FAIL from the registered order across restart. Exercise strict crossing, equality, touching and straddling enclosures, altered bet, and reordered or substituted prefix.",
+      "expected": {
+        "b1_current_wealth_each": "16/9",
+        "b1_history_max_110": "16/3",
+        "b1_history_max_011": "16/9",
+        "b1_threshold": "4",
+        "b1_110_first_crossing": 2,
+        "b1_011_first_crossing": null,
+        "touching_or_straddling_enclosure_establishes_crossing": false,
+        "contradictory_replay_rejected": true
+      }
+    },
+    {
+      "id": "canonical-close-and-drain",
+      "control": "Exercise the frozen BND-007 three-position batch, exact close and checkpoint bindings, separate pinned compiler and launch inventory, complete drain, and forged, missing or pending post-prefix cells. Keep the later temporal veto.",
+      "expected": {
+        "statistical_crossing_prefix": 11,
+        "crossing_wealth": "6561/256",
+        "retained_position": 12,
+        "counterfactual_consumption_wealth": "6561/512",
+        "next_batch_launched": false,
+        "pending_reason_code": "LAUNCHED_EVIDENCE_DRAIN_PENDING",
+        "post_temporal_release_decision": "BLOCKED"
+      }
+    }
+  ]
+}

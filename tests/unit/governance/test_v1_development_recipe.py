@@ -76,6 +76,47 @@ def test_unreachable_probes_are_refused(probe: dict[str, str], error: str) -> No
         build(probe).verify_workflow(WORKFLOW)
 
 
+@pytest.mark.parametrize(
+    ("job", "native", "step"),
+    [
+        ("test", "test (3.11)", "Check Sprint 4 Unicode 16 fixture consumer contract"),
+        (
+            "s4-io-windows",
+            "s4-io-windows (3.13)",
+            "Check Sprint 4 Unicode 16 fixture consumer contract",
+        ),
+        ("test", "test (3.11)", "Check Sprint 4 STAT-01 exact replay and close/drain"),
+        ("test", "test (3.11)", "Check Sprint 4 STAT-01 typed estimand translation"),
+    ],
+)
+def test_guarded_probe_requires_native_success(job: str, native: str, step: str) -> None:
+    recipe = build({"job": job, "job_name": native, "step": step})
+    recipe.verify_workflow(WORKFLOW)
+    marker = f"Source job {job}"
+    with pytest.raises(ValueError, match="required native check"):
+        recipe.verify_probes({native: {marker}})
+    assert recipe.verify_probes({native: {marker, step}}) == {"check": "passed"}
+
+
+def test_candidate_file_guard_must_be_literal_and_report_failures() -> None:
+    workflow = b"""jobs:
+  check:
+    steps:
+      - name: Source job check
+      - name: verify
+        if: hashFiles('tests/unit/example.py') != ''
+"""
+    probe = {"job": "check", "step": "verify"}
+    build(probe, workflow).verify_workflow(workflow)
+    for rejected in (
+        workflow.replace(b"example.py", b"*.py"),
+        workflow.replace(b"!= ''", b"== ''"),
+        workflow + b"        continue-on-error: true\n",
+    ):
+        with pytest.raises(ValueError, match="unsupported or inactive condition"):
+            build(probe, rejected).verify_workflow(rejected)
+
+
 def test_ambiguous_names_and_workflow_mismatch_are_refused() -> None:
     workflow = b"""jobs:
   check:
