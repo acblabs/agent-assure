@@ -102,7 +102,8 @@ def replay_corpus(source: Path, corpus: bytes) -> tuple[int, dict[str, int]]:
 
     sys.path.insert(0, str(source / "src"))
     fixture = importlib.import_module("agent_assure.streaming.v1_artifact_io")
-    if Path(fixture.__file__).resolve() != source / MODULE:
+    module_file = fixture.__file__
+    if module_file is None or Path(module_file).resolve() != source / MODULE:
         raise ValueError("fixture encoder did not load from the expected source export")
     for text, expectation in vectors.items():
         for record in ({text: 1}, {"value": text}):
