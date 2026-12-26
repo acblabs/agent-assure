@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Development design input for the fixture reader. Apply the separate exact-byte contract for canonical encoding, caller-selected profile equality, contiguous names, aggregate sums, shard digest/count verification, and per-record bounds.",
+  "properties": {
+    "format": {
+      "const": "agent-assure-io-fixture-manifest/1"
+    },
+    "profile": {
+      "enum": [
+        "visibility-only/v1",
+        "visibility-only-unicode16-nfc/v1"
+      ]
+    },
+    "shards": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes": {
+            "maximum": 1048576,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 21,
+            "minLength": 21,
+            "pattern": "^events-[0-9]{8}\\.jsonl$",
+            "type": "string"
+          },
+          "records": {
+            "maximum": 4096,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sha256": {
+            "maxLength": 71,
+            "minLength": 71,
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "bytes",
+          "records",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "maxItems": 16,
+      "minItems": 1,
+      "type": "array"
+    },
+    "total_bytes": {
+      "maximum": 8388608,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "total_records": {
+      "maximum": 4096,
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "format",
+    "profile",
+    "shards",
+    "total_bytes",
+    "total_records"
+  ],
+  "title": "Sprint 4 synthetic bounded IO fixture manifest shape",
+  "type": "object"
+}
