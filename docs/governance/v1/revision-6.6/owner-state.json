@@ -4,7 +4,7 @@
   "status": "adopted",
   "owner": "acblabs",
   "owner_control_verified": true,
-  "policy_digest": "sha256:92f3866023d609648d6b2baba4428e115046123072880e7e5d0c32fe30038094",
+  "policy_digest": "sha256:1a3a2cf9f0ad87ff4a3910f8a71ace69ff404518575537010e7de244031c0814",
   "isolated_policy_digest": "sha256:7c280f47c22f8dcc4024399095dbdcfb104c6afdf125b924e85f19e59434855c",
   "effective_at": "2026-12-14T02:45:16Z",
   "schema_competence_evidence": null,
@@ -128,7 +128,7 @@
           "writers": [],
           "writer_consumer": null,
           "check_recipe": "docs/governance/v1/revision-6.6/recipes/s4-num-02-consumer.json",
-          "check_recipe_digest": "sha256:fccf8242cb8eb5f8aca624a3652497c5440e1fb7064ff4c904d8351694022246",
+          "check_recipe_digest": "sha256:4f90613332e548b0b27b0d81f3ab90d76754089b1a6e50892ed41c9350ade7de",
           "required_checks": [
             "decision-serialization"
           ],
@@ -167,7 +167,7 @@
           "writers": [],
           "writer_consumer": null,
           "check_recipe": "docs/governance/v1/revision-6.6/recipes/s4-trust-02-consumer.json",
-          "check_recipe_digest": "sha256:dcd2289e6dc53b7c354e044c34f36e3de35123518fd19d26dc8878100fb83959",
+          "check_recipe_digest": "sha256:5780b866aa00f3062d85a43e6ae45345c488aae023c2f56bc74449a3730b7398",
           "required_checks": [
             "synthetic-trust-eligibility"
           ],
@@ -264,7 +264,7 @@
           "writers": [],
           "writer_consumer": null,
           "check_recipe": "docs/governance/v1/revision-6.6/recipes/s4-evid-01-consumer.json",
-          "check_recipe_digest": "sha256:be71bde9577637c265b9fcfefc4fb1ef836a01f9a9ff8fc4fe2e4a6b0495677a",
+          "check_recipe_digest": "sha256:a4d730da833d3f7403246908540bb69be1ed75227539b3557cdcab2b6b650912",
           "required_checks": [
             "evidence-completeness-restart",
             "source-identity-wire-contracts"
@@ -471,7 +471,7 @@
             "V1-STAT-01": "The source subject for optional-adapter dependency maintenance does not contain or exercise the V1-STAT-01 fixture replay implementation. Any combined distribution candidate consuming that interface requires its own review and measurement."
           },
           "check_recipe": "docs/governance/v1/revision-6.6/recipes/s4-release-dependency-maintenance.json",
-          "check_recipe_digest": "sha256:04590560d67da06debc41da226d9a9799054d36c13d5e40f047601f2b3379c34",
+          "check_recipe_digest": "sha256:6524e25d7f16972321dd6a0f43b74b6d3eed7f553c4d88b4ec82d39733161c60",
           "required_checks": [
             "installed-wheel"
           ],
@@ -521,7 +521,7 @@
           "writers": [],
           "writer_consumer": null,
           "check_recipe": "docs/governance/v1/revision-6.6/recipes/s4-trust-02-followup-consumer.json",
-          "check_recipe_digest": "sha256:46f5380ccb4380dc095705109bdea63ef40648ef927be3888b2af15bc651fd27",
+          "check_recipe_digest": "sha256:e3abcb848226fca2b8d5b62d18fd722f51c81bb9eb3323b169aa1ca15882a60a",
           "required_checks": [
             "synthetic-trust-eligibility"
           ],

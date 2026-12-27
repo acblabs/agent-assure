@@ -99,7 +99,9 @@ def _native_names(job_id: str, job: dict[str, Any]) -> dict[str, dict[str, str]]
     return names
 
 
-def _can_run(step: dict[str, Any], matrix: Mapping[str, str]) -> bool:
+def _can_run(
+    step: dict[str, Any], matrix: Mapping[str, str], *, allow_file_guard: bool = False
+) -> bool:
     """Resolve the literal conditions used by supported probe steps."""
     condition = step.get("if", True)
     if isinstance(condition, bool):
@@ -111,6 +113,13 @@ def _can_run(step: dict[str, Any], matrix: Mapping[str, str]) -> bool:
         expression = expression[3:-2].strip()
     if expression in {"true", "success()", "always()"}:
         return True
+    if allow_file_guard:
+        guard = re.fullmatch(r"hashFiles\('([A-Za-z0-9_./-]+)'\) != ''", expression)
+        if guard is not None:
+            relative_file(guard[1])
+            # File presence only permits the native step to start. The collector
+            # still requires the reviewed step to report native success.
+            return step.get("continue-on-error", False) is False
     match = re.fullmatch(r"matrix\.([A-Za-z0-9_-]+)\s*(==|!=)\s*'([^']*)'", expression)
     if match is None or match[1] not in matrix:
         return False
@@ -226,7 +235,11 @@ class Recipe(FrozenStrictModel):
             if probe.native_name not in choices:
                 raise ValueError(f"{check}: job_name must be one of {sorted(choices)}")
             matrix = choices[probe.native_name]
-            if not all(_can_run(item, matrix) for item in (job, markers[0], selected[0])):
+            if not (
+                _can_run(job, matrix)
+                and _can_run(markers[0], matrix)
+                and _can_run(selected[0], matrix, allow_file_guard=True)
+            ):
                 raise ValueError(
                     f"{check}: unsupported or inactive condition for {probe.native_name}"
                 )

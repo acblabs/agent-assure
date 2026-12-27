@@ -1,0 +1,71 @@
+{
+  "scope": "synthetic_mathematical_reference",
+  "authorization_effect": "none",
+  "bnd007_advisory_projection": {
+    "oracle_average_mean": "1/2",
+    "oracle_used_for_authorization": false,
+    "sampling_bridge_valid": false,
+    "pass_crossed_at_prefix": 9,
+    "pass_wealth_at_prefix": "6561/256",
+    "historical_max_pass_wealth": "6561/256",
+    "current_head_pass_wealth": "72171/131072",
+    "historical_crossing_evidence": true,
+    "historical_crossing_role": "reporting_only",
+    "registered_decision_policy_id": "current-head-threshold/v1",
+    "registered_policy_decision": "REVIEW",
+    "stable_default_policy_id": "close-on-first-decisive-crossing/v1",
+    "stable_default_statistical_component_decision": "PASS",
+    "stable_default_statistical_decision_prefix": 9,
+    "authorization_supported": false,
+    "authorization_decision": "REVIEW",
+    "reason": "ESTIMAND_TRANSLATION_UNSATISFIED"
+  },
+  "bnd007_retention_arithmetic": {
+    "retention_probe_zero_bet_prefix": 3,
+    "retention_probe_crossing_prefix": 11,
+    "retention_probe_crossing_wealth": "6561/256",
+    "retention_probe_retained_position": 12,
+    "retention_probe_retained_value": "1",
+    "retention_probe_counterfactual_wealth_if_illegally_consumed": "6561/512",
+    "retention_probe_stopped_wealth_after_retention": "6561/256"
+  },
+  "controls": [
+    {
+      "reference_context": "deterministic_by_position",
+      "threshold_case": "strict_crossing",
+      "threshold": "20",
+      "first_crossing": 9,
+      "common_conditional_mean_in_reference": false,
+      "translation_rejection_in_reference": "ESTIMAND_TRANSLATION_UNSATISFIED",
+      "authorization_effect": "none"
+    },
+    {
+      "reference_context": "deterministic_by_position",
+      "threshold_case": "exact_equality",
+      "threshold": "6561/256",
+      "first_crossing": null,
+      "common_conditional_mean_in_reference": false,
+      "translation_rejection_in_reference": "ESTIMAND_TRANSLATION_UNSATISFIED",
+      "authorization_effect": "none"
+    },
+    {
+      "reference_context": "iid_fair_coin",
+      "threshold_case": "strict_crossing",
+      "threshold": "20",
+      "first_crossing": 9,
+      "common_conditional_mean_in_reference": true,
+      "translation_rejection_in_reference": null,
+      "authorization_effect": "none"
+    },
+    {
+      "reference_context": "iid_fair_coin",
+      "threshold_case": "exact_equality",
+      "threshold": "6561/256",
+      "first_crossing": null,
+      "common_conditional_mean_in_reference": true,
+      "translation_rejection_in_reference": null,
+      "authorization_effect": "none"
+    }
+  ],
+  "fair_coin_probability_of_same_observations": "1/262144"
+}
