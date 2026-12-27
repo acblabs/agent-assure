@@ -587,6 +587,238 @@
           "writers": []
         }
       ]
+    },
+    {
+      "base_commit": "62e50ef8d985f15e4d9031884435036a8f0378d6",
+      "base_tree": "6f0ccf0d6f065fc951bd76ba0c2a19ab80378f22",
+      "dependency_locks": {
+        "requirements.lock": "sha256:bca9290237f4cc572b15a94c08fb7aa1627dd46e5c272c18ca3a46de47d14343"
+      },
+      "grants": [
+        {
+          "change_roots": [
+            "src/agent_assure/streaming/_unicode16_nfc_license.txt",
+            "src/agent_assure/streaming/_unicode16_nfc_profile.json",
+            "src/agent_assure/streaming/v1_artifact_io.py",
+            "tests/fixtures/v1/io-01/canonical/events-00000000.jsonl",
+            "tests/fixtures/v1/io-01/canonical/events-00000001.jsonl",
+            "tests/fixtures/v1/io-01/canonical/manifest.json",
+            "tests/fixtures/v1/io-01/unicode16-nfc/events-00000000.jsonl",
+            "tests/fixtures/v1/io-01/unicode16-nfc/events-00000001.jsonl",
+            "tests/fixtures/v1/io-01/unicode16-nfc/manifest.json",
+            "tests/unit/streaming/test_v1_artifact_io.py"
+          ],
+          "check_recipe": "docs/governance/v1/revision-6.6/recipes/s4-io-unicode16-consumer.json",
+          "check_recipe_digest": "sha256:c4410847de7be534e1e5c40af2dec73f097b481cbfb4eac93c28d22afb218c5f",
+          "design_inputs": {
+            "docs/adr/0006-canonicalization-profile.md": "sha256:f339ee40021baaebf7ce696f4cfa84b355ae115c6afae18a56ef6819067994e8",
+            "docs/governance/v1/revision-6.6/design/io-01-canonical-serialization-bounded-input.md": "sha256:18f9604300ae26f92cd4bf46b5c4daedbc8fe654704bd48990ade9e522dc8320",
+            "docs/governance/v1/revision-6.6/design/io-01-unicode16-nfc.md": "sha256:50bd58863d912f37dd883c877ece106ee18ceb34dc471628121737ece6a80f58",
+            "docs/governance/v1/revision-6.6/design/io-01-unicode16/UNICODE-LICENSE.txt": "sha256:e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+            "docs/governance/v1/revision-6.6/design/io-01-unicode16/candidate-byte-pins.json": "sha256:4576936cc0d1f3bdaeccaa75d796a7958b6e52795bbe5f548d3449d56e363902",
+            "docs/governance/v1/revision-6.6/design/io-01-unicode16/consumer_contract.py": "sha256:2b2ed2f0bfc052d35f29f13b02ebcad40199b0a59d007fa42d5510afeb7a31a1",
+            "docs/governance/v1/revision-6.6/design/io-01-unicode16/fixture-manifest.schema.json": "sha256:79c4140bcb203bb4a368f72730be29d2a08fab51bb6ffb767d7f209bf84a9fb7",
+            "docs/governance/v1/revision-6.6/design/io-01-unicode16/generate_profile.py": "sha256:cb250dd4b8c54a833688164a4d7f9395fd0f51f7de748503ac05902ba9e98c2f",
+            "docs/governance/v1/revision-6.6/design/io-01-unicode16/profile.json": "sha256:9005de127ac14ffbc8959158e274b40e246e41707ef4d8afd7ec9e1a9a11aa69",
+            "pytest.ini": "sha256:a3da8ce41978d877f3f84575c70018786799aae1e7fb4e799cf543ad0dedf263",
+            "src/agent_assure/canonical/jcs.py": "sha256:ae015ae926e488ca2f0ae33cfd0e59581a93f302c3a2c87ef693a8ec2ac57a38",
+            "src/agent_assure/canonical/normalize.py": "sha256:03ba69b5f4489f8759d31bd96cd28b2b58ab1e7c6f94f0c4ca4815b560e0c61d",
+            "src/agent_assure/io_limits.py": "sha256:00de60c3cf9ac471f1c695974d9617a54c5868cd4de36035e45ba07d4e82b2d2",
+            "src/agent_assure/rooted_io.py": "sha256:275cf99413da4316edf761a0efa7ae886b43aad877b4a919050b5a7a292c9f4b",
+            "src/agent_assure/schema/base.py": "sha256:5da5c0aa3b7fcc30ad0e2e88099699b95334705612d6a5dff25b5d7330752d8f",
+            "src/agent_assure/schema/v1_base.py": "sha256:09cbaa3709eba81e5352aafa4f0b3bac7f9fb7d32cdcbd8c93cc3aaeb249ba01",
+            "src/agent_assure/streaming/_unicode16_nfc_license.txt": "sha256:e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+            "src/agent_assure/streaming/_unicode16_nfc_profile.json": "sha256:9005de127ac14ffbc8959158e274b40e246e41707ef4d8afd7ec9e1a9a11aa69",
+            "src/agent_assure/streaming/v1_artifact_io.py": "sha256:37f89315bfa9bbda7d9e35fa8342479d04a8c09d48ea4037f235937ce25a8d67",
+            "tests/conftest.py": "sha256:cdaba7440156b7c28e9a60ff491c4705c68a77ef6c50d238ef7d944831b20630",
+            "tests/fixtures/v1/io-01/canonical/events-00000000.jsonl": "sha256:32a806f1ae498c2d4adbfd2b064027fa0bca40ef9bd441c520e9e6698b35bc24",
+            "tests/fixtures/v1/io-01/canonical/events-00000001.jsonl": "sha256:42aad8244a9a1aaa108a79e4ae986fe2b778291678f9bebc89621c486b3d15f0",
+            "tests/fixtures/v1/io-01/canonical/manifest.json": "sha256:9089ed65e8242d31ca90726541d2fdaf6c87bdce281fddcce8fa5fd626298e67",
+            "tests/fixtures/v1/io-01/unicode16-nfc/events-00000000.jsonl": "sha256:2d06eae49e4ffbcf4525ef1fdf1e2929d7691bfbf0070d394dea0d3dc6f4584d",
+            "tests/fixtures/v1/io-01/unicode16-nfc/events-00000001.jsonl": "sha256:2cb5b8b25ab50dd27d998f80e1edb77704c1c94a366e63b4802b9bb7af631962",
+            "tests/fixtures/v1/io-01/unicode16-nfc/manifest.json": "sha256:1d78854f2e7aab3af9b37bc23af01c674411a4760d36154d6e0207a98883859e",
+            "tests/unit/schema/test_v1_digest_projections.py": "sha256:9357e3853bc3c44bde07827c2a33d50db7cadc1435036cf6878246f18afb782a",
+            "tests/unit/streaming/test_json_limits.py": "sha256:1476b2d410d19e2dd787378bc116c9bc1575b37744780907383ba05e80d2b244",
+            "tests/unit/streaming/test_v1_artifact_io.py": "sha256:7eec910c90fa3642f3f8ac98808182dfe99f86995f72b7e1ad2fc10667aaadad",
+            "tests/unit/test_io_limits.py": "sha256:a50f272c49cfcf3ff8930730770a4f34a4775a01e8ad9f36dee476f24e47635d",
+            "tests/unit/test_rooted_io.py": "sha256:48256ef5b3e30fb20118e57776f46fe06103e20b6bbba1b1e8abbc7d563b19bc"
+          },
+          "eligibility_digest": "sha256:fa745c12d0e3d490770c351776da79ae8cfcd419dd70742c796d7f91cd568ef8",
+          "integration": "consumer",
+          "interface_checks": {
+            "V1-BASE-05": [
+              "io-fixture-linux-py311",
+              "io-fixture-linux-py312",
+              "io-fixture-linux-py313",
+              "io-fixture-linux-py314",
+              "io-fixture-windows-py311",
+              "io-fixture-windows-py312",
+              "io-fixture-windows-py313",
+              "io-fixture-windows-py314"
+            ],
+            "V1-SCHEMA-01": [
+              "io-fixture-linux-py311",
+              "io-fixture-linux-py312",
+              "io-fixture-linux-py313",
+              "io-fixture-linux-py314",
+              "io-fixture-windows-py311",
+              "io-fixture-windows-py312",
+              "io-fixture-windows-py313",
+              "io-fixture-windows-py314"
+            ]
+          },
+          "outside_scope_inputs": {},
+          "required_checks": [
+            "io-fixture-linux-py311",
+            "io-fixture-linux-py312",
+            "io-fixture-linux-py313",
+            "io-fixture-linux-py314",
+            "io-fixture-windows-py311",
+            "io-fixture-windows-py312",
+            "io-fixture-windows-py313",
+            "io-fixture-windows-py314"
+          ],
+          "scope": "canonical-serialization-bounded-input-unicode16-consumer",
+          "ticket": "V1-IO-01",
+          "wheel_required": false,
+          "work_package": null,
+          "writer_consumer": null,
+          "writers": []
+        }
+      ],
+      "id": "s4-io-unicode16-consumer-01",
+      "sprint": 4,
+      "status": "active"
+    },
+    {
+      "base_commit": "62e50ef8d985f15e4d9031884435036a8f0378d6",
+      "base_tree": "6f0ccf0d6f065fc951bd76ba0c2a19ab80378f22",
+      "dependency_locks": {
+        "requirements.lock": "sha256:bca9290237f4cc572b15a94c08fb7aa1627dd46e5c272c18ca3a46de47d14343"
+      },
+      "grants": [
+        {
+          "change_roots": [
+            "src/agent_assure/statistics/v1_fixture_replay.py",
+            "tests/fixtures/v1/stat-01/close-drain/checkpoint.json",
+            "tests/fixtures/v1/stat-01/close-drain/close.json",
+            "tests/fixtures/v1/stat-01/close-drain/compiler-registry-pin.json",
+            "tests/fixtures/v1/stat-01/close-drain/compiler-registry.json",
+            "tests/fixtures/v1/stat-01/close-drain/drain.json",
+            "tests/fixtures/v1/stat-01/close-drain/launch-inventory-pin.json",
+            "tests/fixtures/v1/stat-01/close-drain/negative.json",
+            "tests/fixtures/v1/stat-01/close-drain/registration.json",
+            "tests/fixtures/v1/stat-01/registry.json",
+            "tests/fixtures/v1/stat-01/replay-cases.json",
+            "tests/unit/statistics/test_v1_estimand_translation.py",
+            "tests/unit/statistics/test_v1_fixture_replay.py"
+          ],
+          "check_recipe": "docs/governance/v1/revision-6.6/recipes/s4-stat-01-consumer.json",
+          "check_recipe_digest": "sha256:cd7b0be41501142d2a14314c64c191c4a87aac86ea336d0b1b3928c7ff44a7a3",
+          "design_inputs": {
+            "docs/adr/0013-deterministic-and-stochastic-semantics.md": "sha256:86055c01998ac9122d754d830f8e2637ffb8124c34e8a1149cde56737388c16b",
+            "docs/governance/v1/revision-6.6/design/stat-01-estimand-translation/README.md": "sha256:a495713bb86e892c8dd499efc9ab98a6ebfc938c539da6d18b2e226bd672ecd1",
+            "docs/governance/v1/revision-6.6/design/stat-01-estimand-translation/assurance-cases.json": "sha256:68af618d000caabcf2bfaa4e3a1c1beed9ebf631fa96c83f6b42be773b573c45",
+            "docs/governance/v1/revision-6.6/design/stat-01-estimand-translation/bnd-007-frozen.json": "sha256:25627f79c28151f7296b215e6ae603c75185f9810f834005fc25b9260f804f59",
+            "docs/governance/v1/revision-6.6/design/stat-01-estimand-translation/reference-results.json": "sha256:5ef9e8a64738e326eff278c96554b277b74b00449a8b71d58faa1d240d9baf72",
+            "docs/governance/v1/revision-6.6/design/stat-01-registry-replay.md": "sha256:b7808d8bebfb271588112f86d93f053b5fc98cdf55b0156b9bb032c8f2825942",
+            "pytest.ini": "sha256:a3da8ce41978d877f3f84575c70018786799aae1e7fb4e799cf543ad0dedf263",
+            "schemas/v1.0.0rc1/compatibility-matrix.json": "sha256:871646cd5e417b21bcd811610c3c4d69d5a1f5e669ab2e69c8f9632e7600aff0",
+            "schemas/v1.0.0rc1/evidence-consumer-drain-completion.schema.json": "sha256:ab96845210f35b8df4e8c7fe5c91c52ad5847d33e5197e0773bcf56a2aa10d85",
+            "schemas/v1.0.0rc1/statistical-bundle-close-receipt.schema.json": "sha256:0081ffe8e69452e9584cb83799234e02ac9d940d2f6d6f4a6d7d445e807999e4",
+            "schemas/v1.0.0rc1/statistical-checkpoint.schema.json": "sha256:8b5278db4eb7ff530d16b61b489fc98e6781fc0073ec1b824a9c02cbcbfcba7d",
+            "schemas/v1.0.0rc1/statistical-registration.schema.json": "sha256:2ef3642c4961a6f3dfe7738e06744e386077da8c909c0d22d491ae35ab2a6569",
+            "src/agent_assure/canonical/v1.py": "sha256:4f553c93692b199f57f49de44f4a98fcd01f3d8a47ab5bf2ba581cf6820f043c",
+            "src/agent_assure/canonical/v1_decision_serialization.py": "sha256:96604daec152c29d2660c3c13e3d460d5bf1a61e8614905f72eb1448522e1c71",
+            "src/agent_assure/canonical/v1_numbers.py": "sha256:5e62e260965ca0d7cd904249cff350b7b7358371713c58bb2319a714275f21f7",
+            "src/agent_assure/schema/v1_base.py": "sha256:09cbaa3709eba81e5352aafa4f0b3bac7f9fb7d32cdcbd8c93cc3aaeb249ba01",
+            "src/agent_assure/schema/v1_evidence.py": "sha256:95d88be5a076940235e45ba8f0a03f386b70a8fa2f62ff9e0adb46cd0943207f",
+            "src/agent_assure/schema/v1_statistics.py": "sha256:b40c48b646e47abf2202513b6bda3447274a5dd221eb2fe27cc9d647214f1b74",
+            "src/agent_assure/statistics/v1_number_serialization.py": "sha256:998f1e1ff756dd5ac98ada8d8f58297da2df8b48aab089ed2404071dd3b8729c",
+            "tests/conftest.py": "sha256:cdaba7440156b7c28e9a60ff491c4705c68a77ef6c50d238ef7d944831b20630",
+            "tests/fixtures/v1/numeric/NUM-01A-vectors.json": "sha256:f6569c963cde073f5165fa4255d047bef4765c03c9e7e016fcbf69a0f4a9bfa6",
+            "tests/fixtures/v1/numeric/num-02/threshold-cases.json": "sha256:4ebb3743802aa4882e9e892466e80eae1177c598c67e04f9577f4ce4197ef45e",
+            "tests/fixtures/v1/stat-01/close-drain/checkpoint.json": "sha256:8a407a86aed2fa48d72b55a8b7ef5b96f32135a2c65093c9c14b9c61d1bdcdcb",
+            "tests/fixtures/v1/stat-01/close-drain/close.json": "sha256:14824bc9d0d08e9395f5afd2d3d8850eb55abababff8e53082fd08da23ba17fe",
+            "tests/fixtures/v1/stat-01/close-drain/compiler-registry-pin.json": "sha256:303565e769f8fdcf29e53942527cb1420668288a1de6c4e7446cae0728afe976",
+            "tests/fixtures/v1/stat-01/close-drain/compiler-registry.json": "sha256:374040b302ad224b91111c00d2303a34662c248709deee11c7e0d3180e286d66",
+            "tests/fixtures/v1/stat-01/close-drain/drain.json": "sha256:d1a7051cbec7b4cde494515d92829437204d06af6366ef38ffddbdd41090e74d",
+            "tests/fixtures/v1/stat-01/close-drain/launch-inventory-pin.json": "sha256:3548eb68e2c5bbda20227c1cbd9a032f00925ae3f3d2008c5cb281da10beea43",
+            "tests/fixtures/v1/stat-01/close-drain/negative.json": "sha256:4e235face92650b3c11fba9ea362d36485240c2af8d1308de822cc7dce55e211",
+            "tests/fixtures/v1/stat-01/close-drain/registration.json": "sha256:dbb5512c62f642efbbdac2f14ea6dbbfcab05991e92fd24b5c4f1b5218e3d858",
+            "tests/fixtures/v1/stat-01/registry.json": "sha256:0ded9b53f6d27d6b67d53b9ee6f26a3c077e1f91c94f0ba5dbcc2bcccb584249",
+            "tests/fixtures/v1/stat-01/replay-cases.json": "sha256:d7bc5127f1ce985c9d345681518137df0b25fdba99bf4d811279449705978519",
+            "tests/unit/canonical/test_v1_decision_serialization.py": "sha256:31a9b0e0358b54b4cae61196372ab848c7ee0faa387409ebf43620faddf22dea",
+            "tests/unit/canonical/test_v1_numbers.py": "sha256:210a562fbb1e9a209d4cc12680253d2375594bbfd6bf446f16ee398cc1b332e4",
+            "tests/unit/governance/test_v1_statistical_contract_vectors.py": "sha256:4c755594592c6d20090c50b9bac0fdabd88f9818708a20a8f6f56999451e89d3",
+            "tests/unit/schema/test_v1_wire_contracts.py": "sha256:e14868cc323f7a7a4d9c54bc145512b91ed13cd491e10f37f4a37d0382d6826d",
+            "tests/unit/statistics/test_v1_fixture_replay.py": "sha256:5173aac014e5cf57d47574afed5e51f9363521c8f3206f2d0f2a649afe9f5fbf",
+            "tests/unit/statistics/test_v1_number_serialization.py": "sha256:362fffc849a799c5f1cb6464428b680f1c590b015761808deddf62253d0a963b"
+          },
+          "eligibility_digest": "sha256:48984980af6f94acbb9adee189ea2be98feb1d382f291b4aa3629c7434124eb8",
+          "integration": "consumer",
+          "interface_checks": {
+            "V1-BASE-04": [
+              "stat-ordered-replay-close-drain",
+              "stat-estimand-translation"
+            ],
+            "V1-NUM-01": [
+              "stat-numeric-boundaries"
+            ]
+          },
+          "outside_scope_inputs": {},
+          "required_checks": [
+            "stat-estimand-translation",
+            "stat-numeric-boundaries",
+            "stat-ordered-replay-close-drain"
+          ],
+          "scope": "statistical-estimand-translation-replay",
+          "ticket": "V1-STAT-01",
+          "wheel_required": false,
+          "work_package": null,
+          "writer_consumer": null,
+          "writers": []
+        }
+      ],
+      "id": "s4-stat-mean-threshold-consumer-01",
+      "sprint": 4,
+      "status": "active"
+    },
+    {
+      "id": "s4-dist-staging-tool-01",
+      "sprint": 4,
+      "status": "active",
+      "base_commit": "62e50ef8d985f15e4d9031884435036a8f0378d6",
+      "base_tree": "6f0ccf0d6f065fc951bd76ba0c2a19ab80378f22",
+      "dependency_locks": {
+        "requirements.lock": "sha256:bca9290237f4cc572b15a94c08fb7aa1627dd46e5c272c18ca3a46de47d14343"
+      },
+      "grants": [
+        {
+          "ticket": "V1-DIST-01",
+          "scope": "installed-test-staging-tool",
+          "work_package": null,
+          "eligibility_digest": "sha256:0d03ec6faba2d5c702a35b5f9d13c02ae442e0e55a97ca6093d4cc854c0f982c",
+          "integration": "consumer",
+          "design_inputs": {
+            "scripts/stage_s4_installed_tests.py": "sha256:68749683999bfab15ec49e874a8d79d33105a225e2460922408788cfba58dd4f",
+            "tests/unit/release/test_stage_s4_installed_tests.py": "sha256:d90c18064c965ac95c17fe2231283b02d094c158adffc66a3df6d3cc15981260"
+          },
+          "change_roots": [
+            "scripts/stage_s4_installed_tests.py",
+            "tests/unit/release/test_stage_s4_installed_tests.py"
+          ],
+          "outside_scope_inputs": {
+            "V1-IO-01": "This two-file tooling selection checks path and snapshot invariants using synthetic Git fixtures. It executes no IO-01 implementation or output.",
+            "V1-STAT-01": "This two-file tooling selection checks path and snapshot invariants using synthetic Git fixtures. It executes no STAT-01 implementation or output."
+          },
+          "check_recipe": "docs/governance/v1/revision-6.6/recipes/s4-dist-installed-test-staging.json",
+          "check_recipe_digest": "sha256:3791dd0d49d94f4deff52c1082a267c63ea3f7bd3ac96c34783a44c3c37de045",
+          "required_checks": [
+            "staging-unit-tests"
+          ]
+        }
+      ]
     }
   ]
 }
