@@ -1,0 +1,110 @@
+{
+  "compiler_registry_digest": "sha256:804b05df921bca96dd5e03643fb2f82374abaddef6b234330a897312d7d046fb",
+  "consumer_instances": [
+    {
+      "compiler_contract": {
+        "authority_admission_digest": "sha256:8c1d3e6e4fdb49068b5d944ec050b7d1dd4a9395d1dfe9fc6a975085e37e8cfb",
+        "contract_id": "fixture-consumer-compiler/v1",
+        "contract_revision_digest": "sha256:814b66ac467ed218ad64724495b69bae4358b17ae54360e7f305d3caf00910cc",
+        "first_writer_acceptance_digest": "sha256:6c49a979abe733c25f4688895d48c86da1926cce18444665dced226727df6367",
+        "schema_digest": "sha256:322072058dc2ad7a34ba369cdc6a7fa0e5335414193230a9cec2d20cf2924d55",
+        "semantic_projection_domain": "agent-assure:fixture-consumer-compiler/v1",
+        "trust_snapshot_digest": "sha256:d28d1e521d523535452159bcd78af09ad56debbe96ca12ee1e832a121ebdd5c4"
+      },
+      "compiler_receipt": {
+        "artifact_digest": "sha256:48dbe37a682dc4ee0352d96e4775804d9840b1e7fb72356a674546a65071a195",
+        "exact_file_sha256": "sha256:82224e69ae91a7d98e5627f1072e3d05d899c75392d906c60eba840948901811",
+        "owner_contract": {
+          "authority_admission_digest": "sha256:8c1d3e6e4fdb49068b5d944ec050b7d1dd4a9395d1dfe9fc6a975085e37e8cfb",
+          "contract_id": "fixture-consumer-compiler/v1",
+          "contract_revision_digest": "sha256:814b66ac467ed218ad64724495b69bae4358b17ae54360e7f305d3caf00910cc",
+          "first_writer_acceptance_digest": "sha256:6c49a979abe733c25f4688895d48c86da1926cce18444665dced226727df6367",
+          "schema_digest": "sha256:322072058dc2ad7a34ba369cdc6a7fa0e5335414193230a9cec2d20cf2924d55",
+          "semantic_projection_domain": "agent-assure:fixture-consumer-compiler/v1",
+          "trust_snapshot_digest": "sha256:d28d1e521d523535452159bcd78af09ad56debbe96ca12ee1e832a121ebdd5c4"
+        },
+        "scope_digest": "sha256:c24f0fdad49fd5bc31ff2148bd845959d156007e743063701f99061e9bb5a24c",
+        "signature_envelope_digest": "sha256:bc79b929a82c594aad5917671166e6a7d4e6a6f1ab9cb4ec897094b78c1d4308",
+        "signer_key_id": "fixture-key",
+        "signer_person_id": "fixture-reviewer",
+        "subject_digest": "sha256:c81939efa03d75a681025aae96ffe1d36d14016660c7f5816b3a290667310fc8"
+      },
+      "consumer_instance_id": "sha256:c81939efa03d75a681025aae96ffe1d36d14016660c7f5816b3a290667310fc8",
+      "consumer_type": {
+        "consumer_kind": "statistical",
+        "endpoint_identity_policy": "explicit_nullable_identifier",
+        "obligation_identity_policy": "required_identifier",
+        "owner_contract": {
+          "authority_admission_digest": "sha256:1d5dc402751d56dfc7d7daf61e25711ebdb8c69b4bc0d32ef789f5e5008a3a31",
+          "contract_id": "fixture-statistical-consumer/v1",
+          "contract_revision_digest": "sha256:18609ec21e09343fc2485afa0a52a6629d1d21b3903dddffa14c3b4402dbbe1c",
+          "first_writer_acceptance_digest": "sha256:437fa12dbfeb358757b88df223cbc1078468a424cfd769a12950af92320ff8ad",
+          "schema_digest": "sha256:678344ff958f26b56b1e2cf08ef2f286681be25663199503b0489b072f9b7a92",
+          "semantic_projection_domain": "agent-assure:fixture-statistical-consumer/v1",
+          "trust_snapshot_digest": "sha256:d28d1e521d523535452159bcd78af09ad56debbe96ca12ee1e832a121ebdd5c4"
+        },
+        "type_policy_digest": "sha256:be9c6d5def917a4f9e6bc34f40eef30345c3eb2dc6d4a0eab126d85df8fb6985"
+      },
+      "projection": {
+        "claim_id": "claim-1",
+        "consumer_id": "statistical-1",
+        "endpoint_id": "fixture-endpoint",
+        "obligation_id": "obligation-1",
+        "requirement_id": "required-1"
+      }
+    },
+    {
+      "compiler_contract": {
+        "authority_admission_digest": "sha256:8c1d3e6e4fdb49068b5d944ec050b7d1dd4a9395d1dfe9fc6a975085e37e8cfb",
+        "contract_id": "fixture-consumer-compiler/v1",
+        "contract_revision_digest": "sha256:814b66ac467ed218ad64724495b69bae4358b17ae54360e7f305d3caf00910cc",
+        "first_writer_acceptance_digest": "sha256:6c49a979abe733c25f4688895d48c86da1926cce18444665dced226727df6367",
+        "schema_digest": "sha256:322072058dc2ad7a34ba369cdc6a7fa0e5335414193230a9cec2d20cf2924d55",
+        "semantic_projection_domain": "agent-assure:fixture-consumer-compiler/v1",
+        "trust_snapshot_digest": "sha256:d28d1e521d523535452159bcd78af09ad56debbe96ca12ee1e832a121ebdd5c4"
+      },
+      "compiler_receipt": {
+        "artifact_digest": "sha256:4aaf735042cb05b4aa46b6c5f4f8380eb3e08c073b8be749157677af0955e7dd",
+        "exact_file_sha256": "sha256:f70da7d3e079769acd201e055fbec8e6494edfd29293d4f3c933aa9dd8a40bea",
+        "owner_contract": {
+          "authority_admission_digest": "sha256:8c1d3e6e4fdb49068b5d944ec050b7d1dd4a9395d1dfe9fc6a975085e37e8cfb",
+          "contract_id": "fixture-consumer-compiler/v1",
+          "contract_revision_digest": "sha256:814b66ac467ed218ad64724495b69bae4358b17ae54360e7f305d3caf00910cc",
+          "first_writer_acceptance_digest": "sha256:6c49a979abe733c25f4688895d48c86da1926cce18444665dced226727df6367",
+          "schema_digest": "sha256:322072058dc2ad7a34ba369cdc6a7fa0e5335414193230a9cec2d20cf2924d55",
+          "semantic_projection_domain": "agent-assure:fixture-consumer-compiler/v1",
+          "trust_snapshot_digest": "sha256:d28d1e521d523535452159bcd78af09ad56debbe96ca12ee1e832a121ebdd5c4"
+        },
+        "scope_digest": "sha256:c24f0fdad49fd5bc31ff2148bd845959d156007e743063701f99061e9bb5a24c",
+        "signature_envelope_digest": "sha256:9102dd6db9d52e7950affbe6e452dfeda7e6d1464e00cd79cd2209ecfc1cb649",
+        "signer_key_id": "fixture-key",
+        "signer_person_id": "fixture-reviewer",
+        "subject_digest": "sha256:6d48b17fec72c9a91cb265ae3a409cb2ff9dc21f635c4e6269daa8896d5866bb"
+      },
+      "consumer_instance_id": "sha256:6d48b17fec72c9a91cb265ae3a409cb2ff9dc21f635c4e6269daa8896d5866bb",
+      "consumer_type": {
+        "consumer_kind": "temporal",
+        "endpoint_identity_policy": "explicit_nullable_identifier",
+        "obligation_identity_policy": "required_identifier",
+        "owner_contract": {
+          "authority_admission_digest": "sha256:8b747e91ec333850df9a056e53b4d2745cc0cfd81536d78ca8b4188173222b55",
+          "contract_id": "fixture-temporal-consumer/v1",
+          "contract_revision_digest": "sha256:ee542b514edab009662b64656e8f4545ea390b96fd5df2029edc24769d8fba12",
+          "first_writer_acceptance_digest": "sha256:979ca75627fc318cbc698abbdfd7e1d08080497989c9ddc193f6af619dbcc027",
+          "schema_digest": "sha256:9ce20de187ded807f6277aee688c493f05bf7eef6620959b2032d97f1887f3eb",
+          "semantic_projection_domain": "agent-assure:fixture-temporal-consumer/v1",
+          "trust_snapshot_digest": "sha256:d28d1e521d523535452159bcd78af09ad56debbe96ca12ee1e832a121ebdd5c4"
+        },
+        "type_policy_digest": "sha256:9a738486fbd3d5668e2f0ed5b4b1ed105f4cafa4b399ecaeb722e280df8eefa3"
+      },
+      "projection": {
+        "claim_id": "claim-2",
+        "consumer_id": "temporal-2",
+        "endpoint_id": null,
+        "obligation_id": "obligation-2",
+        "requirement_id": "required-2"
+      }
+    }
+  ],
+  "registration_digest": "sha256:c2d5f6ac35c9481e6ca16639bf9485e339ac0053282f93e806c006f7d081011a"
+}

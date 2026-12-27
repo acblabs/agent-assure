@@ -1,0 +1,92 @@
+[
+  {
+    "name": "same-moments-crossing-retained-in-history",
+    "mean": "1/4",
+    "alpha": "1/4",
+    "history": [[1, 1], [2, 1], [3, 0]],
+    "moments": [3, 2, 2],
+    "current_wealth": "16/9",
+    "historical_maximum": "16/3",
+    "first_crossing": 2
+  },
+  {
+    "name": "same-moments-no-crossing",
+    "mean": "1/4",
+    "alpha": "1/4",
+    "history": [[1, 0], [2, 1], [3, 1]],
+    "moments": [3, 2, 2],
+    "current_wealth": "16/9",
+    "historical_maximum": "16/9",
+    "first_crossing": null
+  },
+  {
+    "name": "strict-equality-at-historical-maximum",
+    "mean": "1/4",
+    "alpha": "3/16",
+    "history": [[1, 1], [2, 1], [3, 0]],
+    "moments": [3, 2, 2],
+    "current_wealth": "16/9",
+    "historical_maximum": "16/3",
+    "first_crossing": null
+  },
+  {
+    "name": "wealth-strictly-above-threshold",
+    "mean": "1/4",
+    "alpha": "2/3",
+    "history": [[1, 1]],
+    "moments": [1, 1, 1],
+    "current_wealth": "2",
+    "historical_maximum": "2",
+    "first_crossing": 1
+  },
+  {
+    "name": "wealth-strictly-below-threshold",
+    "mean": "1/4",
+    "alpha": "1/3",
+    "history": [[1, 1]],
+    "moments": [1, 1, 1],
+    "current_wealth": "2",
+    "historical_maximum": "2",
+    "first_crossing": null
+  },
+  {
+    "name": "equality-precedes-first-strict-crossing",
+    "mean": "1/2",
+    "alpha": "1/2",
+    "history": [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1]],
+    "moments": [5, 5, 5],
+    "current_wealth": "16/3",
+    "historical_maximum": "16/3",
+    "first_crossing": 4
+  },
+  {
+    "name": "initial-wealth-is-historical-max",
+    "mean": "1/4",
+    "alpha": "1/4",
+    "history": [[1, 0], [2, 0]],
+    "moments": [2, 0, 0],
+    "current_wealth": "16/27",
+    "historical_maximum": "1",
+    "first_crossing": null
+  },
+  {
+    "name": "explicitly-complete-empty-replay",
+    "mean": "1/4",
+    "alpha": "1/4",
+    "history": [],
+    "moments": [0, 0, 0],
+    "current_wealth": "1",
+    "historical_maximum": "1",
+    "first_crossing": null
+  },
+  {
+    "name": "inclusive-rational-bound",
+    "mean": "1023/1024",
+    "alpha": "1/1024",
+    "history": [[1, 1]],
+    "moments": [1, 1, 1],
+    "current_wealth": "512/1023",
+    "historical_maximum": "1",
+    "first_crossing": null
+  }
+]
