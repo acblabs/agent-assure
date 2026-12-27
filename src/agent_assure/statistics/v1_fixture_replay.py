@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from fractions import Fraction
 from hashlib import sha256
 from itertools import islice
@@ -15,7 +16,15 @@ from pydantic import Field, model_validator
 from agent_assure.canonical.jcs import canonical_bytes
 from agent_assure.canonical.v1 import v1_root_digest
 from agent_assure.io_limits import load_json_bytes_bounded
-from agent_assure.schema.v1_base import V1Artifact, V1ClosedValue, V1Digest, V1Tuple
+from agent_assure.schema.v1_base import (
+    V1Artifact,
+    V1ClosedValue,
+    V1Digest,
+    V1ExactRational,
+    V1Identifier,
+    V1Tuple,
+    V1UtcTime,
+)
 from agent_assure.schema.v1_evidence import (
     EvidenceConsumerDrainCompletion,
     EvidenceConsumerInstance,
@@ -26,6 +35,8 @@ from agent_assure.schema.v1_statistics import (
     StatisticalBundleCloseReceipt,
     StatisticalCheckpoint,
     StatisticalConsumerInstance,
+    StatisticalDirectionRegistration,
+    StatisticalEndpointRegistration,
     StatisticalRegistration,
     StatPosition,
     _ratio,
@@ -38,6 +49,7 @@ _MAX_CONSUMERS = 8
 _MAX_CELLS = _MAX_POSITIONS * _MAX_CONSUMERS
 _MAX_COMPILER_REGISTRY_FILE_BYTES = 64 * 1024
 _MAX_CLOSE_FIXTURE_FILE_BYTES = 1024 * 1024
+_MAX_MEAN_BRIDGE_FILE_BYTES = 16 * 1024
 _MAX_RATIO_COMPONENT = 1024
 _MAX_D1_REPLAY_BITS = 8192
 _Artifact = TypeVar("_Artifact", bound=V1Artifact)
@@ -50,6 +62,106 @@ class FixtureMethodAssumptionsUnsatisfied(ValueError):
         "METHOD_ASSUMPTIONS_UNSATISFIED"
     )
     authorization_effect: ClassVar[Literal["none"]] = "none"
+
+
+class FixtureMethodDecisionAdapterUnadmitted(ValueError):
+    """Stable mean-threshold use requires a registered directional decision adapter."""
+
+    reason_code: ClassVar[Literal["METHOD_DECISION_ADAPTER_UNADMITTED"]] = (
+        "METHOD_DECISION_ADAPTER_UNADMITTED"
+    )
+    authorization_effect: ClassVar[Literal["none"]] = "none"
+
+
+@dataclass(frozen=True)
+class FixtureDirectionalAdvisory:
+    current_wealth: Fraction
+    historical_maximum: Fraction
+    first_crossing: int | None
+
+
+class FixtureEstimandTranslationUnsatisfied(ValueError):
+    """The registered D1 fixture lacks an applicable common-conditional-mean bridge."""
+
+    reason_code: ClassVar[Literal["ESTIMAND_TRANSLATION_UNSATISFIED"]] = (
+        "ESTIMAND_TRANSLATION_UNSATISFIED"
+    )
+    authorization_decision: ClassVar[Literal["REVIEW"]] = "REVIEW"
+    authorization_supported: ClassVar[Literal[False]] = False
+    authorization_effect: ClassVar[Literal["none"]] = "none"
+
+    def __init__(self, advisory: FixtureDirectionalAdvisory | None) -> None:
+        super().__init__("stable D1 requires the exact admissible estimand bridge")
+        self.advisory = advisory
+
+    @property
+    def historical_crossing_role(self) -> Literal["reporting_only"] | None:
+        if self.advisory is not None and self.advisory.first_crossing is not None:
+            return "reporting_only"
+        return None
+
+
+_ModelIdentityTier = Literal[
+    "immutable_local_artifact",
+    "provider_attested_immutable_revision",
+    "provider_resolved_nonimmutable_version",
+    "mutable_alias",
+]
+
+
+class FixtureMeanBridgePin(V1ClosedValue):
+    """The verifier's independent selection of one reviewed synthetic bridge."""
+
+    bridge_file_sha256: V1Digest
+    admission_subject_digest: V1Digest
+
+
+class FixtureEstimandVerifierContext(V1ClosedValue):
+    """Preregistered claim and evidence selections from the synthetic fixture verifier."""
+
+    estimand_digest: V1Digest
+    estimand_kind: V1Identifier
+    model_identity_tier: _ModelIdentityTier
+    evaluated_at_utc: V1UtcTime
+    bridge_pin: FixtureMeanBridgePin | None = None
+    checkpoint_digest: V1Digest | None = None
+
+
+class FixtureMeanBridgeBinding(V1ClosedValue):
+    """Exact subject of the synthetic common-conditional-mean assumption."""
+
+    registration_digest: V1Digest
+    statistical_identity_digest: V1Digest
+    model_identity_digest: V1Digest
+    model_identity_tier: _ModelIdentityTier
+    endpoint_id: V1Identifier
+    endpoint_definition_digest: V1Digest
+    endpoint_protocol_digest: V1Digest
+    direction: Literal["PASS", "FAIL"]
+    method_version_digest: V1Digest
+    decision_adapter_digest: V1Digest
+    registered_margin: V1ExactRational
+    effective_alpha: V1ExactRational
+    allocation_receipt_digest: V1Digest
+    estimand_digest: V1Digest
+    estimand_kind: V1Identifier
+    population_frame_digest: V1Digest
+    frozen_probability_distribution_digest: V1Digest
+    sampling_design_id: V1Identifier
+    sampling_design_digest: V1Digest
+    reducer_digest: V1Digest
+    within_draw_protocol_digest: V1Digest
+    full_filtration_contract_digest: V1Digest
+
+
+class FixtureMeanBridgeAdmission(V1ClosedValue):
+    """Reviewed evidence for a bounded synthetic fixture, with its validity interval."""
+
+    bridge_id: V1Identifier
+    admission_subject_digest: V1Digest
+    valid_from_utc: V1UtcTime
+    valid_until_utc: V1UtcTime
+    binding: FixtureMeanBridgeBinding
 
 
 @dataclass(frozen=True)
@@ -201,19 +313,14 @@ def _read_fixture(
     return artifact
 
 
-def validate_fixture_method(
+def _select_fixture_method(
     registration: Mapping[str, object],
     *,
     endpoint_id: str,
     method_id: str,
     role: str,
     endpoint_protocol_digest: str,
-) -> StatisticalRegistration:
-    """Bind a fixture method and role to one exact registered endpoint and protocol.
-
-    Raise FixtureMethodAssumptionsUnsatisfied for an unsupported binding after
-    the registration passes the complete protected validation.
-    """
+) -> tuple[StatisticalRegistration, StatisticalEndpointRegistration]:
     if not isinstance(role, str):
         raise ValueError("fixture method role must be a string")
     registered = _read_fixture(registration, StatisticalRegistration, endpoints=_MAX_ENDPOINTS)
@@ -228,10 +335,157 @@ def validate_fixture_method(
         )
         selection = endpoint.reporting if role == "reporting_only" else direction
         if selection is not None and selection.method_id == method_id:
-            return registered
+            return registered, endpoint
     raise FixtureMethodAssumptionsUnsatisfied(
         "method, role and protocol must match the exact registered endpoint"
     )
+
+
+def validate_fixture_method(
+    registration: Mapping[str, object],
+    *,
+    endpoint_id: str,
+    method_id: str,
+    role: str,
+    endpoint_protocol_digest: str,
+) -> StatisticalRegistration:
+    """Bind a fixture method and role to one exact registered endpoint and protocol."""
+    registered, _ = _select_fixture_method(
+        registration,
+        endpoint_id=endpoint_id,
+        method_id=method_id,
+        role=role,
+        endpoint_protocol_digest=endpoint_protocol_digest,
+    )
+    return registered
+
+
+def _read_mean_bridge(raw: bytes, *, pin: FixtureMeanBridgePin) -> FixtureMeanBridgeAdmission:
+    if type(raw) is not bytes or not 0 < len(raw) <= _MAX_MEAN_BRIDGE_FILE_BYTES:
+        raise ValueError("mean bridge requires bounded nonempty bytes")
+    if "sha256:" + sha256(raw).hexdigest() != pin.bridge_file_sha256:
+        raise ValueError("mean bridge file differs from the trusted SHA-256")
+    value = load_json_bytes_bounded(
+        raw, max_bytes=_MAX_MEAN_BRIDGE_FILE_BYTES, label="synthetic mean bridge"
+    )
+    bridge = FixtureMeanBridgeAdmission.model_validate(value)
+    if canonical_bytes(bridge.model_dump(mode="json")) != raw:
+        raise ValueError("mean bridge file must be canonical JSON")
+    return bridge
+
+
+def _expected_mean_bridge_binding(
+    registered: StatisticalRegistration,
+    endpoint: StatisticalEndpointRegistration,
+    direction: StatisticalDirectionRegistration,
+    context: FixtureEstimandVerifierContext,
+) -> FixtureMeanBridgeBinding:
+    alpha = direction.effective_alpha
+    allocation = direction.allocation_receipt_digest
+    margin = endpoint.registered_margin
+    if alpha is None or allocation is None or margin is None:
+        raise FixtureMethodAssumptionsUnsatisfied(
+            "stable D1 requires an allocated direction and its registered margin"
+        )
+    protocol = registered.protocol
+    return FixtureMeanBridgeBinding(
+        registration_digest=registered.self_digest,
+        statistical_identity_digest=registered.statistical_identity_digest,
+        model_identity_digest=registered.model_identity_digest,
+        model_identity_tier=context.model_identity_tier,
+        endpoint_id=endpoint.endpoint_id,
+        endpoint_definition_digest=endpoint.endpoint_definition_digest,
+        endpoint_protocol_digest=endpoint.endpoint_protocol_digest,
+        direction=direction.direction,
+        method_version_digest=direction.method_version_digest,
+        decision_adapter_digest=direction.decision_adapter_digest,
+        registered_margin=margin,
+        effective_alpha=alpha,
+        allocation_receipt_digest=allocation,
+        estimand_digest=context.estimand_digest,
+        estimand_kind=context.estimand_kind,
+        population_frame_digest=registered.scope.population_frame_digest,
+        frozen_probability_distribution_digest=protocol.frozen_probability_distribution_digest,
+        sampling_design_id=protocol.sampling_design_id,
+        sampling_design_digest=protocol.sampling_design_digest,
+        reducer_digest=protocol.reducer_digest,
+        within_draw_protocol_digest=protocol.within_draw_protocol_digest,
+        full_filtration_contract_digest=protocol.full_filtration_contract_digest,
+    )
+
+
+def _bridge_covers_evaluation(
+    bridge: FixtureMeanBridgeAdmission,
+    registered: StatisticalRegistration,
+    evaluated_at_utc: str,
+) -> bool:
+    valid_from = datetime.fromisoformat(bridge.valid_from_utc)
+    valid_until = datetime.fromisoformat(bridge.valid_until_utc)
+    issued = datetime.fromisoformat(registered.issued_at_utc)
+    evaluated = datetime.fromisoformat(evaluated_at_utc)
+    return valid_from <= issued <= evaluated < valid_until and (
+        registered.activation is None
+        or valid_from <= datetime.fromisoformat(registered.activation.activated_at_utc) <= evaluated
+    )
+
+
+def validate_fixture_estimand_translation(
+    registration: Mapping[str, object],
+    *,
+    endpoint_id: str,
+    method_id: str,
+    role: str,
+    endpoint_protocol_digest: str,
+    verifier_context: FixtureEstimandVerifierContext,
+    bridge_bytes: bytes | None = None,
+    checkpoint: Mapping[str, object] | None = None,
+) -> StatisticalRegistration:
+    """Validate applicability for a registered synthetic D1 mean-threshold fixture.
+
+    The fixture verifier supplies its preregistered claim, clock and evidence pins
+    from an independent trusted selection. The registration and evidence payloads
+    are checked against those selections. A successful result is the complete
+    protected registration with authorization_effect=none.
+    """
+    registered, endpoint = _select_fixture_method(
+        registration,
+        endpoint_id=endpoint_id,
+        method_id=method_id,
+        role=role,
+        endpoint_protocol_digest=endpoint_protocol_digest,
+    )
+    if method_id == "uniform-beta-binomial/v1":
+        raise FixtureMethodDecisionAdapterUnadmitted(
+            "B1 reporting is registered without a stable threshold decision adapter"
+        )
+
+    context = FixtureEstimandVerifierContext.model_validate(verifier_context)
+    direction = endpoint.pass_direction if role == "PASS" else endpoint.fail_veto_direction
+    assert direction is not None
+    binding = _expected_mean_bridge_binding(registered, endpoint, direction, context)
+    advisory = _read_directional_advisory(
+        registered,
+        binding,
+        checkpoint,
+        expected_digest=context.checkpoint_digest,
+        evaluated_at_utc=context.evaluated_at_utc,
+    )
+    pin = context.bridge_pin
+    if pin is None or bridge_bytes is None:
+        raise FixtureEstimandTranslationUnsatisfied(advisory)
+
+    bridge = _read_mean_bridge(bridge_bytes, pin=pin)
+    if (
+        bridge.bridge_id != "iid-full-filtration-common-mean/v1"
+        or bridge.admission_subject_digest != pin.admission_subject_digest
+        or context.estimand_kind != "common_conditional_mean"
+        or context.model_identity_tier
+        not in ("immutable_local_artifact", "provider_attested_immutable_revision")
+        or bridge.binding != binding
+        or not _bridge_covers_evaluation(bridge, registered, context.evaluated_at_utc)
+    ):
+        raise FixtureEstimandTranslationUnsatisfied(advisory)
+    return registered
 
 
 def _close_consumer_projection(consumer: EvidenceConsumerInstance) -> StatisticalConsumerInstance:
@@ -250,13 +504,8 @@ def _close_consumer_projection(consumer: EvidenceConsumerInstance) -> Statistica
     )
 
 
-def _bind_close(
-    registered: StatisticalRegistration,
-    checkpoint: StatisticalCheckpoint,
-    close: StatisticalBundleCloseReceipt,
-    compiler_registry: FixtureCompilerRegistry,
-) -> None:
-    subject = (
+def _registration_subject(registered: StatisticalRegistration) -> tuple[object, ...]:
+    return (
         registered.scope,
         registered.self_digest,
         registered.registration_index,
@@ -265,7 +514,10 @@ def _bind_close(
         registered.endpoints,
         registered.close_policy,
     )
-    if subject != (
+
+
+def _checkpoint_subject(checkpoint: StatisticalCheckpoint) -> tuple[object, ...]:
+    return (
         checkpoint.scope,
         checkpoint.registration_digest,
         checkpoint.registration_index,
@@ -273,7 +525,38 @@ def _bind_close(
         checkpoint.endpoint_set_digest,
         checkpoint.endpoint_registrations,
         checkpoint.close_policy,
-    ) or subject != (
+    )
+
+
+def _checkpoint_uses_registered_configuration(
+    registered: StatisticalRegistration, checkpoint: StatisticalCheckpoint
+) -> bool:
+    return (
+        checkpoint.registration_lifecycle == registered.lifecycle
+        and checkpoint.protocol == registered.protocol
+        and checkpoint.schedule == registered.schedule
+        and checkpoint.work_profile == registered.work_profile
+    )
+
+
+def _read_fixture_checkpoint(raw: Mapping[str, object]) -> StatisticalCheckpoint:
+    return _read_fixture(
+        raw,
+        StatisticalCheckpoint,
+        endpoint_registrations=_MAX_ENDPOINTS,
+        endpoints=_MAX_ENDPOINTS,
+        ordered_clusters=_MAX_POSITIONS,
+    )
+
+
+def _bind_close(
+    registered: StatisticalRegistration,
+    checkpoint: StatisticalCheckpoint,
+    close: StatisticalBundleCloseReceipt,
+    compiler_registry: FixtureCompilerRegistry,
+) -> None:
+    subject = _registration_subject(registered)
+    if subject != _checkpoint_subject(checkpoint) or subject != (
         close.scope,
         close.registration_digest,
         close.registration_index,
@@ -285,12 +568,9 @@ def _bind_close(
         raise ValueError("checkpoint and close must preserve the exact registration and endpoints")
     if (
         registered.lifecycle != close.registration_lifecycle_at_decision
-        or checkpoint.registration_lifecycle != registered.lifecycle
+        or not _checkpoint_uses_registered_configuration(registered, checkpoint)
         or close.predecessor_ledger_entry_digest != registered.lifecycle_ledger_entry_digest
         or close.compiler_consumer_registry_digest != registered.consumer_registry_digest
-        or checkpoint.protocol != registered.protocol
-        or checkpoint.schedule != registered.schedule
-        or checkpoint.work_profile != registered.work_profile
         or close.horizon != registered.schedule.horizon
     ):
         raise ValueError("close changes the registered lifecycle, protocol, schedule or registry")
@@ -407,7 +687,7 @@ def _require_d1_replay_budget(*values: Fraction) -> None:
 
 def _verify_directional_history(
     state: DirectionalReplayState, *, margin: Fraction, alpha: Fraction
-) -> None:
+) -> FixtureDirectionalAdvisory:
     threshold = 1 / alpha
     summary = state.historical_maximum
     if state.first_crossing is not None and _ratio(summary.lower) <= threshold:
@@ -446,6 +726,50 @@ def _verify_directional_history(
     claimed = None if state.first_crossing is None else state.first_crossing.prefix
     if claimed != first_crossing:
         raise ValueError("D1 first crossing differs from exact replay of the consumed history")
+    return FixtureDirectionalAdvisory(wealth, historical_maximum, first_crossing)
+
+
+def _read_directional_advisory(
+    registered: StatisticalRegistration,
+    binding: FixtureMeanBridgeBinding,
+    raw: Mapping[str, object] | None,
+    *,
+    expected_digest: str | None,
+    evaluated_at_utc: str,
+) -> FixtureDirectionalAdvisory | None:
+    if raw is None:
+        if expected_digest is not None:
+            raise ValueError("the verifier-selected advisory checkpoint is required")
+        return None
+
+    checkpoint = _read_fixture_checkpoint(raw)
+    if checkpoint.self_digest != expected_digest:
+        raise ValueError("advisory checkpoint differs from the exact verifier selection")
+    if _checkpoint_subject(checkpoint) != _registration_subject(
+        registered
+    ) or not _checkpoint_uses_registered_configuration(registered, checkpoint):
+        raise ValueError("advisory checkpoint differs from the exact registration")
+
+    checkpoint_time = datetime.fromisoformat(checkpoint.issued_at_utc)
+    activation = registered.activation
+    if not (
+        datetime.fromisoformat(registered.issued_at_utc)
+        <= checkpoint_time
+        <= datetime.fromisoformat(evaluated_at_utc)
+    ) or (
+        activation is not None
+        and checkpoint_time < datetime.fromisoformat(activation.activated_at_utc)
+    ):
+        raise ValueError("advisory checkpoint issuance falls outside the selected evaluation")
+
+    endpoint = next(row for row in checkpoint.endpoints if row.endpoint_id == binding.endpoint_id)
+    d1 = endpoint.d1
+    assert d1 is not None
+    state = d1.pass_state if binding.direction == "PASS" else d1.fail_state
+    assert state is not None
+    return _verify_directional_history(
+        state, margin=_ratio(binding.registered_margin), alpha=_ratio(binding.effective_alpha)
+    )
 
 
 def _verify_checkpoint_directional_history(
@@ -511,13 +835,7 @@ def validate_fixture_close_and_drain(
     compiler_registry = _read_compiler_registry(
         compiler_registry_bytes, expected_file_sha256=pin.registry_file_sha256
     )
-    final = _read_fixture(
-        checkpoint,
-        StatisticalCheckpoint,
-        endpoint_registrations=_MAX_ENDPOINTS,
-        endpoints=_MAX_ENDPOINTS,
-        ordered_clusters=_MAX_POSITIONS,
-    )
+    final = _read_fixture_checkpoint(checkpoint)
     close_bytes: bytes | None
     close_wire: Mapping[str, object]
     if isinstance(close, bytes):
