@@ -30,6 +30,25 @@ jobs:
       - run: python -m pip install --no-deps --no-build-isolation -e .
       - name: Source job test
         run: test "$GITHUB_JOB" = test
+      - name: Build the Sprint 4 wheel and sdist from two clean checkouts
+        if: matrix.python-version == '3.11'
+        run: |
+          set -euo pipefail
+          for lane in a b; do
+            source="$RUNNER_TEMP/s4-dist-source-$lane"
+            git clone --no-local --no-checkout "$GITHUB_WORKSPACE" "$source"
+            git -C "$source" checkout --detach "$GITHUB_SHA"
+            python -I -B "$source/scripts/build_s4_distribution.py" build \
+              --repo "$source" --commit "$GITHUB_SHA" --lane "$lane" \
+              --out "$RUNNER_TEMP/s4-dist-build-$lane"
+          done
+      - name: Compare the two clean Sprint 4 distributions
+        if: matrix.python-version == '3.11'
+        run: |
+          python -I -B scripts/build_s4_distribution.py compare \
+            --repo "$GITHUB_WORKSPACE" --commit "$GITHUB_SHA" \
+            --first "$RUNNER_TEMP/s4-dist-build-a" --second "$RUNNER_TEMP/s4-dist-build-b" \
+            --out "$RUNNER_TEMP/s4-dist-reproduced"
       - name: Check current development static and dependency contracts
         run: make lint type dependency-lock-freshness
       - name: Check Sprint 4 decision serialization and numeric regressions
@@ -97,22 +116,41 @@ jobs:
       - name: Verify a fresh installed development wheel outside the source tree
         run: |
           set -euo pipefail
+          unset PYTHONHOME PYTHONPATH PYTEST_ADDOPTS PYTEST_PLUGINS
           repo="$PWD"
+          version="$(python -I -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
           target="$RUNNER_TEMP/s3e3-dev-wheel-${{ matrix.python-version }}"
           python -m venv "$target"
           installed_python="$target/bin/python"
           cli="$target/bin/agent-assure"
           "$installed_python" -m pip install --require-hashes -r requirements.lock
-          wheels=(dist/agent_assure-1.0.0a3.dev0-*.whl)
+          wheel_dir="$repo/dist"
+          if [[ "${{ matrix.python-version }}" == "3.11" ]]; then
+            wheel_dir="$RUNNER_TEMP/s4-dist-reproduced"
+          fi
+          wheels=("$wheel_dir/"agent_assure-"$version"-*.whl)
           test "${#wheels[@]}" -eq 1
           test -f "${wheels[0]}"
           "$installed_python" -m pip install --no-deps "${wheels[0]}" --report "$target/wheel-install.json"
           "$installed_python" -m pip check
-          test "$("$cli" --version)" = "1.0.0a3.dev0"
           cd "$RUNNER_TEMP"
-          "$installed_python" -I -c 'import pathlib, sys, agent_assure, importlib.metadata as m; assert m.version("agent-assure") == "1.0.0a3.dev0"; assert pathlib.Path(agent_assure.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve())'
+          test "$("$cli" --version)" = "$version"
+          "$installed_python" -I -c 'import pathlib, sys, agent_assure, importlib.metadata as m; assert m.version("agent-assure") == sys.argv[1]; assert pathlib.Path(agent_assure.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve())' "$version"
           "$cli" schema export --writer-schema-version 1.0.0rc1 --out "$target/installed-schemas"
-          "$installed_python" -I -c 'from pathlib import Path; import sys; actual={p.name:p.read_bytes() for p in Path(sys.argv[1]).glob("*.schema.json")}; expected={p.name:p.read_bytes() for p in Path(sys.argv[2]).glob("*.schema.json")}; assert len(actual) == len(expected) == 42 and actual == expected' "$target/installed-schemas" "$repo/schemas/v1.0.0rc1"
+          "$installed_python" -I - "$target/installed-schemas" "$repo/schemas/v1.0.0rc1" "$target/schema-comparison.json" <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import sys
+
+          installed, frozen, report = map(Path, sys.argv[1:])
+          actual = {p.name: p.read_bytes() for p in installed.glob("*.schema.json")}
+          expected = {p.name: p.read_bytes() for p in frozen.glob("*.schema.json")}
+          if len(expected) != 42 or actual != expected:
+              raise SystemExit("installed schema inventory or bytes differ from the 42 frozen schemas")
+          digests = {name: "sha256:" + sha256(data).hexdigest() for name, data in actual.items()}
+          report.write_text(json.dumps(digests, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          PY
           "$installed_python" -I "$repo/tests/integration/test_v1_schema_migration_wheel.py" "$repo"
           "$installed_python" -I "$repo/tests/integration/test_v1_numeric_wheel.py" "$repo"
           "$installed_python" -I "$repo/tests/integration/test_v1_temporal_wheel.py" "$repo"
@@ -128,7 +166,7 @@ jobs:
           test -s "$smoke/reports/release-artifact-manifest.json"
           if [[ "${{ matrix.python-version }}" == "3.11" ]]; then
             install -d "$RUNNER_TEMP/development-inputs"
-            cp "$repo/${wheels[0]}" "$RUNNER_TEMP/development-inputs/installed.whl"
+            cp "${wheels[0]}" "$RUNNER_TEMP/development-inputs/installed.whl"
             "$installed_python" -I - "$target/wheel-install.json" "$RUNNER_TEMP/development-inputs/installed.whl" <<'PY'
           import hashlib
           import json
@@ -143,6 +181,27 @@ jobs:
           PY
             "$installed_python" -I -m pip inspect > "$RUNNER_TEMP/development-inputs/toolchain.json"
           fi
+      - name: Qualify the reproduced Sprint 4 wheel outside the source tree
+        if: matrix.python-version == '3.11'
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/s3e3-dev-wheel-3.11"
+          inputs="$RUNNER_TEMP/development-inputs"
+          reproduced="$RUNNER_TEMP/s4-dist-reproduced"
+          wheels=("$reproduced/"*.whl)
+          sdists=("$reproduced/"*.tar.gz)
+          test "${#wheels[@]}" -eq 1
+          test -f "${wheels[0]}"
+          test "${#sdists[@]}" -eq 1
+          test -f "${sdists[0]}"
+          cmp "${wheels[0]}" "$inputs/installed.whl"
+          "$target/bin/python" -I -B scripts/verify_s4_installed_wheel.py \
+            --repo "$GITHUB_WORKSPACE" --commit "$GITHUB_SHA" \
+            --wheel "${wheels[0]}" --install-report "$target/wheel-install.json" \
+            --out "$inputs/s4-qualification"
+          cp "$target/schema-comparison.json" "$reproduced/reproduction.json" \
+            "$reproduced/build-a.json" "$reproduced/build-b.json" "${sdists[0]}" \
+            "$inputs/s4-qualification/"
       - name: Retain the wheel used by the installed checks
         if: matrix.python-version == '3.11'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
