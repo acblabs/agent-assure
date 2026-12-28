@@ -1,0 +1,6 @@
+{
+  "substituted_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "substituted_claim_id": "unregistered-claim",
+  "missing_tail_position": 6,
+  "tail_consumer_kind": "temporal"
+}

@@ -1,0 +1,5 @@
+{
+  "registration_digest": "sha256:c2d5f6ac35c9481e6ca16639bf9485e339ac0053282f93e806c006f7d081011a",
+  "launched_positions": [1, 2, 3, 4, 5, 6],
+  "launched_position_set_digest": "sha256:fe16259da0d8987e567c319e9c046c890c0b47189586044da8f85c33d5d4d301"
+}
