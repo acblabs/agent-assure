@@ -59,15 +59,49 @@ def test_current_development_matrix_preserves_applicable_engineering_obligations
     assert "check_frozen_schemas.py --writer-schema-version 1.0.0rc1" in commands
     assert "check_schema_staging.py --writer-schema-version 1.0.0rc1" in commands
     assert '"$installed_python" -m pip check' in commands
-    assert 'test "$("$cli" --version)" = "1.0.0a3.dev0"' in commands
+    assert 'tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]' in commands
+    assert 'test "$("$cli" --version)" = "$version"' in commands
+    assert 'm.version("agent-assure") == sys.argv[1]' in commands
     assert 'cd "$RUNNER_TEMP"' in commands
     assert "resolve().is_relative_to(pathlib.Path(sys.prefix).resolve())" in commands
-    assert "len(actual) == len(expected) == 42 and actual == expected" in commands
+    assert "len(expected) != 42 or actual != expected" in commands
     for probe in ("schema_migration", "numeric", "temporal"):
         assert f"tests/integration/test_v1_{probe}_wheel.py" in commands
     for operation in ("suite compile", "suite run", "ci", "validate"):
         assert f'"$cli" {operation}' in commands
     assert "--allow-missing-efficacy-for-migration" in commands
+
+
+def test_combined_wheel_is_reproduced_before_install_and_qualified_before_upload() -> None:
+    workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_bytes())
+    indices = {
+        step["name"]: (index, step)
+        for index, step in enumerate(workflow["jobs"]["test"]["steps"])
+        if "name" in step
+    }
+    build_index, build = indices["Build the Sprint 4 wheel and sdist from two clean checkouts"]
+    compare_index, compare = indices["Compare the two clean Sprint 4 distributions"]
+    install_index, install = indices[
+        "Verify a fresh installed development wheel outside the source tree"
+    ]
+    verify_index, verify = indices["Qualify the reproduced Sprint 4 wheel outside the source tree"]
+    upload_index, upload = indices["Retain the wheel used by the installed checks"]
+    assert build_index < compare_index < install_index < verify_index < upload_index
+    assert all(
+        step["if"] == "matrix.python-version == '3.11'" for step in (build, compare, verify, upload)
+    )
+    assert all(
+        "continue-on-error" not in step for step in (build, compare, install, verify, upload)
+    )
+    assert 'git -C "$source" checkout --detach "$GITHUB_SHA"' in build["run"]
+    assert 'wheel_dir="$RUNNER_TEMP/s4-dist-reproduced"' in install["run"]
+    assert '--report "$target/wheel-install.json"' in install["run"]
+    assert 'cmp "${wheels[0]}" "$inputs/installed.whl"' in verify["run"]
+    assert "scripts/verify_s4_installed_wheel.py" in verify["run"]
+    assert (
+        upload["with"]["name"]
+        == "development-inputs-${{ github.run_id }}-${{ github.run_attempt }}"
+    )
 
 
 def _assert_installed_wheel(commands: str) -> None:

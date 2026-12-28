@@ -36,8 +36,11 @@
     },
     "V1-DIST-01": {
       "inputs": [
+        "V1-EVID-01",
         "V1-IO-01",
-        "V1-STAT-01"
+        "V1-NUM-02",
+        "V1-STAT-01",
+        "V1-TRUST-02"
       ],
       "packages": {}
     }
