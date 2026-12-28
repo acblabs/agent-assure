@@ -819,6 +819,82 @@
           ]
         }
       ]
+    },
+    {
+      "id": "s4-dist-combined-01",
+      "sprint": 4,
+      "status": "active",
+      "base_commit": "5a15725f93576d30f51aefe677c519db8b510cde",
+      "base_tree": "a35c7f4b132b95b1d78bd39a2b44bcb1dea4be4c",
+      "dependency_locks": {
+        "requirements.lock": "sha256:bca9290237f4cc572b15a94c08fb7aa1627dd46e5c272c18ca3a46de47d14343",
+        "requirements-min.lock": "sha256:817664b14eb7055c171647c3fe97bd47de7e22c6bd813a1769c37d3120249881",
+        "requirements-adk.lock": "sha256:a44796f583b0bbfb4ae188039a7f86033d126da60ee1ff6cd85dedab16ec3084",
+        "requirements-langgraph.lock": "sha256:dbb54e61e3318fd586ae362df23c47b8410b561f765565703eeed17fe553e69c",
+        "requirements-otel.lock": "sha256:4f6ee94a9deaad2164125c87791ba20adbaf58d88e9f971c477c901b59064ecb"
+      },
+      "grants": [
+        {
+          "ticket": "V1-DIST-01",
+          "scope": "combined-distribution-qualification",
+          "work_package": null,
+          "eligibility_digest": "sha256:13747001c950a6a2c60fc334d765dd0702e60c86693a917e7efb6ba6d6986b81",
+          "integration": "consumer",
+          "design_inputs": {
+            ".github/workflows/ci.yml": "sha256:9711e52c7e2ad9c07b26cab0296843e2062a8445d28e3f11ecc5bb313f00dbe8",
+            ".github/workflows/security.yml": "sha256:a4a48f91db2500e6febf3d54afcfb2c674e711f98f5371a5622d06bd748f82e8",
+            "docs/governance/v1/revision-6.6/recipes/s4-dist-combined-distribution.json": "sha256:7658d8cd4adbe5f09402e16032fd4e70ccbe97efc6dacc0d52fc48d317343c20",
+            "docs/governance/v1/revision-6.6/owner-state.json": "sha256:ff04ec78b607f11428f75b42d964e92da8bdf51e70ed5151294cfea26fc0d94e",
+            "pyproject.toml": "sha256:e413fbdf7a8fd56a9443c084547a39485fd8788eabf0a84e2f30e95667a55f3b",
+            "scripts/build_s4_distribution.py": "sha256:b94e6fc6c08246ffdbe5286d56f39ce8074e17f50c7445eb94fb9ae9cf15a3f6",
+            "scripts/stage_s4_installed_tests.py": "sha256:68749683999bfab15ec49e874a8d79d33105a225e2460922408788cfba58dd4f",
+            "scripts/verify_s4_installed_wheel.py": "sha256:6a8d95ff109919a91af40a26792ee6ad800925c80892dac92e4c4ebe80a3f48d"
+          },
+          "change_roots": [
+            "docs/governance/v1/revision-6.6/recipes/s4-dist-combined-distribution.json"
+          ],
+          "interface_checks": {
+            "V1-EVID-01": [
+              "installed-sprint4-suites",
+              "evidence-completeness-source"
+            ],
+            "V1-TRUST-02": [
+              "installed-sprint4-suites",
+              "trust-signature-source"
+            ],
+            "V1-IO-01": [
+              "installed-sprint4-suites",
+              "io-unicode16-source"
+            ],
+            "V1-NUM-02": [
+              "installed-sprint4-suites",
+              "numeric-decision-source"
+            ],
+            "V1-STAT-01": [
+              "installed-sprint4-suites",
+              "stat-estimand-translation-source",
+              "stat-replay-source"
+            ]
+          },
+          "outside_scope_inputs": {},
+          "writers": [],
+          "writer_consumer": null,
+          "check_recipe": "docs/governance/v1/revision-6.6/recipes/s4-dist-combined-distribution.json",
+          "check_recipe_digest": "sha256:f86c5870d4db645a8e2e49321654f101787a5524c049750fdb9c762520861b76",
+          "required_checks": [
+            "evidence-completeness-source",
+            "installed-sprint4-suites",
+            "installed-wheel",
+            "io-unicode16-source",
+            "numeric-decision-source",
+            "reproduced-distributions",
+            "stat-estimand-translation-source",
+            "stat-replay-source",
+            "trust-signature-source"
+          ],
+          "wheel_required": true
+        }
+      ]
     }
   ]
 }
