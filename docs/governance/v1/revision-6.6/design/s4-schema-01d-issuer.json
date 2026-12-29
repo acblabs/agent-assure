@@ -1,0 +1,24 @@
+{
+  "format": "agent-assure-s4-schema-01d-issuer/1",
+  "status": "selected",
+  "owner_login": "acblabs",
+  "issuer_person_id": "acblabs",
+  "issuer_role": "repository_maintainer",
+  "issuer_competence_scope": "schema_compatibility",
+  "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP7Bgeqxj82OCpkAsF4Qzby2m5PfOnh4lNKzl3fXZ/uB",
+  "key_fingerprint": "SHA256:L/6IRITdktnUQOfbr6iuf48k2MtolzDFvxWaQHU4G7k",
+  "receipt_type": "implementation_acceptance",
+  "subject_sha256": "sha256:c85295c658b292900c670f28ae8ac6fb7ce8f0ece1cb04a343683870efe89233",
+  "verifier_sha256": "sha256:5ceaf88d3f6ebf03a65db0e61a81fe8b028f46f37214063877cbc0019ee85452",
+  "signature_profile": "openssh-sshsig-ed25519/v1",
+  "signature_namespace": "agent-assure-governance-v1",
+  "validity_days": 30,
+  "scope": {
+    "sprint": "S4",
+    "package_version": "1.0.0a4",
+    "subject_ticket_id": "V1-SCHEMA-01",
+    "subject_work_package_id": "SCHEMA-01D",
+    "consumer_ticket_id": "V1-DIST-01",
+    "consumer_work_package_id": "DIST-01A"
+  }
+}
