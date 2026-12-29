@@ -1192,9 +1192,21 @@ def _read_installed_compatibility_resource(
     *,
     max_bytes: int,
 ) -> bytes | None:
-    parts = PurePosixPath(relative).parts
-    if len(parts) != 2 or any(part in {".", ".."} for part in parts) or "\\" in relative:
+    path = PurePosixPath(relative)
+    alpha_catalog = (
+        reader.package_version == ALPHA_PACKAGE_VERSION
+        and relative == ALPHA_COMPATIBILITY_MATRIX_RESOURCE
+    )
+    if (
+        (len(path.parts) != 2 and not alpha_catalog)
+        or path.is_absolute()
+        or path.as_posix() != relative
+        or any(part in {".", ".."} for part in path.parts)
+        or "\\" in relative
+    ):
         raise ValueError("installed compatibility resource path is malformed")
+    if alpha_catalog and reader.record_entries is None:
+        raise ValueError("installed alpha catalog requires owned RECORD entries")
     if f"agent_assure/schema_resources/{relative}" not in reader.record_names:
         return None
     resource_root = files("agent_assure.schema_resources")
