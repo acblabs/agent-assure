@@ -21,7 +21,12 @@ from typing import Annotated, Any, Literal, TypeVar
 
 from pydantic import AfterValidator, Field, WithJsonSchema
 
+from agent_assure import __version__
 from agent_assure.schema.base import PersistedArtifact
+from agent_assure.schema.v1_package_identity import (
+    DEVELOPMENT_PACKAGE_VERSION,
+    PREVIEW_PACKAGE_VERSIONS,
+)
 from agent_assure.timestamps import (
     STRICT_RFC3339_TIMESTAMP_PATTERN as STRICT_RFC3339_TIMESTAMP_PATTERN,
 )
@@ -314,20 +319,27 @@ PACKAGE_RELEASE_VERSION_PATTERN = (
     r"(?:rc[1-9][0-9]*)?$"
 )
 
-# The selected local developer package is deliberately not a final/RC
-# producer identity admitted by legacy persisted wire contracts.
-LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE = "1.0.0a3.dev0"
+# Retain the selected preview identity for callers that use the archived
+# legacy consumer fixtures.
+LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE = (
+    __version__ if __version__ in PREVIEW_PACKAGE_VERSIONS else DEVELOPMENT_PACKAGE_VERSION
+)
 # The frozen public release supported by the corresponding development readers.
 LEGACY_DEVELOPMENT_CONSUMER_RELEASE = "0.7.0"
 
 
 class LegacyEmissionUnsupportedError(ValueError):
-    """A current development package cannot truthfully emit a legacy contract."""
+    """A registered preview package lacks an admitted legacy producer identity."""
+
+
+def legacy_emission_is_unsupported(package_version: str) -> bool:
+    """Recognize the exact preview identities with no legacy emission contract."""
+    return package_version in PREVIEW_PACKAGE_VERSIONS
 
 
 def require_legacy_emission_supported(package_version: str, *, operation: str) -> None:
-    """Keep the frozen release grammar; fail before unsupported development emission."""
-    if package_version == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+    """Keep the frozen release grammar and reject unavailable legacy emission."""
+    if legacy_emission_is_unsupported(package_version):
         raise LegacyEmissionUnsupportedError(
             "LEGACY_EMISSION_UNSUPPORTED_FOR_DEVELOPMENT_PACKAGE: "
             f"{operation} cannot emit its legacy release-versioned artifact from {package_version}"

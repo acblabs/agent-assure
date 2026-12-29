@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import os
 import re
@@ -14,13 +15,22 @@ SCHEMA_ROOT = ROOT / "schemas"
 PYPROJECT = ROOT / "pyproject.toml"
 SCHEMA_BASE = ROOT / "src" / "agent_assure" / "schema" / "base.py"
 DEVELOPMENT_PACKAGE_VERSION = "1.0.0a3.dev0"
+ALPHA_PACKAGE_VERSION = "1.0.0a4"
+PREVIEW_PACKAGE_VERSIONS = (DEVELOPMENT_PACKAGE_VERSION, ALPHA_PACKAGE_VERSION)
 RESERVED_PREVIEW_PACKAGE_VERSION = "1.0.0a3"
 PREVIEW_SCHEMA_DIRECTORY = "v1.0.0rc1"
 PREVIEW_MATRIX_FILENAME = "compatibility-matrix.json"
+PACKAGE_CATALOG_DIRECTORY = "schema_resources/package"
+ALPHA_MATRIX_RESOURCE = (
+    f"{PACKAGE_CATALOG_DIRECTORY}/{ALPHA_PACKAGE_VERSION}/{PREVIEW_MATRIX_FILENAME}"
+)
 PREVIEW_CONTRACT_INVENTORY = ROOT / "docs/governance/v1/sprint2/wire-contract-inventory.json"
 PREVIEW_SCHEMA_BASE = ROOT / "src/agent_assure/schema/v1_base.py"
+PACKAGE_ROOT = ROOT / "src/agent_assure"
 
 _FROZEN_VERSION_PATTERN = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:rc(\d+))?$")
+_HISTORICAL_MATRIX_SHA256 = "871646cd5e417b21bcd811610c3c4d69d5a1f5e669ab2e69c8f9632e7600aff0"
+_HISTORICAL_MATRIX_SIZE = 411_321
 
 
 def frozen_schema_versions(schema_root: Path = SCHEMA_ROOT) -> tuple[str, ...]:
@@ -121,6 +131,8 @@ def validate_preview_resources(
     *,
     inventory: Path = PREVIEW_CONTRACT_INVENTORY,
     writer_base: Path = PREVIEW_SCHEMA_BASE,
+    package_root: Path = PACKAGE_ROOT,
+    expected_package_version: str | None = None,
 ) -> tuple[str, ...]:
     """Require the complete, exact source inventory and its preview matrix binding."""
     preview_dir = schema_root / PREVIEW_SCHEMA_DIRECTORY
@@ -177,16 +189,35 @@ def validate_preview_resources(
         raise ValueError("loaded preview writer roster differs from the accepted contracts")
     if V1_WRITER_SCHEMA_VERSION != PREVIEW_SCHEMA_DIRECTORY.removeprefix("v"):
         raise ValueError("loaded preview writer version differs from the preview schema directory")
-    if agent_assure.__version__ != DEVELOPMENT_PACKAGE_VERSION:
+    package_version = agent_assure.__version__
+    if package_version not in PREVIEW_PACKAGE_VERSIONS or (
+        expected_package_version is not None and package_version != expected_package_version
+    ):
         raise ValueError("preview resources require the exact preview package identity")
+    historical_matrix = f"{PREVIEW_SCHEMA_DIRECTORY}/{PREVIEW_MATRIX_FILENAME}"
+    if package_version == ALPHA_PACKAGE_VERSION:
+        historical = read_file_bounded_at(
+            schema_root,
+            historical_matrix,
+            max_bytes=_HISTORICAL_MATRIX_SIZE,
+            label="historical compatibility matrix",
+        ).data
+        if hashlib.sha256(historical).hexdigest() != _HISTORICAL_MATRIX_SHA256:
+            raise ValueError("historical compatibility matrix differs from its reviewed bytes")
+
     try:
         matrix = schema_export.build_preview_compatibility_matrix(schema_root=schema_root)
         expected_matrix = schema_export.compatibility_matrix_json_bytes(matrix)
     except ValueError as exc:
         raise ValueError(f"preview resource projection failed: {exc}") from exc
+    matrix_root, matrix_path = (
+        (package_root, ALPHA_MATRIX_RESOURCE)
+        if package_version == ALPHA_PACKAGE_VERSION
+        else (schema_root, historical_matrix)
+    )
     raw_matrix = read_file_bounded_at(
-        schema_root,
-        f"{PREVIEW_SCHEMA_DIRECTORY}/{PREVIEW_MATRIX_FILENAME}",
+        matrix_root,
+        matrix_path,
         max_bytes=len(expected_matrix),
         label="preview compatibility matrix",
     ).data

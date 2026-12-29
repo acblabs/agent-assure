@@ -38,8 +38,11 @@ from scripts.example_resource_manifest import (  # noqa: E402
     PROCESS_EQUIVALENCE_BENCHMARK_REQUIRED_RESOURCE_PATHS,
 )
 from scripts.schema_versions import (  # noqa: E402
-    DEVELOPMENT_PACKAGE_VERSION,
+    ALPHA_MATRIX_RESOURCE,
+    ALPHA_PACKAGE_VERSION,
+    PACKAGE_CATALOG_DIRECTORY,
     PREVIEW_MATRIX_FILENAME,
+    PREVIEW_PACKAGE_VERSIONS,
     PREVIEW_SCHEMA_DIRECTORY,
     SCHEMA_ROOT,
     frozen_schema_versions,
@@ -664,7 +667,8 @@ def inspect_wheel(wheel: Path) -> tuple[list[str], list[str]]:
         _validate_wheel_record(archive, regular_names)
         if not unsafe:
             _validate_wheel_privacy(archive, regular_names)
-    preview_archive = _wheel_filename_identity(wheel)[1] == DEVELOPMENT_PACKAGE_VERSION
+    package_version = _wheel_filename_identity(wheel)[1]
+    preview_archive = package_version in PREVIEW_PACKAGE_VERSIONS
     required_paths = required_archive_paths()
     if preview_archive:
         required_paths = (
@@ -672,6 +676,8 @@ def inspect_wheel(wheel: Path) -> tuple[list[str], list[str]]:
             f"agent_assure/schema_resources/{PREVIEW_SCHEMA_DIRECTORY}/",
             *preview_resource_archive_paths(),
         )
+    if package_version == ALPHA_PACKAGE_VERSION:
+        required_paths = (*required_paths, f"agent_assure/{ALPHA_MATRIX_RESOURCE}")
     missing = [
         required
         for required in required_paths
@@ -682,6 +688,9 @@ def inspect_wheel(wheel: Path) -> tuple[list[str], list[str]]:
         *(name for name in names if _is_forbidden_archive_path(name)),
         *_unexpected_preview_resources(
             names, required_paths, source=False, preview_archive=preview_archive
+        ),
+        *_unexpected_package_catalog_resources(
+            names, regular_names, source=False, package_version=package_version
         ),
     ]
     return missing, forbidden
@@ -695,7 +704,8 @@ def inspect_sdist(sdist: Path) -> tuple[list[str], list[str]]:
         _validate_sdist_privacy(sdist)
     stripped_names = tuple(sorted(_strip_sdist_root(name) for name in names))
     stripped_regular_names = frozenset(_strip_sdist_root(name) for name in regular_names)
-    preview_archive = _sdist_filename_identity(sdist)[1] == DEVELOPMENT_PACKAGE_VERSION
+    package_version = _sdist_filename_identity(sdist)[1]
+    preview_archive = package_version in PREVIEW_PACKAGE_VERSIONS
     required_paths = required_sdist_paths()
     if preview_archive:
         required_paths = (
@@ -709,6 +719,8 @@ def inspect_sdist(sdist: Path) -> tuple[list[str], list[str]]:
             "scripts/check_wheel_contents.py",
             *sorted(SDIST_STRUCTURED_SOURCE_INPUTS),
         )
+    if package_version == ALPHA_PACKAGE_VERSION:
+        required_paths = (*required_paths, f"src/agent_assure/{ALPHA_MATRIX_RESOURCE}")
     missing = [
         required
         for required in required_paths
@@ -719,6 +731,12 @@ def inspect_sdist(sdist: Path) -> tuple[list[str], list[str]]:
         *(name for name in names if _is_forbidden_sdist_path(name)),
         *_unexpected_preview_resources(
             stripped_names, required_paths, source=True, preview_archive=preview_archive
+        ),
+        *_unexpected_package_catalog_resources(
+            stripped_names,
+            stripped_regular_names,
+            source=True,
+            package_version=package_version,
         ),
     ]
     return missing, forbidden
@@ -748,6 +766,33 @@ def _unexpected_preview_resources(
         portable_name = _portable_collision_key(name)
         if portable_name == stem or portable_name.startswith(prefix):
             unexpected.append(f"{name} (unexpected preview resource)")
+    return unexpected
+
+
+def _unexpected_package_catalog_resources(
+    names: tuple[str, ...],
+    regular_names: frozenset[str],
+    *,
+    source: bool,
+    package_version: str,
+) -> list[str]:
+    package_root = "src/agent_assure" if source else "agent_assure"
+    catalog_directory = f"{package_root}/{PACKAGE_CATALOG_DIRECTORY}"
+    expected_file = f"{package_root}/{ALPHA_MATRIX_RESOURCE}"
+    expected_directories = {catalog_directory, expected_file.rsplit("/", 1)[0]}
+    unexpected: list[str] = []
+    for name in names:
+        portable_name = _portable_collision_key(name)
+        if portable_name != catalog_directory and not portable_name.startswith(
+            f"{catalog_directory}/"
+        ):
+            continue
+        if package_version == ALPHA_PACKAGE_VERSION and (
+            name == expected_file
+            or (name not in regular_names and name.removesuffix("/") in expected_directories)
+        ):
+            continue
+        unexpected.append(f"{name} (unexpected package compatibility resource)")
     return unexpected
 
 

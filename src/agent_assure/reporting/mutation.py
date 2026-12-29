@@ -30,7 +30,7 @@ from agent_assure.reporting.mutation_namespace import (
     assert_generation_namespace_exclusive,
 )
 from agent_assure.schema.common import (
-    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
+    legacy_emission_is_unsupported,
     require_legacy_emission_supported,
 )
 from agent_assure.schema.validation import validate_artifact_payload
@@ -439,7 +439,7 @@ def _mutation_output_lock(out_dir: Path) -> Iterator[None]:
 def _require_generation_writer_support(
     out_dir: Path, *, namespace: GenerationNamespace, operation: str
 ) -> None:
-    if __version__ != LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+    if not legacy_emission_is_unsupported(__version__):
         return
     # Inspect existing destinations without creating a directory, lock, or artifact.
     _assert_no_linked_directory_components(out_dir)

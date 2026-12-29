@@ -50,10 +50,11 @@ def test_preview_candidate_does_not_unfreeze_tagged_legacy_bytes(tmp_path: Path)
     )
 
 
-def _preview_checkout(repo: Path) -> list[str]:
+def _preview_checkout(repo: Path, *, version: str = "1.0.0a3.dev0") -> list[str]:
+    package_text = f'__version__ = "{version}"\nSCHEMA_VERSION = "0.6.6"\n'
     files = {
-        "pyproject.toml": b'[project]\nversion = "1.0.0a3.dev0"\n',
-        "src/agent_assure/__init__.py": b'__version__ = "1.0.0a3.dev0"\nSCHEMA_VERSION = "0.6.6"\n',
+        "pyproject.toml": f'[project]\nversion = "{version}"\n'.encode(),
+        "src/agent_assure/__init__.py": package_text.encode(),
         "src/agent_assure/schema/base.py": b'SCHEMA_VERSION = "0.6.6"\n',
         "src/agent_assure/schema/v1_base.py": b'V1_WRITER_SCHEMA_VERSION: Final = "1.0.0rc1"\n',
         "schemas/v0.6.6/legacy.schema.json": b'{"type":"object"}\n',
@@ -90,11 +91,15 @@ def _mock_git_tag_reads(
     monkeypatch.setattr(tag_guard, "_git", read)
 
 
+@pytest.mark.parametrize("version", ["1.0.0a3.dev0", "1.0.0a4"])
 def test_strict_cli_exempts_only_the_selected_preview_directory(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    version: str,
 ) -> None:
     repo = tmp_path.resolve()
-    args = _preview_checkout(repo)
+    args = _preview_checkout(repo, version=version)
     _mock_git_tag_reads(monkeypatch, repo)
 
     assert tag_guard.main(args) == 0
@@ -111,6 +116,8 @@ def test_strict_cli_exempts_only_the_selected_preview_directory(
     ("path", "contents"),
     [
         ("pyproject.toml", b'[project]\nversion = "0.7.0"\n'),
+        ("pyproject.toml", b'[project]\nversion = "1.0.0a4"\n'),
+        ("pyproject.toml", b'[project]\nversion = "1.0.0a5"\n'),
         (
             "src/agent_assure/__init__.py",
             b'__version__ = "0.7.0"\nSCHEMA_VERSION = "0.6.6"\n',
@@ -146,6 +153,7 @@ def test_strict_cli_requires_exact_preview_metadata(
     ("tag_names", "working_blob", "reason"),
     [
         (b"v0.7.0\nv1.0.0a3\n", b"a" * 40, "have no local tag baseline: v1.0.0rc1"),
+        (b"v0.7.0\nv1.0.0a4\n", b"a" * 40, "have no local tag baseline: v1.0.0rc1"),
         (
             b"v0.7.0\n",
             b"b" * 40,

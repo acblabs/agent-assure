@@ -12,6 +12,7 @@ import json
 import os
 import subprocess
 import sys
+import tomllib
 from importlib.metadata import version
 from pathlib import Path
 
@@ -33,7 +34,17 @@ def installed_probe(checkout: Path) -> dict[str, object]:
     assert module_path.is_relative_to(Path(sys.prefix).resolve())
     assert not module_path.is_relative_to(checkout)
     assert not Path.cwd().resolve().is_relative_to(checkout)
-    assert version("agent-assure") == "1.0.0a3.dev0"
+    project = tomllib.loads((checkout / "pyproject.toml").read_text(encoding="utf-8"))
+    selected_version = project["project"]["version"]
+    assert selected_version in {"1.0.0a3.dev0", "1.0.0a4"}
+    assert version("agent-assure") == selected_version
+    if selected_version == "1.0.0a4":
+        matrix_path = (
+            checkout / "src/agent_assure/schema_resources/package/1.0.0a4/compatibility-matrix.json"
+        )
+        matrix_digest = _digest(matrix_path.read_bytes())
+    else:
+        matrix_digest = MATRIX_DIGEST
     raw = (checkout / "tests/fixtures/run_record.json").read_bytes()
     assert _digest(raw) == RUN_DIGEST
     reference = migration.HistoricalSourceReference(
@@ -41,7 +52,7 @@ def installed_probe(checkout: Path) -> dict[str, object]:
         producer_package_version="0.3.0",
         writer_schema_version="0.2.0",
         artifact_kind="agent-run-record",
-        expected_matrix_digest=MATRIX_DIGEST,
+        expected_matrix_digest=matrix_digest,
     )
     output = migration.inspect_historical_migration(
         raw, source=reference, recipe="preserve-original/v1"
@@ -61,7 +72,7 @@ def installed_probe(checkout: Path) -> dict[str, object]:
         producer_package_version="0.3.0",
         writer_schema_version="0.3.0",
         artifact_kind="agent-run-record",
-        expected_matrix_digest=MATRIX_DIGEST,
+        expected_matrix_digest=matrix_digest,
     )
     assert (
         absent.disposition == "unsupported" and absent.reason == "SCHEMA_COMPATIBILITY_CELL_ABSENT"
@@ -89,7 +100,7 @@ def installed_probe(checkout: Path) -> dict[str, object]:
             producer_package_version="0.4.4",
             writer_schema_version="0.4.3",
             artifact_kind="evaluation-summary",
-            expected_matrix_digest=MATRIX_DIGEST,
+            expected_matrix_digest=matrix_digest,
         ),
         recipe="preserve-original/v1",
     )
@@ -110,7 +121,7 @@ def installed_probe(checkout: Path) -> dict[str, object]:
         producer_package_version="0.6.4",
         writer_schema_version="0.6.4",
         artifact_kind="evidence-sensitivity-report",
-        expected_matrix_digest=MATRIX_DIGEST,
+        expected_matrix_digest=matrix_digest,
     )
     retained = migration.inspect_historical_migration(
         report, source=report_ref, recipe="preserve-original/v1"
@@ -142,7 +153,7 @@ def installed_probe(checkout: Path) -> dict[str, object]:
         "status": "passed",
         "installed_package_version": version("agent-assure"),
         "module_path": str(module_path),
-        "matrix_sha256": MATRIX_DIGEST,
+        "matrix_sha256": matrix_digest,
         "historical_source_sha256": RUN_DIGEST,
         "historical_derived_identity": output.derived_identity,
         "archival_derived_identity": archived.derived_identity,

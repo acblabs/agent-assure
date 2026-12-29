@@ -25,7 +25,7 @@ from agent_assure.schema.campaign import (
     MutationCampaignCompletion,
     MutationCampaignMode,
 )
-from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE
+from agent_assure.schema.common import legacy_emission_is_unsupported
 from agent_assure.schema.suite import CompiledSuite
 from agent_assure.schema.validation import validate_loaded_artifact_model
 
@@ -165,7 +165,7 @@ def load_historical_control_efficacy_inputs(
 ) -> HistoricalControlEfficacyInputs:
     """Read and validate the two exact immutable fixtures against today's test subject."""
     _require(
-        __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE == "1.0.0a3.dev0",
+        legacy_emission_is_unsupported(__version__),
         "historical fixture substitution is only for the exact adopted development package",
     )
     _require(operator_ids in ((), (_DROP_OPERATOR,)), "historical selection is not archived")

@@ -18,7 +18,7 @@ from agent_assure.schema.campaign import (
     MutationCampaignCompletion,
     MutationCampaignMode,
 )
-from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE
+from agent_assure.schema.common import legacy_emission_is_unsupported
 from agent_assure.schema.mutation import (
     AssuranceEvidenceDescriptor,
     AssuranceMutationResult,
@@ -72,7 +72,7 @@ def load_historical_campaign_writer_execution(
 ) -> MutationCampaignExecution:
     """Supply the exact archived baseline; do not execute or emulate a legacy producer."""
     _require(
-        __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE == "1.0.0a3.dev0",
+        legacy_emission_is_unsupported(__version__),
         "historical writer fixture is limited to the adopted development lane",
     )
     manifest_raw = _read("provenance.json", _MAX_MANIFEST_BYTES)

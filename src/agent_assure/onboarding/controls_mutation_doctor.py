@@ -58,9 +58,9 @@ from agent_assure.onboarding.path_safety import (
 )
 from agent_assure.schema.campaign import CORE_MUTATION_CATALOG_ID
 from agent_assure.schema.common import (
-    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
     MACHINE_IDENTIFIER_SCHEMA_VERSION,
     ExecutionMode,
+    legacy_emission_is_unsupported,
 )
 from agent_assure.schema.efficacy import ThreatApplicabilityManifest
 from agent_assure.schema.run import RunSet
@@ -87,7 +87,7 @@ _DOCTOR_CODE_ORDER = (
 
 def diagnose_controls_mutate(config_path: Path) -> DoctorReport:
     """Perform a deterministic, read-only preflight for the offline workflow."""
-    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+    if legacy_emission_is_unsupported(__version__):
         reason = "LEGACY_EMISSION_UNSUPPORTED_FOR_DEVELOPMENT_PACKAGE"
         unsupported_diagnostics = [
             _skip(DoctorCode.CONFIG_PATH, reason),

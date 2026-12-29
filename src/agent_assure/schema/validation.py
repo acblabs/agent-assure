@@ -51,7 +51,6 @@ from agent_assure.schema.common import (
     harden_json_schema_pattern_ends,
 )
 from agent_assure.schema.v1_base import (
-    V1_DEVELOPMENT_PACKAGE_VERSION,
     V1_SCHEMA_CONTRACT_IDS,
     V1_WRITER_SCHEMA_VERSION,
 )
@@ -64,6 +63,11 @@ from agent_assure.schema.v1_compatibility import (
     assess_compatibility,
     load_compatibility_matrix,
     version_order,
+)
+from agent_assure.schema.v1_package_identity import (
+    ALPHA_COMPATIBILITY_MATRIX_RESOURCE,
+    ALPHA_PACKAGE_VERSION,
+    PREVIEW_PACKAGE_VERSIONS,
 )
 from agent_assure.source_layout import source_checkout_component
 
@@ -362,7 +366,6 @@ FROZEN_ROOT_VALIDATION_POLICY: Mapping[tuple[str, str], FrozenRootValidationPoli
     MappingProxyType(_build_frozen_validation_policy())
 )
 _INSTALLED_COMPATIBILITY_MATRIX_PATH = "v1.0.0rc1/compatibility-matrix.json"
-_PREVIEW_READER_VERSION = V1_DEVELOPMENT_PACKAGE_VERSION
 _V1_PREVIEW_KINDS = frozenset(contract.removesuffix("/v1") for contract in V1_SCHEMA_CONTRACT_IDS)
 _MAX_INSTALLED_READER_RECORD_ENTRIES = 10_000
 _MAX_INSTALLED_READER_RECORD_NAME_CHARS = 512
@@ -1225,7 +1228,7 @@ def _v1_preview_catalog_documents(
 ) -> list[tuple[str, dict[str, object]]] | None:
     """Prepare one exact writer catalog for an eligible preview lookup."""
     if (
-        agent_assure.__version__ != _PREVIEW_READER_VERSION
+        agent_assure.__version__ not in PREVIEW_PACKAGE_VERSIONS
         or writer_schema_version != V1_WRITER_SCHEMA_VERSION
         or kind not in _V1_PREVIEW_KINDS
     ):
@@ -1333,7 +1336,7 @@ def _require_complete_installed_preview_catalog(
         raise ValueError("preview writer catalog is incomplete")
     _require_preview_module_ownership(reader)
     expected_keys = {
-        (_PREVIEW_READER_VERSION, V1_WRITER_SCHEMA_VERSION, kind, _PREVIEW_READER_VERSION)
+        (reader.package_version, V1_WRITER_SCHEMA_VERSION, kind, reader.package_version)
         for kind in _V1_PREVIEW_KINDS
     }
     actual_keys = {
@@ -1346,15 +1349,15 @@ def _require_complete_installed_preview_catalog(
     selected_resource: bytes | None = None
     for kind, expected_text in documents:
         key = CompatibilityKey(
-            producer_package_version=_PREVIEW_READER_VERSION,
+            producer_package_version=reader.package_version,
             writer_schema_version=V1_WRITER_SCHEMA_VERSION,
             artifact_kind=kind,
-            reader_package_version=_PREVIEW_READER_VERSION,
+            reader_package_version=reader.package_version,
         )
         cell = matrix.lookup(key)
         if cell is None or (
             cell.disposition != "shape_and_integrity_only"
-            or cell.minimum_reader_version != _PREVIEW_READER_VERSION
+            or cell.minimum_reader_version != reader.package_version
             or cell.semantic_replay_identity is not None
             or cell.migration_identity is not None
             or cell.losses
@@ -1420,10 +1423,15 @@ def inspect_installed_reader_compatibility(
             authorization_effect="none",
         )
 
+    matrix_path = (
+        ALPHA_COMPATIBILITY_MATRIX_RESOURCE
+        if reader.package_version == ALPHA_PACKAGE_VERSION
+        else _INSTALLED_COMPATIBILITY_MATRIX_PATH
+    )
     try:
         raw_matrix = _read_installed_compatibility_resource(
             reader,
-            _INSTALLED_COMPATIBILITY_MATRIX_PATH,
+            matrix_path,
             max_bytes=MAX_COMPATIBILITY_MATRIX_BYTES,
         )
     except (OSError, ValueError, ModuleNotFoundError):
@@ -1452,7 +1460,7 @@ def inspect_installed_reader_compatibility(
     preview_resource: bytes | None = None
     if preview_documents is not None:
         try:
-            if reader.record_entries is None or reader.package_version != _PREVIEW_READER_VERSION:
+            if reader.record_entries is None or reader.package_version != agent_assure.__version__:
                 raise ValueError("preview reader lacks exact installed wheel provenance")
             from agent_assure.schema.export import _serialize_schema_documents
 
@@ -1474,7 +1482,7 @@ def inspect_installed_reader_compatibility(
     if policy is None and not preview_kind:
         return unsupported("SCHEMA_COMPATIBILITY_CELL_ABSENT", minimum_reader_satisfied=True)
     if preview_kind and (
-        key.producer_package_version != _PREVIEW_READER_VERSION
+        key.producer_package_version != reader.package_version
         or cell.disposition != "shape_and_integrity_only"
         or cell.semantic_replay_identity is not None
         or cell.migration_identity is not None
