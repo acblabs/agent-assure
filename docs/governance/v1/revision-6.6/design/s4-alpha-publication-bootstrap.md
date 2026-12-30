@@ -1,0 +1,48 @@
+# Sprint 4 alpha distribution review inputs
+
+Review mode `maintainer_development`, `NO_INDEPENDENT_REVIEW`, authorization effect `none`. This proposal supplies protected design and recipe inputs for separately selected engineering and publication operations.
+
+## Accepted prerequisite
+
+[BASE-06 applicability](https://github.com/acblabs/agent-assure/pull/99) and the [SCHEMA-01D issuer decision](https://github.com/acblabs/agent-assure/pull/101) apply to this review. The reviewed issuer procedure independently reconstructed the claim, verified its detached SSHSIG, and rechecked current protected authority. The signed receipt and full evidence are retained in the maintainer's evidence archive.
+
+| Commitment | Value |
+| --- | --- |
+| SCHEMA-01D `implementation_acceptance` status | `accepted_for_development` for S4 `V1-DIST-01/DIST-01A` |
+| Verified receipt purpose digest | `sha256:b15082acfc487e73ecbd2aebceab1342b1cf8b3e00066e653bdff0d8514c8258` |
+| Technical subject SHA-256 | `c85295c658b292900c670f28ae8ac6fb7ce8f0ece1cb04a343683870efe89233` |
+| Effective issuer merge and validity bound | `d0de556beee96c87b9e45106298c31e6a207e587`. Authority expires `2027-01-29T01:35:10Z`. |
+| Accepted alpha source | `11e632ab9db313da7487713e5e49f9b6e59fdbb4`, Git tree `d9193694f8ba391fddc4d832127557ecc8b60c89`. |
+| Accepted isolated wheel SHA-256 | `9a734f1d8f102b945bf1bae863b67a0266e3afbcaf2ab3725d0e7e731e2dcb05` |
+| Accepted isolated sdist SHA-256 | `54d6a7552d17110fc82a19ba97e0adc9a37d7eabdc5ecbf3a6f74b888fb3e584` |
+
+The acceptance covers all 42 contracts, including `preview-publication/v1`, `channel-artifact-manifest/v1` and `channel-publication-receipt/v1`. The exact wheel passed 444 installed tests and a full frozen-schema comparison. Recheck the receipt's signature, applicability, subject and current authority before the governed bootstrap relies on it. Compare any native wheel and sdist with these exact accepted bytes and obtain updated evidence-bound acceptance where the consumed subject differs.
+
+## Stage and qualify the exact source
+
+The proposed [alpha recipe](../recipes/s4-dist-alpha-distribution.json) retains the nine installed and source probes and pins 144 candidate Git blobs, including the 34 exact package-preparation changes. The historical combined engineering recipe and its original subject stay available for their historical review. The existing native CI, Security, collector workflow and engineering exporter bytes match the proposed alpha source. This supports a native run with the current CI definition.
+
+1. Review and select a dedicated source-staging consumer integration under the existing unsplit `V1-DIST-01` eligibility. The shared protected ancestor is `f155c5335b9999ce9e87d83541adddfb8fbba12e`. Pin the exact normal-use interfaces, five locks, source boundaries and adopted recipe digest. The protected controller needs a decision for the tested staging merge commit and its exact tree before the source integration relies on that result. Use a GitHub merge commit that retains `11e632a` in protected ancestry.
+2. Use a successful immutable branch-push CI occurrence at full commit `11e632ab9db313da7487713e5e49f9b6e59fdbb4` for the exact alpha package subject. A PR's CI tests its own merge result. Dispatch the existing Security workflow on the same reviewed branch and check the run resolves to the exact source. Retain both locked build manifests, byte-matched wheel and sdist, the exact clean install, full schema comparison, six installed suites, and all 20 lock-audit jobs and their aggregate.
+3. After `11e632a` is in protected ancestry, select the separate exact-baseline combined qualification batch, pinning its full commit/tree and actual recipe digests. Read the exact decision and native artifact digests from the authenticated collector. The hosted distribution path runs on Ubuntu. The isolated receipt covers the Windows build, so compare actual hosted byte hashes before treating that receipt as applicable. Account for the exact Python, compression toolchain and archive metadata. Reconcile any differences through exact acceptance before an affected writer or publication relies on the result.
+4. Keep the verified artifact source and the workflow that publishes it distinct. The publication orchestration can run from a separately reviewed protected revision and consume the already-qualified immutable artifact IDs and hashes. Verify that the qualification and receipt still apply under current authority when consumed. Changes to workflow, executable references, package source or qualifying artifact bytes require review of the resulting subject before relying on its evidence.
+
+## Plan the isolated DIST-01A bootstrap
+
+A separately selected isolated scope can implement and exercise the guarded bootstrap with synthetic inputs. Review exact paths for the preflight verifier, manifest assembly, independent channel read-back, and their consumer-facing regression tests. Pin the adopted design, the verified SCHEMA-01D receipt commitment, the exact S4 release-entry projection, and the frozen positive and adverse cases. Keep raw signed receipt, key custody and channel credentials in their established boundaries. Exercise the exact DIST-001 positive case and all 32 DIST-002 adverse cases in addition to the isolated implementation fixtures. The frozen preview replay result SHA-256 is `edafd1219fe3aa3216b9356a7feb84d203a76b0220c5941ab9521329e9f465cf`.
+
+Review production writers for their actual contracts and entry points, including the candidate manifest, channel manifests, channel receipts, install proof and preview completion where the bootstrap emits them. Require the complete selected writer, contract and consumer measurements for the tested source/tree/wheel before any governed writer integration. Treat the SCHEMA-01D acceptance digest and those later writer decision digests as separate commitments. Configure credentials and public operations in their own protected review.
+
+## Resolve the source, receipts and channel identities
+
+The canonical S4 release plan resolves `1.0.0a4` to `V1-EVID-01`, `V1-TRUST-02`, `V1-IO-01`, `V1-NUM-02`, and `V1-STAT-01` in that order, followed by the final publication ticket `V1-DIST-01`. Bind the trusted plan and authoritative candidate-specific entry through the separately authenticated release-plan authority. The unsigned candidate-free S4 roadmap projection digest is `sha256:4702142a04ce5b04f37167149c0ed31a3515a4a393fe0c3a954d8e649298b663`. Obtain one accepted exact-subject signed closure per source ticket from a competent nonauthor with the established independent credential.
+
+The frozen runtime contract identifies the Git tree as a Git object ID. The external receipt fixtures also bind a SHA-256 source-tree digest. A proposed common derivation reads the exact Git tree and recursively enumerates directory entries and regular or executable files. Sort by the original UTF-8 path bytes. Bind each path, mode, byte size and SHA-256 over the unmodified Git blob. Directory rows bind their paths and modes. Use RFC 8785 to encode the closed `agent-assure-preview-source-tree-manifest/1` manifest and SHA-256 over `agent-assure:preview-source-tree-manifest/v1` followed by one NUL and the encoded manifest. Review the exclusion of symlinks and Gitlinks for this source. Keep the Git commit/tree association explicit alongside the proposed digest.
+
+The reference census of the local package subject measured 3,433 files and 1,267 directories and produced proposed SHA-256 `e424f6b97f70a916b1915827f96ed2856c4925f90a3e863f2d64811974951496`. A separate Git object store reproduced the manifest exactly. The reference held duplicate paths and unsupported tree modes, and detected path, mode, size and blob-hash substitutions. The reference script SHA-256 is `8c7c7d9a1d112d4d842f5fb3a8d8dd0e276bb370f6bf697e09eee22d66537f86`. Select the tree derivation explicitly before any closure consumes it. The external oracle projection and runtime closure digest have different domain tags and canonical shapes. Verify their explicit mapping from the same ordered verified receipt bindings.
+
+## Publish and verify under separate authority
+
+The proposed GitHub target is `acblabs/agent-assure`, node `R_kgDOTFjuOg`, exact prerelease tag `v1.0.0a4`. The production PyPI target is `https://pypi.org`, project `agent-assure`, exact version `1.0.0a4`. After qualifying the exact artifacts and verifying the five closures, obtain owner approval over the reviewed workflow, publisher, verifier policy, immutable artifact references, exact target-specific signed inventories, and validity. Preserve the existing stable release route. A dedicated alpha PyPI workflow requires its own reviewed Trusted Publisher registration and a protected deployment environment. Limit GitHub write and PyPI OIDC permissions to the corresponding protected jobs.
+
+Expected GitHub assets include the wheel, sdist, capabilities, lock evidence, SBOM, provenance and signature bundle. Production PyPI carries the exact wheel and sdist. Keep signed manifest records and their digest projections acyclic. A distinct read-only verifier fetches each channel inventory and bytes, verifies both sets of paths, kinds, sizes and SHA-256 values against approval, compares common files across channels, and verifies the clean install of the downloaded production wheel. Sign and retain the exact completion receipt with authorization effect `none` and assurance profile activation `false`. Apply the reviewed replay and containment rules when uploads are partial or conflicting.
