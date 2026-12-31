@@ -1560,6 +1560,62 @@
           "wheel_required": true
         }
       ]
+    },
+    {
+      "id": "s4-alpha-publication-orchestration-01",
+      "sprint": 4,
+      "status": "active",
+      "base_commit": "aa7e1e8d7b2836b52e1646432bd0cae0226bb05c",
+      "base_tree": "ef800ae8f6e1e4ef46f2a45c52560e6b1ab7fad6",
+      "dependency_locks": {
+        "requirements-adk.lock": "sha256:a44796f583b0bbfb4ae188039a7f86033d126da60ee1ff6cd85dedab16ec3084",
+        "requirements-langgraph.lock": "sha256:dbb54e61e3318fd586ae362df23c47b8410b561f765565703eeed17fe553e69c",
+        "requirements-min.lock": "sha256:817664b14eb7055c171647c3fe97bd47de7e22c6bd813a1769c37d3120249881",
+        "requirements-otel.lock": "sha256:4f6ee94a9deaad2164125c87791ba20adbaf58d88e9f971c477c901b59064ecb",
+        "requirements.lock": "sha256:bca9290237f4cc572b15a94c08fb7aa1627dd46e5c272c18ca3a46de47d14343"
+      },
+      "grants": [
+        {
+          "ticket": "V1-DIST-01",
+          "scope": "alpha-publication-orchestration",
+          "work_package": null,
+          "eligibility_digest": "sha256:13747001c950a6a2c60fc334d765dd0702e60c86693a917e7efb6ba6d6986b81",
+          "integration": "none",
+          "design_inputs": {
+            ".github/workflows/ci.yml": "sha256:9711e52c7e2ad9c07b26cab0296843e2062a8445d28e3f11ecc5bb313f00dbe8",
+            "docs/governance/v1/revision-6.6/design/s4-alpha-publication-bootstrap.md": "sha256:9282c7501ecb43f36fe0dd6bc29563f31f5ebe060c6fecd277f8a197b208778c",
+            "docs/governance/v1/revision-6.6/design/s4-preview-prerequisites.md": "sha256:574fa5edea0936cb56660e856065978e4c7360878e351496b05e2bb91ee0d3d4",
+            "docs/governance/v1/revision-6.6/design/s4-schema-01d-hosted-issuer.json": "sha256:eb356af753011bb772f51f756e54b7147a8ce10d38733bcaa328a1762290860e",
+            "docs/governance/v1/revision-6.6/design/s4-schema-01d-issuer.json": "sha256:3018a4014942fa5d83c01e59b1f67df10d855d5fc30db805fde60d75abc0c3d4",
+            "docs/governance/v1/sprint2/wire-contract-inventory.json": "sha256:10b3255ce2215360fa1e4918b8f9d179893e479c055fc95155e1b70816a89f7f",
+            "schemas/v1.0.0rc1/candidate-install-verification.schema.json": "sha256:d5699d7e6de4ef11b3dea9c74cdd79014ea8000f1e6b0734daac70fb297a0d0d",
+            "schemas/v1.0.0rc1/channel-artifact-manifest.schema.json": "sha256:e7ed4b46e6d363345c7751f85cfe81e132467737097a6d60b697ec86292d07ef",
+            "schemas/v1.0.0rc1/channel-publication-receipt.schema.json": "sha256:ed8db265824e222b599f7f91f828c67b515a4dc8c95a00b7e64fcc745e326098",
+            "schemas/v1.0.0rc1/preview-publication.schema.json": "sha256:150c8b46d6518d6c502ecf29a7cb1338bea3abd814c22e6b7b2c11e1684ddf3c",
+            "schemas/v1.0.0rc1/release-candidate-manifest.schema.json": "sha256:4baf5c9632a78c6f92c121fa278df5f8769003d3a1ba19292e9ff7fa8346c2c7",
+            "scripts/export_engineering_ci.py": "sha256:146827f1da169c743dcbe5c64cf79b33c914641c7734db2ea2139674cfc11df8",
+            "src/agent_assure/canonical/v1.py": "sha256:4f553c93692b199f57f49de44f4a98fcd01f3d8a47ab5bf2ba581cf6820f043c",
+            "src/agent_assure/schema/v1_base.py": "sha256:09cbaa3709eba81e5352aafa4f0b3bac7f9fb7d32cdcbd8c93cc3aaeb249ba01",
+            "src/agent_assure/schema/v1_compatibility.py": "sha256:fb1360dcfb96c3ac3e2a232d9b8f5607614c8c836e5d6ebb3f227272eea22c9d",
+            "src/agent_assure/schema/v1_digest_graph.py": "sha256:15b2a5709cf50b40a241313d4a68674a40a3d04d78ec7e4da29fc4c387480746",
+            "src/agent_assure/schema/v1_release.py": "sha256:66d9fdca64dfded2e69c342d28ec93131a1f8878011e6fd5828823f272be1051",
+            "src/agent_assure/schema/validation.py": "sha256:39179620f414a6a2e8e95df675a9b50e5fcccac54e58aa68562f8222f5b2d426",
+            "src/agent_assure/schema_resources/package/1.0.0a4/compatibility-matrix.json": "sha256:2673b913483129a26325cd6e7120a8ebd598b4b507dde510fdfb4ee79fe7b4d3"
+          },
+          "change_roots": [
+            "scripts/record_s4_alpha_publication_writers.py",
+            "scripts/verify_s4_installed_wheel.py",
+            "src/agent_assure/alpha_publication_authority.py",
+            "src/agent_assure/alpha_publication_prepare.py",
+            "src/agent_assure/alpha_publication_runtime.py",
+            "src/agent_assure/alpha_publication_verify.py",
+            "tests/unit/release/test_s4_alpha_publication_authority.py",
+            "tests/unit/release/test_s4_alpha_publication_prepare.py",
+            "tests/unit/release/test_s4_alpha_publication_runtime.py",
+            "tests/unit/release/test_s4_alpha_publication_verify.py"
+          ]
+        }
+      ]
     }
   ]
 }
