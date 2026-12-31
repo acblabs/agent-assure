@@ -35,7 +35,12 @@ from scripts import check_frozen_schemas as frozen_check
 from scripts import check_schema_staging as staging_check
 from scripts import check_version_matches_tag as version_tag
 from scripts import schema_versions
-from scripts.schema_versions import DEVELOPMENT_PACKAGE_VERSION, PREVIEW_SCHEMA_DIRECTORY
+from scripts.schema_versions import (
+    ALPHA_MATRIX_RESOURCE,
+    ALPHA_PACKAGE_VERSION,
+    DEVELOPMENT_PACKAGE_VERSION,
+    PREVIEW_SCHEMA_DIRECTORY,
+)
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -560,6 +565,50 @@ def test_preview_version_never_passes_a_stable_release_gate(
     assert "could not read security support policy" not in stderr
     with pytest.raises(ValueError, match="X.Y.Z or X.Y.ZrcN"):
         version_tag.validate_version("1.0.0a4", source="synthetic")
+
+
+def test_alpha_package_preflight_binds_a_distinct_catalog_and_preserves_legacy(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    args, historical_matrix, _, _ = _preview_version_inputs(tmp_path)
+    args[0] = "--alpha-schema-package"
+    for name in ("pyproject.toml", "__init__.py"):
+        path = tmp_path / name
+        payload = path.read_text(encoding="utf-8")
+        path.write_text(
+            payload.replace(DEVELOPMENT_PACKAGE_VERSION, ALPHA_PACKAGE_VERSION),
+            encoding="utf-8",
+        )
+    historical = (ROOT / "schemas" / PREVIEW_SCHEMA_DIRECTORY / historical_matrix.name).read_bytes()
+    historical_matrix.write_bytes(historical)
+    alpha_catalog = tmp_path / ALPHA_MATRIX_RESOURCE
+    alpha_catalog.parent.mkdir(parents=True)
+    canonical = b'{ "synthetic_alpha_projection": true }\n'
+    alpha_catalog.write_bytes(canonical)
+    monkeypatch.setattr(agent_assure, "__version__", ALPHA_PACKAGE_VERSION)
+    monkeypatch.setattr(
+        schema_export, "build_preview_compatibility_matrix", lambda *, schema_root: object()
+    )
+    monkeypatch.setattr(schema_export, "compatibility_matrix_json_bytes", lambda _matrix: canonical)
+
+    assert version_tag.main(args) == 0
+    assert "alpha-schema-package: ok (1.0.0a4)" in capsys.readouterr().out
+    for tag_args in (["v1.0.0a4"], ["--require-stable"]):
+        assert version_tag.main([*args, *tag_args]) == 1
+        assert "cannot be combined with a release-tag check" in capsys.readouterr().err
+
+    alpha_catalog.write_bytes(b"{}\n")
+    assert version_tag.main(args) == 1
+    assert "differs from canonical source projection" in capsys.readouterr().err
+    alpha_catalog.write_bytes(canonical)
+
+    historical_matrix.write_bytes(bytes([historical[0] ^ 1]) + historical[1:])
+    assert version_tag.main(args) == 1
+    stderr = capsys.readouterr().err
+    assert "historical compatibility matrix differs from its reviewed bytes" in stderr
+    assert alpha_catalog.read_bytes() == canonical
 
 
 def test_script_writer_selection_preserves_legacy_defaults_and_uses_exact_preview_paths() -> None:

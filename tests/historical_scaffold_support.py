@@ -19,7 +19,7 @@ from agent_assure.onboarding.controls_mutation import (
     parse_controls_mutation_config,
     scaffold_controls_mutation,
 )
-from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE
+from agent_assure.schema.common import legacy_emission_is_unsupported
 
 _ROOT = (
     Path(__file__).resolve().parent
@@ -59,10 +59,9 @@ def _read(name: str, maximum: int) -> bytes:
 
 
 def scaffold_consumer_fixture_files() -> dict[str, bytes]:
-    """Supply genuine tagged bytes only on the adopted development-only lane."""
-    if __version__ != LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+    """Supply genuine tagged bytes on either registered preview package lane."""
+    if not legacy_emission_is_unsupported(__version__):
         return expected_scaffold_files()
-    _require(__version__ == "1.0.0a3.dev0", "unexpected historical fixture lane")
     manifest_raw = _read(_MANIFEST, _MAX_MANIFEST_BYTES)
     _require(
         _digest(manifest_raw) == _EXPECTED_MANIFEST_SHA256,
@@ -108,7 +107,7 @@ def scaffold_consumer_fixture_files() -> dict[str, bytes]:
 
 def write_scaffold_consumer_fixture(directory: Path) -> None:
     """Materialize exact retained data into a fresh consumer-test directory."""
-    if __version__ != LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+    if not legacy_emission_is_unsupported(__version__):
         scaffold_controls_mutation(directory)
         return
     files = scaffold_consumer_fixture_files()

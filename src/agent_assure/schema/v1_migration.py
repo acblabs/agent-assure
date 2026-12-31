@@ -15,6 +15,7 @@ from typing import Any, Final, Literal, Protocol
 
 from jsonschema import ValidationError as JsonSchemaValidationError
 
+import agent_assure
 from agent_assure.canonical.jcs import canonical_bytes
 from agent_assure.io_limits import load_json_bytes_bounded
 from agent_assure.schema.base import validate_rfc8785_safe_integers
@@ -38,6 +39,7 @@ from agent_assure.schema.v1_compatibility import (
     ExactWriterVersion,
 )
 from agent_assure.schema.v1_ordering import OrderingBasis
+from agent_assure.schema.v1_package_identity import ALPHA_PACKAGE_VERSION
 from agent_assure.schema.validation import (
     FROZEN_ROOT_VALIDATION_POLICY,
     FrozenRootValidationPolicy,
@@ -331,11 +333,16 @@ def _source_disposition(
         artifact_kind=source.artifact_kind,
         expected_matrix_digest=source.expected_matrix_digest,
     )
+    reader_version = (
+        ALPHA_PACKAGE_VERSION
+        if agent_assure.__version__ == ALPHA_PACKAGE_VERSION
+        else V1_DEVELOPMENT_PACKAGE_VERSION
+    )
     if decision.key.as_tuple() != (
         source.producer_package_version,
         source.writer_schema_version,
         source.artifact_kind,
-        V1_DEVELOPMENT_PACKAGE_VERSION,
+        reader_version,
     ):
         raise ValueError("compatibility decision does not bind the exact source key")
     if decision.disposition == "unsupported":

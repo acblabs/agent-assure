@@ -12,6 +12,7 @@ import json
 import os
 import subprocess
 import sys
+import tomllib
 from fractions import Fraction
 from importlib.metadata import version
 from importlib.resources import files
@@ -42,7 +43,10 @@ def installed_probe(checkout: Path) -> dict[str, object]:
     assert all(path.is_relative_to(Path(sys.prefix).resolve()) for path in module_paths)
     assert all(not path.is_relative_to(checkout) for path in module_paths)
     assert not Path.cwd().resolve().is_relative_to(checkout)
-    assert version("agent-assure") == "1.0.0a3.dev0"
+    project = tomllib.loads((checkout / "pyproject.toml").read_text(encoding="utf-8"))
+    selected_version = project["project"]["version"]
+    assert selected_version in {"1.0.0a3.dev0", "1.0.0a4"}
+    assert version("agent-assure") == selected_version
     fixture_raw = (checkout / "tests/fixtures/v1/numeric/NUM-01A-vectors.json").read_bytes()
     assert _digest(fixture_raw) == FIXTURE_SHA256
     vectors = json.loads(fixture_raw)

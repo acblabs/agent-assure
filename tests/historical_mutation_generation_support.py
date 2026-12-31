@@ -17,7 +17,7 @@ from agent_assure.io_limits import load_json_bytes_bounded, read_file_bounded_at
 from agent_assure.mutation.campaign import MutationCampaignExecution
 from agent_assure.mutation.execution import MutationExecution, validated_runset_projection
 from agent_assure.schema.campaign import AssuranceMutationCampaign, AssuranceMutationCatalog
-from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE
+from agent_assure.schema.common import legacy_emission_is_unsupported
 from agent_assure.schema.mutation import AssuranceEvidenceDescriptor, AssuranceMutationResult
 from agent_assure.schema.suite import CompiledSuite
 from agent_assure.schema.validation import validate_loaded_artifact_model
@@ -71,7 +71,7 @@ def _read(name: str, *, max_bytes: int) -> bytes:
 
 def _archive_members() -> dict[str, bytes]:
     _require(
-        __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE == "1.0.0a3.dev0",
+        legacy_emission_is_unsupported(__version__),
         "historical generation fixture is development-only setup",
     )
     raw = _read("provenance.json", max_bytes=_PROVENANCE_MAX_BYTES)

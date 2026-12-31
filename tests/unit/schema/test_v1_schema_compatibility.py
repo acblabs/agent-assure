@@ -2518,3 +2518,109 @@ def test_installed_resource_requires_matching_owned_record_digest(
         artifact_validation._read_installed_compatibility_resource(
             reader, _MATRIX_PATH, max_bytes=1024
         )
+
+
+def test_alpha_matrix_rebinds_exact_resources_and_preserves_legacy_policy(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(agent_assure, "__version__", "1.0.0a4")
+    source = Path(__file__).resolve().parents[3]
+    historical = json.loads((source / "schemas/v1.0.0rc1/compatibility-matrix.json").read_bytes())
+    selected = (
+        source / "src/agent_assure/schema_resources/package/1.0.0a4/compatibility-matrix.json"
+    ).read_bytes()
+    observed = schema_export.build_preview_compatibility_matrix(schema_root=source / "schemas")
+    assert schema_export.compatibility_matrix_json_bytes(observed) == selected
+
+    expected = []
+    for cell in historical["cells"]:
+        row = cell | {"reader_package_version": "1.0.0a4", "minimum_reader_version": "1.0.0a4"}
+        if cell["writer_schema_version"] == "1.0.0rc1":
+            row["producer_package_version"] = "1.0.0a4"
+        expected.append(row)
+    assert len(expected) == 474
+    assert json.loads(selected) == historical | {"cells": expected}
+
+
+@pytest.mark.parametrize("substitute_historical_bytes", [False, True])
+def test_alpha_reader_never_falls_back_to_historical_matrix(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, substitute_historical_bytes: bool
+) -> None:
+    source = Path(__file__).resolve().parents[3]
+    alpha_path = "package/1.0.0a4/compatibility-matrix.json"
+    root = source / "src/agent_assure/schema_resources"
+    selected = (root / alpha_path).read_bytes()
+    historical = (source / "schemas/v1.0.0rc1/compatibility-matrix.json").read_bytes()
+    identity = artifact_validation._InstalledReaderIdentity(
+        "1.0.0a4", tmp_path / "agent_assure/schema_resources", frozenset()
+    )
+    monkeypatch.setattr(artifact_validation, "_installed_reader_identity", lambda: identity)
+    reads: list[str] = []
+
+    def read_resource(
+        reader: artifact_validation._InstalledReaderIdentity,
+        relative: str,
+        *,
+        max_bytes: int,
+    ) -> bytes | None:
+        assert reader is identity
+        assert max_bytes >= len(selected)
+        reads.append(relative)
+        if relative == _MATRIX_PATH or substitute_historical_bytes:
+            return historical
+        return None
+
+    monkeypatch.setattr(
+        artifact_validation, "_read_installed_compatibility_resource", read_resource
+    )
+    outcome = artifact_validation.inspect_installed_reader_compatibility(
+        producer_package_version="1.0.0a4",
+        writer_schema_version="1.0.0rc1",
+        artifact_kind="preview-publication",
+        expected_matrix_digest="sha256:" + hashlib.sha256(selected).hexdigest(),
+    )
+    assert reads == [alpha_path]
+    assert outcome.disposition == "unsupported"
+    assert outcome.authorization_effect == "none"
+    assert outcome.reason == (
+        "SCHEMA_COMPATIBILITY_MATRIX_DIGEST_MISMATCH"
+        if substitute_historical_bytes
+        else "SCHEMA_COMPATIBILITY_MATRIX_UNAVAILABLE"
+    )
+
+
+def test_exact_alpha_matrix_resource_requires_its_reader_and_record_owner(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    relative = "package/1.0.0a4/compatibility-matrix.json"
+    content = b"selected package matrix"
+    resource_root = tmp_path / "agent_assure" / "schema_resources"
+    path = resource_root / relative
+    path.parent.mkdir(parents=True)
+    path.write_bytes(content)
+    owned = f"agent_assure/schema_resources/{relative}"
+    digest = base64.urlsafe_b64encode(hashlib.sha256(content).digest()).decode().rstrip("=")
+    entry = artifact_validation._InstalledRecordEntry(f"sha256={digest}", len(content))
+    record = {owned: entry}
+    alpha = artifact_validation._InstalledReaderIdentity(
+        "1.0.0a4", resource_root, frozenset(record), record
+    )
+    historical = artifact_validation._InstalledReaderIdentity(
+        "1.0.0a3.dev0", resource_root, frozenset(record), record
+    )
+    monkeypatch.setattr(artifact_validation, "files", lambda _package: resource_root)
+
+    read = artifact_validation._read_installed_compatibility_resource
+    assert read(alpha, relative, max_bytes=1024) == content
+    with pytest.raises(ValueError, match="resource path is malformed"):
+        read(historical, relative, max_bytes=1024)
+    with pytest.raises(ValueError, match="resource path is malformed"):
+        read(alpha, relative.replace("1.0.0a4", "1.0.0a5"), max_bytes=1024)
+    unverified = artifact_validation._InstalledReaderIdentity(
+        "1.0.0a4", resource_root, frozenset(record)
+    )
+    with pytest.raises(ValueError, match="requires owned RECORD entries"):
+        read(unverified, relative, max_bytes=1024)
+    path.write_bytes(b"substituted matrix data")
+    with pytest.raises(ValueError, match="owned RECORD row"):
+        read(alpha, relative, max_bytes=1024)

@@ -22,6 +22,7 @@ from scripts.release_metadata import (  # noqa: E402
     require_latest_release,
 )
 from scripts.schema_versions import (  # noqa: E402
+    ALPHA_PACKAGE_VERSION,
     DEVELOPMENT_PACKAGE_VERSION,
     PREVIEW_SCHEMA_DIRECTORY,
     preview_writer_schema_version,
@@ -75,8 +76,8 @@ PACKAGE_SCHEMA_VERSION_OVERRIDES = {
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv if argv is not None else sys.argv[1:])
-    if args.local_development:
-        return check_local_development(args)
+    if args.local_development or args.alpha_schema_package:
+        return check_preview_package(args)
     try:
         tag = normalize_tag(args.tag or tag_from_environment())
         pyproject_version = read_pyproject_version(args.pyproject)
@@ -141,19 +142,31 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def check_local_development(args: argparse.Namespace) -> int:
-    """Check the named local candidate only; never accept a release tag."""
+def check_preview_package(args: argparse.Namespace) -> int:
+    """Check the selected local package and candidate schema resources."""
+    if args.alpha_schema_package:
+        label = "alpha-schema-package"
+        selected_version = ALPHA_PACKAGE_VERSION
+    else:
+        label = "local-development"
+        selected_version = DEVELOPMENT_PACKAGE_VERSION
     if args.tag is not None or args.require_stable:
-        print("local-development: cannot be combined with a release-tag check", file=sys.stderr)
+        print(f"{label}: cannot be combined with a release-tag check", file=sys.stderr)
         return 1
     failures: list[str] = []
     try:
-        pyproject_version = read_pyproject_version(args.pyproject, allow_development=True)
-        package_version = read_package_version(args.package_init, allow_development=True)
-        if pyproject_version != DEVELOPMENT_PACKAGE_VERSION or package_version != pyproject_version:
-            failures.append(
-                "local development package metadata does not match the selected version"
-            )
+        pyproject_version = read_pyproject_version(
+            args.pyproject,
+            allow_development=args.local_development,
+            allow_alpha_schema_package=args.alpha_schema_package,
+        )
+        package_version = read_package_version(
+            args.package_init,
+            allow_development=args.local_development,
+            allow_alpha_schema_package=args.alpha_schema_package,
+        )
+        if pyproject_version != selected_version or package_version != pyproject_version:
+            failures.append("local package metadata does not match the selected version")
         if read_schema_version(args.package_init) != "0.6.6":
             failures.append("package SCHEMA_VERSION must preserve the legacy default writer")
         if read_schema_version(args.schema_base) != "0.6.6":
@@ -163,14 +176,19 @@ def check_local_development(args: argparse.Namespace) -> int:
         writer_base = args.schema_base.with_name("v1_base.py")
         if preview_writer_schema_version(writer_base) != PREVIEW_SCHEMA_DIRECTORY.removeprefix("v"):
             failures.append("preview writer version differs from the exact local writer")
-        validate_preview_resources(args.schema_root, writer_base=writer_base)
+        validate_preview_resources(
+            args.schema_root,
+            writer_base=writer_base,
+            package_root=args.package_init.parent,
+            expected_package_version=selected_version,
+        )
     except (OSError, ValueError) as exc:
         failures.append(str(exc))
     for failure in failures:
-        print(f"local-development: {bounded_text(failure)}", file=sys.stderr)
+        print(f"{label}: {bounded_text(failure)}", file=sys.stderr)
     if failures:
         return 1
-    print(f"local-development: ok ({DEVELOPMENT_PACKAGE_VERSION}); no release acceptance")
+    print(f"{label}: ok ({selected_version}); no release acceptance")
     return 0
 
 
@@ -183,10 +201,16 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         nargs="?",
         help="Release tag to check, for example v0.3.0. Defaults to GitHub ref env vars.",
     )
-    parser.add_argument(
+    local_mode = parser.add_mutually_exclusive_group()
+    local_mode.add_argument(
         "--local-development",
         action="store_true",
         help="Check only the exact local development package/resources; accepts no release tag.",
+    )
+    local_mode.add_argument(
+        "--alpha-schema-package",
+        action="store_true",
+        help="Check only the exact isolated alpha schema package; accepts no release tag.",
     )
     parser.add_argument(
         "--pyproject",
@@ -288,7 +312,12 @@ def normalize_tag(tag: str) -> str:
     return normalized
 
 
-def read_pyproject_version(path: Path = PYPROJECT, *, allow_development: bool = False) -> str:
+def read_pyproject_version(
+    path: Path = PYPROJECT,
+    *,
+    allow_development: bool = False,
+    allow_alpha_schema_package: bool = False,
+) -> str:
     payload = tomllib.loads(path.read_text(encoding="utf-8"))
     project = payload.get("project")
     if not isinstance(project, dict):
@@ -296,14 +325,25 @@ def read_pyproject_version(path: Path = PYPROJECT, *, allow_development: bool = 
     version = project.get("version")
     if not isinstance(version, str) or not version:
         raise ValueError(f"{path} is missing project.version")
-    if not (allow_development and version == DEVELOPMENT_PACKAGE_VERSION):
+    if not (
+        (allow_development and version == DEVELOPMENT_PACKAGE_VERSION)
+        or (allow_alpha_schema_package and version == ALPHA_PACKAGE_VERSION)
+    ):
         validate_version(version, source=f"{path} project.version")
     return version
 
 
-def read_package_version(path: Path = PACKAGE_INIT, *, allow_development: bool = False) -> str:
+def read_package_version(
+    path: Path = PACKAGE_INIT,
+    *,
+    allow_development: bool = False,
+    allow_alpha_schema_package: bool = False,
+) -> str:
     version = read_string_assignment(path, "__version__")
-    if not (allow_development and version == DEVELOPMENT_PACKAGE_VERSION):
+    if not (
+        (allow_development and version == DEVELOPMENT_PACKAGE_VERSION)
+        or (allow_alpha_schema_package and version == ALPHA_PACKAGE_VERSION)
+    ):
         validate_version(version, source=f"{path} __version__")
     return version
 
