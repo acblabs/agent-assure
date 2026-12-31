@@ -180,6 +180,41 @@ def qualify(repo: Path, commit: str, wheel: Path, report: Path, out: Path) -> Pa
             return _qualify_snapshot(repo, commit, tree, wheel, report, out, directory, env)
 
 
+def _qualify_publication_writers(
+    repo: Path, commit: str, tree: str, out: Path, scratch: Path, env: dict[str, str]
+) -> None:
+    recorder = "scripts/record_s4_alpha_publication_writers.py"
+    runtime = "src/agent_assure/alpha_publication_runtime.py"
+    selected = _git(repo, "ls-tree", "--name-only", commit, "--", recorder, runtime)
+    if not selected:
+        return
+    if set(selected.decode("ascii").splitlines()) != {recorder, runtime}:
+        raise ValueError("publication writer probe and runtime must be present together")
+    script = scratch / Path(recorder).name
+    script.write_bytes(_git(repo, "cat-file", "blob", f"{commit}:{recorder}"))
+    subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            str(script),
+            "--repo",
+            str(repo),
+            "--commit",
+            commit,
+            "--tree",
+            tree,
+            "--scratch",
+            str(scratch),
+            "--out",
+            str(out / "publication-writers"),
+        ],
+        cwd=scratch,
+        env=env,
+        check=True,
+    )
+
+
 def _qualify_snapshot(
     repo: Path,
     commit: str,
@@ -234,6 +269,7 @@ def _qualify_snapshot(
         )
         _check_junit(junit, suite, count)
         suites[suite] = {"tests": count, "junit": junit.name, "junit_sha256": _file_sha256(junit)}
+    _qualify_publication_writers(repo, commit, tree, out, scratch, env)
     target = out / "installed-qualification.json"
     evidence: dict[str, Any] = {
         "format": "agent-assure-s4-installed-qualification/1",
