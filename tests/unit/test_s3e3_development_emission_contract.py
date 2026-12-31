@@ -35,6 +35,8 @@ from agent_assure.onboarding.controls_mutation import (
 )
 from agent_assure.onboarding.controls_mutation_scaffold import expected_scaffold_files
 from agent_assure.rag.sensitivity import execute_sensitivity_experiment
+from agent_assure.reporting.mutation import _require_generation_writer_support
+from agent_assure.reporting.mutation_namespace import GenerationNamespace
 from agent_assure.schema.common import (
     LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
     LegacyEmissionUnsupportedError,
@@ -42,6 +44,7 @@ from agent_assure.schema.common import (
 from agent_assure.schema.mutation import RFC8785_SAFE_INTEGER_MAX, AssuranceMutationResult
 from agent_assure.schema.sensitivity import EvidenceSensitivityExpectedRelation
 from agent_assure.schema.suite import CompiledSuite
+from agent_assure.schema.v1_package_identity import PREVIEW_PACKAGE_VERSIONS
 from agent_assure.study.readiness import assess_empirical_readiness
 
 REASON = "LEGACY_EMISSION_UNSUPPORTED_FOR_DEVELOPMENT_PACKAGE"
@@ -50,6 +53,7 @@ REASON = "LEGACY_EMISSION_UNSUPPORTED_FOR_DEVELOPMENT_PACKAGE"
 @pytest.fixture(autouse=True)
 def _actual_development_package() -> None:
     assert version("agent-assure") == __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE
+    assert __version__ in PREVIEW_PACKAGE_VERSIONS
 
 
 def _reason(operation: str) -> str:
@@ -140,6 +144,22 @@ def test_scaffold_and_doctor_fail_closed_without_any_filesystem_effect(tmp_path:
     )
     assert init.exit_code == doctor.exit_code == 2
     assert REASON in init.output and REASON in doctor.output
+    assert not tuple(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize(
+    ("namespace", "operation"),
+    [
+        ("single", "write_mutation_artifacts"),
+        ("campaign", "write_mutation_campaign_artifacts"),
+    ],
+)
+def test_unavailable_generation_writers_leave_destination_untouched(
+    tmp_path: Path, namespace: GenerationNamespace, operation: str
+) -> None:
+    destination = tmp_path / "uncreated"
+    with pytest.raises(LegacyEmissionUnsupportedError, match=_reason(operation)):
+        _require_generation_writer_support(destination, namespace=namespace, operation=operation)
     assert not tuple(tmp_path.iterdir())
 
 

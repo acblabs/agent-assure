@@ -12,8 +12,8 @@ from agent_assure.schema.benchmark import (
     registered_confirmatory_benchmark_bar_reason,
 )
 from agent_assure.schema.common import (
-    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
     PACKAGE_RELEASE_VERSION_PATTERN,
+    legacy_emission_is_unsupported,
     require_legacy_emission_supported,
 )
 from agent_assure.schema.pilot import (
@@ -47,7 +47,7 @@ def _release_base(version: str) -> str:
 
 
 EMPIRICAL_CHECKPOINT_RELEASE_LINE = (
-    None if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE else _release_base(__version__)
+    None if legacy_emission_is_unsupported(__version__) else _release_base(__version__)
 )
 
 _LEARNING_REMEDIATION_AREAS = frozenset(

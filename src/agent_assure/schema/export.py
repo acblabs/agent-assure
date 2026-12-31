@@ -113,6 +113,7 @@ from agent_assure.schema.v1_evidence import (
     EvidenceConsumerDrainCompletion,
 )
 from agent_assure.schema.v1_identity import ModelIdentity, SignatureEnvelope, SourceEventIdentity
+from agent_assure.schema.v1_package_identity import PREVIEW_PACKAGE_VERSIONS
 from agent_assure.schema.v1_product import (
     OptionalTrainStartThresholdEvaluation,
     ProductEvidenceSnapshot,
@@ -511,7 +512,6 @@ _TAG_VERIFIED_LEGACY_PRODUCER_WRITERS: tuple[tuple[str, str], ...] = (
     ("0.6.5", "0.6.5"),
     ("0.7.0", "0.6.6"),
 )
-_COMPATIBILITY_READER_VERSION = V1_DEVELOPMENT_PACKAGE_VERSION
 _LEGACY_COMPATIBILITY_RESTRICTIONS = (
     "Compatibility inspection grants no qualification, release, deployment or method admission.",
     "Historical semantics do not establish v1 action consumption, closure or deployment authority.",
@@ -519,7 +519,11 @@ _LEGACY_COMPATIBILITY_RESTRICTIONS = (
 )
 
 
-def build_legacy_compatibility_matrix(*, schema_root: Path | None = None) -> CompatibilityMatrix:
+def build_legacy_compatibility_matrix(
+    *,
+    schema_root: Path | None = None,
+    reader_package_version: str = V1_DEVELOPMENT_PACKAGE_VERSION,
+) -> CompatibilityMatrix:
     """Build a deterministic value without modifying a resource or source file.
 
     An explicit schema_root is a trusted frozen-source directory. Otherwise
@@ -530,6 +534,8 @@ def build_legacy_compatibility_matrix(*, schema_root: Path | None = None) -> Com
     """
     from agent_assure.schema import validation as schema_validation
 
+    if reader_package_version not in PREVIEW_PACKAGE_VERSIONS:
+        raise ValueError("legacy compatibility requires an exact preview reader identity")
     if schema_root is not None and (
         not isinstance(schema_root, Path) or not schema_root.is_absolute()
     ):
@@ -605,13 +611,13 @@ def build_legacy_compatibility_matrix(*, schema_root: Path | None = None) -> Com
                 producer_package_version=producer,
                 writer_schema_version=wire,
                 artifact_kind=kind,
-                reader_package_version=_COMPATIBILITY_READER_VERSION,
+                reader_package_version=reader_package_version,
                 disposition=(
                     "shape_and_integrity_only"
                     if policy is schema_validation.FrozenRootValidationPolicy.archival_only
                     else "semantic_replay_and_authorization_eligible"
                 ),
-                minimum_reader_version=_COMPATIBILITY_READER_VERSION,
+                minimum_reader_version=reader_package_version,
                 schema_resource_digest=resources[resource_key],
                 semantic_replay_identity=replay,
                 migration_identity=None,
@@ -646,12 +652,15 @@ def build_preview_compatibility_matrix(*, schema_root: Path | None = None) -> Co
     """
     from agent_assure.schema import validation as schema_validation
 
-    if agent_assure.__version__ != _COMPATIBILITY_READER_VERSION:
+    reader_version = agent_assure.__version__
+    if reader_version not in PREVIEW_PACKAGE_VERSIONS:
         raise SchemaExportError("preview matrix requires the selected preview package identity")
     documents = _writer_schema_payloads(V1_WRITER_SCHEMA_VERSION)
     if len(documents) != len(V1_SCHEMA_CONTRACT_IDS):
         raise SchemaExportError("preview matrix requires the complete v1 writer catalog")
-    legacy = build_legacy_compatibility_matrix(schema_root=schema_root)
+    legacy = build_legacy_compatibility_matrix(
+        schema_root=schema_root, reader_package_version=reader_version
+    )
     reader = schema_validation._installed_reader_identity() if schema_root is None else None
     new_cells: list[CompatibilityCell] = []
     for kind, expected_text in documents:
@@ -678,12 +687,12 @@ def build_preview_compatibility_matrix(*, schema_root: Path | None = None) -> Co
             raise SchemaExportError(f"preview schema resource differs from its model: {relative}")
         new_cells.append(
             CompatibilityCell(
-                producer_package_version=_COMPATIBILITY_READER_VERSION,
+                producer_package_version=reader_version,
                 writer_schema_version=V1_WRITER_SCHEMA_VERSION,
                 artifact_kind=kind,
-                reader_package_version=_COMPATIBILITY_READER_VERSION,
+                reader_package_version=reader_version,
                 disposition="shape_and_integrity_only",
-                minimum_reader_version=_COMPATIBILITY_READER_VERSION,
+                minimum_reader_version=reader_version,
                 schema_resource_digest=f"sha256:{hashlib.sha256(raw).hexdigest()}",
                 semantic_replay_identity=None,
                 migration_identity=None,

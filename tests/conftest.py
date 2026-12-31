@@ -23,8 +23,8 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         action="store_true",
         default=False,
         help=(
-            "Run the explicit 1.0.0a3.dev0 development lane; only exact reviewed "
-            "historical-release tests are transferred to the mandatory pinned replay."
+            "Run the registered preview package lane. Transfer only exact reviewed "
+            "historical-release tests to the mandatory pinned replay."
         ),
     )
 
@@ -41,16 +41,15 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     if not config.getoption("--s3e3-development-lane"):
         return
     from agent_assure import __version__
+    from agent_assure.schema.v1_package_identity import PREVIEW_PACKAGE_VERSIONS
     from scripts import s3e3_test_lanes
 
     root = Path(config.rootpath)
     try:
         project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
         if not (
-            project["project"]["version"]
-            == version("agent-assure")
-            == __version__
-            == s3e3_test_lanes.DEVELOPMENT_PACKAGE
+            project["project"]["version"] == version("agent-assure") == __version__
+            and __version__ in PREVIEW_PACKAGE_VERSIONS
         ):
             raise s3e3_test_lanes.LaneError("exact development package identity mismatch")
         manifest = s3e3_test_lanes.load_manifest(root)

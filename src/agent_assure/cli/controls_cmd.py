@@ -65,7 +65,7 @@ from agent_assure.schema.campaign import (
     MutationApplicability,
     MutationCampaignMode,
 )
-from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE, GateState
+from agent_assure.schema.common import GateState, legacy_emission_is_unsupported
 from agent_assure.schema.controls import ControlFramework
 from agent_assure.schema.mutation import RFC8785_SAFE_INTEGER_MAX, MutationResultState
 from agent_assure.schema.suite import CompiledSuite
@@ -249,7 +249,7 @@ def efficacy(
                 kind="assurance-mutation-campaign",
             )
         if (
-            __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE
+            legacy_emission_is_unsupported(__version__)
             and campaign_artifact.producer_version != onboarding.package_version
         ):
             raise ValueError("campaign producer version does not match the configuration")

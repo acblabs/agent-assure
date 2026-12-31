@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 
 from agent_assure import __version__
-from agent_assure.schema.common import LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE
+from agent_assure.schema.common import legacy_emission_is_unsupported
 
 # Immutable baseline identifiers recorded by ADR 0016, section 2.
 _BASELINE_TAG = "refs/tags/v0.7.0"
@@ -28,19 +28,17 @@ def _git(root: Path, *args: str) -> bytes:
 def release_contract_package_version(root: Path) -> str:
     """Return the package version applicable to existing release-contract tests.
 
-    Exactly the adopted development-only package is distinct from the retained
-    released contract. Resolve the historically pinned local tag and commit,
-    not a fabricated current producer or an unverified latest tag. No fallback
-    to a guessed release is permitted when that historical pin is unavailable.
-    Other package identities retain the original current-project assertions.
+    For either registered preview package, resolve the exact historical tag and
+    commit. Other package identities retain the original current-project
+    assertions.
     """
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     version = project["project"]["version"]
     assert isinstance(version, str)
-    if version != LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+    if not legacy_emission_is_unsupported(version):
         return version
 
-    assert __version__ == version == "1.0.0a3.dev0"
+    assert __version__ == version
     assert _git(root, "rev-parse", "--verify", _BASELINE_TAG).strip().decode("ascii") == (
         _BASELINE_TAG_OBJECT
     )

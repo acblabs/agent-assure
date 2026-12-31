@@ -15,8 +15,8 @@ from agent_assure.pilot_bundle import (
 from agent_assure.reporting.study import render_real_model_study_markdown
 from agent_assure.schema.benchmark import ProcessEquivalenceBenchmarkManifest
 from agent_assure.schema.common import (
-    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
     LegacyEmissionUnsupportedError,
+    legacy_emission_is_unsupported,
 )
 from agent_assure.schema.pilot import (
     ExternalPilotEvidence,
@@ -79,7 +79,7 @@ def _historical_fixture_expectation() -> _HistoricalFixtureExpectation:
     # verifier expectation explicitly; never claim that the installed package
     # produced the fixtures or make the default current-release gate eligible.
     # In the released package, retain the original default-path assertions.
-    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+    if legacy_emission_is_unsupported(__version__):
         return {"expected_release": "0.7.0"}
     return {}
 
@@ -748,8 +748,7 @@ def test_pilot_subject_version_matches_rc_and_stable_within_release_line(
 
 
 def test_release_line_is_derived_from_package_version() -> None:
-    if __version__ == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
-        assert __version__ == "1.0.0a3.dev0"
+    if legacy_emission_is_unsupported(__version__):
         assert EMPIRICAL_CHECKPOINT_RELEASE_LINE is None
         with pytest.raises(
             LegacyEmissionUnsupportedError,

@@ -46,7 +46,8 @@ def source(
 
 @pytest.fixture
 def matrix_adapter(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Structural unit test adapter; actual installed readback has its own integration test."""
+    """Structural unit test adapter for the pinned development compatibility matrix."""
+    monkeypatch.setattr(migration.agent_assure, "__version__", "1.0.0a3.dev0")
     raw = MATRIX.read_bytes()
     assert digest(raw) == MATRIX_DIGEST
     matrix = load_compatibility_matrix(raw)

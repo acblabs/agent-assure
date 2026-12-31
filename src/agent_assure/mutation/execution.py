@@ -46,10 +46,10 @@ from agent_assure.privacy.redaction import assert_runset_payload_safe_for_persis
 from agent_assure.privacy.safe_errors import safe_error
 from agent_assure.schema.common import (
     LEGACY_DEVELOPMENT_CONSUMER_RELEASE,
-    LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE,
     PACKAGE_RELEASE_VERSION_PATTERN,
     ExecutionMode,
     ReasonCode,
+    legacy_emission_is_unsupported,
     require_legacy_emission_supported,
 )
 from agent_assure.schema.evaluation import Finding
@@ -1263,7 +1263,7 @@ def evidence_descriptor_matches_result(
 ) -> bool:
     """Verify the complete projection of a descriptor from a supported producer."""
     producer_version = __version__
-    if producer_version == LEGACY_UNSUPPORTED_DEVELOPMENT_PACKAGE:
+    if legacy_emission_is_unsupported(producer_version):
         producer_version = LEGACY_DEVELOPMENT_CONSUMER_RELEASE
         if campaign_producer_version is not None and campaign_producer_version != producer_version:
             return False

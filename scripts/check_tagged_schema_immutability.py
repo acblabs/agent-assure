@@ -22,7 +22,9 @@ from scripts.check_version_matches_tag import (  # noqa: E402
     release_schema_version,
 )
 from scripts.schema_versions import (  # noqa: E402
+    ALPHA_PACKAGE_VERSION,
     DEVELOPMENT_PACKAGE_VERSION,
+    PREVIEW_PACKAGE_VERSIONS,
     PREVIEW_SCHEMA_DIRECTORY,
     RESERVED_PREVIEW_PACKAGE_VERSION,
     active_schema_version,
@@ -250,6 +252,7 @@ def check_tagged_schema_immutability(
         preview_tag_present=(
             f"v{RESERVED_PREVIEW_PACKAGE_VERSION}" in local_tags
             or f"v{DEVELOPMENT_PACKAGE_VERSION}" in local_tags
+            or f"v{ALPHA_PACKAGE_VERSION}" in local_tags
         ),
     )
 
@@ -339,11 +342,19 @@ def _selected_preview_is_registered(repo_root: Path, active_version: str) -> boo
     package_init = repo_root / "src" / "agent_assure" / "__init__.py"
     preview_writer_base = _schema_base(repo_root).with_name("v1_base.py")
     try:
+        project_version = read_pyproject_version(
+            repo_root / "pyproject.toml",
+            allow_development=True,
+            allow_alpha_schema_package=True,
+        )
+        package_version = read_package_version(
+            package_init,
+            allow_development=True,
+            allow_alpha_schema_package=True,
+        )
         return (
-            read_pyproject_version(repo_root / "pyproject.toml", allow_development=True)
-            == DEVELOPMENT_PACKAGE_VERSION
-            and read_package_version(package_init, allow_development=True)
-            == DEVELOPMENT_PACKAGE_VERSION
+            project_version in PREVIEW_PACKAGE_VERSIONS
+            and package_version == project_version
             and read_schema_version(package_init) == legacy_writer
             and preview_writer_schema_version(preview_writer_base)
             == PREVIEW_SCHEMA_DIRECTORY.removeprefix("v")
