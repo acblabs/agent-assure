@@ -1833,6 +1833,40 @@
       "id": "s4-alpha-publication-writers-01",
       "sprint": 4,
       "status": "active"
+    },
+    {
+      "base_commit": "322c5bc3518a8c0510f2d1b2aca256dd92f93c98",
+      "base_tree": "523638d509c46736e1144696aaa90b138cb3d27c",
+      "dependency_locks": {
+        "requirements.lock": "sha256:bca9290237f4cc572b15a94c08fb7aa1627dd46e5c272c18ca3a46de47d14343"
+      },
+      "grants": [
+        {
+          "change_roots": [
+            "scripts/verify_s4_release_authority.py",
+            "tests/unit/governance/test_s4_release_authority.py"
+          ],
+          "design_inputs": {
+            "docs/governance/v1/revision-6.6/design/s4-alpha-publication-bootstrap.md": "sha256:9282c7501ecb43f36fe0dd6bc29563f31f5ebe060c6fecd277f8a197b208778c",
+            "docs/governance/v1/revision-6.6/design/s4-alpha-publication-orchestration.md": "sha256:096e9dde23f402d99cc6bdfdaaf7bd8c45f970d00040a4b81ed49585b1247c1e",
+            "docs/governance/v1/revision-6.6/design/s4-alpha-release-authority-verifier.md": "sha256:bca090440bf66234e3ede467f86a7bc9cb6a49d2adb5d4ad841ae03c97c7b485",
+            "docs/governance/v1/revision-6.6/design/s4-preview-prerequisites.md": "sha256:574fa5edea0936cb56660e856065978e4c7360878e351496b05e2bb91ee0d3d4",
+            "scripts/v1_development_owner_access.py": "sha256:f91c471a1394b7ff6ff387baf4651843aa83c7060d35cb24ca867ac56dbd41fa",
+            "scripts/v1_development_wire.py": "sha256:6667661b4322b7dbd3b1f7f33b064af22cb3730bf2792d2da7f57e5c8226e0a5",
+            "src/agent_assure/canonical/jcs.py": "sha256:ae015ae926e488ca2f0ae33cfd0e59581a93f302c3a2c87ef693a8ec2ac57a38",
+            "src/agent_assure/schema/v1_release.py": "sha256:66d9fdca64dfded2e69c342d28ec93131a1f8878011e6fd5828823f272be1051"
+          },
+          "eligibility_digest": "sha256:13747001c950a6a2c60fc334d765dd0702e60c86693a917e7efb6ba6d6986b81",
+          "integration": "none",
+          "scope": "alpha-release-plan-and-closure-verifier",
+          "ticket": "V1-DIST-01",
+          "wheel_required": false,
+          "work_package": null
+        }
+      ],
+      "id": "s4-alpha-release-authority-verifier-01",
+      "sprint": 4,
+      "status": "active"
     }
   ]
 }
