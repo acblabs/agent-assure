@@ -7,9 +7,21 @@
   "policy_digest": "sha256:1a3a2cf9f0ad87ff4a3910f8a71ace69ff404518575537010e7de244031c0814",
   "isolated_policy_digest": "sha256:7c280f47c22f8dcc4024399095dbdcfb104c6afdf125b924e85f19e59434855c",
   "effective_at": "2026-12-14T02:45:16Z",
-  "schema_competence_evidence": null,
-  "writer_contracts": [],
-  "accepted_writer_digests": [],
+  "schema_competence_evidence": "sha256:319e3afaadbb4cbcb6ab79c3147afbab3fd4b390a16d687a7b7475c6d780aeea",
+  "writer_contracts": [
+    "candidate-install-verification/v1",
+    "channel-artifact-manifest/v1",
+    "channel-publication-receipt/v1",
+    "preview-publication/v1",
+    "release-candidate-manifest/v1"
+  ],
+  "accepted_writer_digests": [
+    "sha256:ad4168db5445a2fd66e7f5dbfd5a693c47f507ee5c6512ddacaffcfd264dbd90",
+    "sha256:3d58d1d341e3f983fc7034034c6135cbf7a4b77eeba7d75d3e18a10b752b1510",
+    "sha256:f1aee63b6e861bda41a56232e3112ea7e71b48edcd63e831773319578b0cd725",
+    "sha256:8cd788fa0ad61c153da75fe606aa69b4952067bdce7c7425e81011e462cc910b",
+    "sha256:8e97a06438d57abce3ec18ac8c5b4479d93bd85b61bfe27e74023ac92937fb2e"
+  ],
   "batches": [
     {
       "id": "s4-num-trust-isolated-01",
