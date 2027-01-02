@@ -1,0 +1,17 @@
+# Sprint 4 alpha writer schema compatibility competence
+
+The repository owner adopts this record through protected review for maintainer `acblabs`. Adoption confirms `schema_compatibility` competence for the five exact contracts and two development uses below. Review mode `maintainer_development`. Review limitation `NO_INDEPENDENT_REVIEW`. This record supplies competence evidence for the named development decisions.
+
+The protected SCHEMA-01D review identifies `acblabs` as the scoped schema compatibility maintainer. Its verified receipt binds the exact preview artifacts, all 42 contracts, 42 preview matrix cells and 432 historical reader cells. The receipt purpose digest is `sha256:78294f31cf18c949527d504eb038abe7fd2894e2b794a79784144bc05dc50da3`. The owner adopted the writer recipes and exact compatibility inputs and selected the two writer scopes. These demonstrate the prior compatibility review activity supporting this scope. [SCHEMA-01D owner review](https://github.com/acblabs/agent-assure/pull/106) · [Writer recipes and compatibility inputs](https://github.com/acblabs/agent-assure/pull/109) · [Protected writer scope](https://github.com/acblabs/agent-assure/pull/110)
+
+The focused adoption covers candidate `5f12ead93f7c4291ae5214d62240907e9d24ddbc`, tree `acb9525caa9b30305c1ad3c7ace32c30987501e6`, ticket `V1-DIST-01` and batch `s4-alpha-publication-writers-01`. The measured native writer wheel digest is `sha256:c0016bcc9a6d3b09c1ebe25b5bbbac9d79d3ecdf6199b9b8703acbf350483e84`. The verified collector read-back binds archive `18426142394`, SHA-256 `sha256:b21042aa050ad91e3e0cd37699bd64156e8db4a0bb551c311f8ca1bd3f6dea50`, to the five results. The owner reviews the complete schemas, canonical projections, dependency graphs, compatibility cells, emitted records and consumer paths represented in the measured proposals. [Native writer CI](https://github.com/acblabs/agent-assure/actions/runs/53182743952/attempts/1) · [Protected collector](https://github.com/acblabs/agent-assure/actions/runs/53201146247/attempts/1)
+
+| Writer contract | Selected execution paths | Purpose digest |
+| --- | --- | --- |
+| `candidate-install-verification/v1` | `alpha-publication-readback-writer` | `sha256:ad4168db5445a2fd66e7f5dbfd5a693c47f507ee5c6512ddacaffcfd264dbd90` |
+| `channel-artifact-manifest/v1` | `alpha-publication-prepare-writer`, `alpha-publication-readback-writer` | `sha256:3d58d1d341e3f983fc7034034c6135cbf7a4b77eeba7d75d3e18a10b752b1510` |
+| `channel-publication-receipt/v1` | `alpha-publication-readback-writer` | `sha256:f1aee63b6e861bda41a56232e3112ea7e71b48edcd63e831773319578b0cd725` |
+| `preview-publication/v1` | `alpha-publication-readback-writer` | `sha256:8cd788fa0ad61c153da75fe606aa69b4952067bdce7c7425e81011e462cc910b` |
+| `release-candidate-manifest/v1` | `alpha-publication-prepare-writer`, `alpha-publication-readback-writer` | `sha256:8e97a06438d57abce3ec18ac8c5b4479d93bd85b61bfe27e74023ac92937fb2e` |
+
+The consumers are `agent_assure.alpha_publication_runtime:prepare` and `agent_assure.alpha_publication_runtime:read_back`. The owner-state entry binds this competence record and the five acceptance purposes. The writer integration decision requires a protected collector replay on the original source attempt. [Protected writer procedure](https://github.com/acblabs/agent-assure/blob/6487e0b583bf198e516161811af1b4303a094b20/docs/governance/v1/revision-6.6/README.md#verify-all-writer-contracts)
